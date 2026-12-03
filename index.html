@@ -25,24 +25,19 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 .card strong{display:block;color:var(--accent);font-size:1.05rem}
 .card small{display:block;margin-top:6px;color:var(--muted)}
 footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
+.nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
 </style>
 </head>
 <body>
 <main>
 <h1>Link Finder</h1>
 <p class="muted">Describe what you need. We'll find the website.</p>
+<a class="nav" href="about.html">About the creator</a>
 <input id="q" type="search" placeholder="e.g. change Word to PDF" aria-label="Describe what you need" autocomplete="off" enterkeyhint="search">
 <div class="chips" id="cats" role="group" aria-label="Categories"></div>
 <p id="status" class="muted" aria-live="polite"></p>
 <div id="results"></div>
 <footer>Links go to other websites with their own terms and prices. Some features need an account or payment. Don't upload private documents to online tools unless you're comfortable with their privacy policy.</footer>
-  <section style="margin-top:32px;padding-top:20px;border-top:1px solid var(--line);text-align:center">
-  <h2>About the creator</h2>
-  <p><strong>Amrit Pandey</strong></p>
-  <p>Bachelor of Applied Information Technology student (networking) at Wintec, Hamilton, New Zealand.</p>
-  <p>I created Link Finder to help people find the right website by describing what they need.</p>
-  <img src="photo.jpg" alt="Amrit Pandey" style="display:block;width:160px;height:160px;object-fit:cover;border-radius:50%;margin:16px auto 0">
-</section>
 </main>
 <script>
 // To add a site, copy one line: [name, url, category, description, search words]
