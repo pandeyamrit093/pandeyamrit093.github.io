@@ -132,7 +132,7 @@ if (typeof document !== "undefined"){
       : q ? "Best match first" : list.length + " websites";
     $("results").replaceChildren(...list.map((s,i) => {
       const a = el("a",""); a.className = "card" + (q && i === 0 ? " best" : "");
-      a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.href = s.url;
       a.append(el("strong", s.name+" ↗"), el("span", s.desc), el("small", s.cat+" · "+new URL(s.url).hostname.replace("www.","")));
       return a;
     }));
