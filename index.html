@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Finder</title>
+<meta name="description" content="Describe what you need and get the right website.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5d6978;--line:#dde2e8;--accent:#1d5fd1;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--text:#e9edf2;--muted:#9ca8b7;--line:#2c3541;--accent:#7aa8ff;--on:#0b1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:1.8rem}
+p{margin:0}.muted{color:var(--muted)}
+input{width:100%;margin-top:16px;padding:14px 16px;font-size:1.05rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#status{margin-bottom:10px}
+#results{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.card.best{border:2px solid var(--accent)}
+.card strong{display:block;color:var(--accent);font-size:1.05rem}
+.card small{display:block;margin-top:6px;color:var(--muted)}
+footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Link Finder</h1>
+<p class="muted">Describe what you need. We'll find the website.</p>
+<input id="q" type="search" placeholder="e.g. change Word to PDF" aria-label="Describe what you need" autocomplete="off" enterkeyhint="search">
+<div class="chips" id="cats" role="group" aria-label="Categories"></div>
+<p id="status" class="muted" aria-live="polite"></p>
+<div id="results"></div>
+<footer>Links go to other websites with their own terms and prices. Some features need an account or payment. Don't upload private documents to online tools unless you're comfortable with their privacy policy.</footer>
+</main>
+<script>
+// To add a site, copy one line: [name, url, category, description, search words]
+const SITES = [
+["iLovePDF","https://www.ilovepdf.com/","Documents","Convert, merge, split and shrink PDF files","pdf document file convert edit sign"],
+["Google Docs","https://docs.google.com/","Documents","Write and share documents online","write type letter essay report word processor cv resume"],
+["Google Drive","https://drive.google.com/","Documents","Store and share files online","cloud storage backup upload share files folder"],
+["Canva","https://www.canva.com/","Design","Make posters, logos, social posts and CVs","design poster flyer logo resume cv invitation thumbnail presentation banner"],
+["Photopea","https://www.photopea.com/","Design","Edit photos in your browser","photo image picture edit photoshop crop retouch layers psd"],
+["remove.bg","https://www.remove.bg/","Design","Remove the background from a picture","background remove erase cut out transparent photo image"],
+["Unsplash","https://unsplash.com/","Design","Free-to-use photos","stock photos images pictures wallpaper download free"],
+["TinyPNG","https://tinypng.com/","Design","Make image files smaller","compress image photo shrink reduce size png jpg jpeg smaller"],
+["WhatsApp Web","https://web.whatsapp.com/","Social","Use WhatsApp on a computer","chat message friends family call text"],
+["Facebook","https://www.facebook.com/","Social","Connect with friends, groups and Marketplace","social friends post groups marketplace sell buy secondhand"],
+["Instagram","https://www.instagram.com/","Social","Share photos and short videos","social photos reels stories follow"],
+["LinkedIn","https://www.linkedin.com/","Jobs","Build a work profile and find jobs","job career work internship professional network hire employment"],
+["SEEK NZ","https://www.seek.co.nz/","Jobs","Search jobs in New Zealand","job career work internship vacancy hire employment apply nz"],
+["Gmail","https://mail.google.com/","Work","Send and receive email","email mail inbox send message google"],
+["Zoom","https://zoom.us/","Work","Video meetings","video call meeting conference online class"],
+["Google Translate","https://translate.google.com/","Learning","Translate text between languages","translate translation language hindi nepali maori chinese english meaning"],
+["Wikipedia","https://www.wikipedia.org/","Learning","Free online encyclopedia","information facts history learn research who what encyclopedia"],
+["Khan Academy","https://www.khanacademy.org/","Learning","Free lessons in maths, science and more","study lesson course maths math science homework learn"],
+["Duolingo","https://www.duolingo.com/","Learning","Practise a new language","learn language speak spanish french japanese practice"],
+["GitHub","https://github.com/","Tech","Store and share code","code programming repository git developer project host"],
+["Stack Overflow","https://stackoverflow.com/","Tech","Programming questions and answers","code programming error bug fix developer question help"],
+["Speedtest","https://www.speedtest.net/","Tech","Check your internet speed","internet speed wifi test slow broadband download upload ping network"],
+["YouTube","https://www.youtube.com/","Entertainment","Watch and upload videos","video watch music song tutorial trailer clip upload"],
+["Spotify","https://open.spotify.com/","Entertainment","Listen to music and podcasts","music song listen podcast playlist audio"],
+["JustWatch","https://www.justwatch.com/nz","Entertainment","Find where to legally watch films and shows","movie film new release show series watch stream netflix where cinema tv"],
+["TVNZ+","https://www.tvnz.co.nz/","Entertainment","New Zealand TV shows and movies on demand","tv television movie show watch stream sport nz"],
+["Trade Me","https://www.trademe.co.nz/","Shopping","Buy and sell in New Zealand","buy sell shop auction car house flat rent room secondhand nz"],
+["Google Maps","https://maps.google.com/","Travel","Directions and places near you","map directions route drive bus location address near restaurant navigate"],
+["Skyscanner","https://www.skyscanner.co.nz/","Travel","Compare flight prices","flight plane ticket airfare cheap travel holiday book fly"],
+["MetService","https://www.metservice.com/","Travel","New Zealand weather forecasts","weather forecast rain temperature wind storm nz"]
+];
+
+// Specific tasks that jump straight to the right page: [regex, site name, page url, title]
+const SHORTCUTS = [
+[/\b(word|docx?)\b.*\b(to|into)\b.*\bpdf\b/,"iLovePDF","https://www.ilovepdf.com/word_to_pdf","Word to PDF"],
+[/\bpdf\b.*\b(to|into)\b.*\b(word|docx?)\b/,"iLovePDF","https://www.ilovepdf.com/pdf_to_word","PDF to Word"],
+[/\b(jpe?g|image|photo|picture)s?\b.*\b(to|into)\b.*\bpdf\b/,"iLovePDF","https://www.ilovepdf.com/jpg_to_pdf","JPG to PDF"],
+[/\b(merge|combine|join)\b.*\bpdfs?\b/,"iLovePDF","https://www.ilovepdf.com/merge_pdf","Merge PDF files"],
+[/\b(split|separate)\b.*\bpdfs?\b/,"iLovePDF","https://www.ilovepdf.com/split_pdf","Split a PDF"],
+[/\b(compress|shrink|reduce|smaller)\b.*\bpdfs?\b|\bpdfs?\b.*\b(smaller|too big|too large)\b/,"iLovePDF","https://www.ilovepdf.com/compress_pdf","Compress a PDF"]
+];
+
+const STOP = new Set("a an the i my me to of for in on at is it and or with how do can want need some from into please website site find get change make something".split(" "));
+const stem = w => w.length > 3 ? w.replace(/([^s])s$/,"$1") : w;
+const words = s => s.toLowerCase().replace(/\+/g,"").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(stem);
+
+// One typo allowed (missing, extra, wrong or swapped letter) for words of 5+ letters
+function close(a,b){
+  if (a.length < 5 || Math.abs(a.length-b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i)
+    || (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2));
+}
+
+const INDEX = SITES.map(([name,url,cat,desc,keys]) => ({name,url,cat,desc,
+  n:words(name), k:words(keys), d:words(desc+" "+cat)}));
+
+function score(site, terms){
+  let total = 0;
+  for (const t of terms){
+    const hit = list => list.includes(t) ? 1 : list.some(w => (t.length > 2 && w.startsWith(t)) || close(t,w)) ? .6 : 0;
+    total += Math.max(5*hit(site.n), 3*hit(site.k), 2*hit(site.d));
+  }
+  return total;
+}
+
+function search(query, cat){
+  const pool = INDEX.filter(s => cat === "All" || s.cat === cat);
+  const q = query.toLowerCase().trim();
+  if (!q) return pool;
+  const terms = words(q);
+  const found = pool.map(s => ({s, p:score(s,terms)})).filter(x => x.p > 0).sort((a,b) => b.p - a.p);
+  const top = found.length ? found[0].p : 0;
+  let list = found.filter(x => x.p >= top*.4).slice(0,6).map(x => x.s);
+  const cut = SHORTCUTS.find(c => c[0].test(q));
+  const site = cut && pool.find(s => s.name === cut[1]);
+  if (site) list = [{...site, name:cut[3]+" – "+site.name, url:cut[2]}, ...list.filter(s => s.name !== site.name)];
+  return list;
+}
+
+if (typeof document !== "undefined"){
+  const $ = id => document.getElementById(id);
+  let cat = "All";
+  const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  function render(){
+    const q = $("q").value.trim(), list = search(q, cat);
+    $("status").textContent = !list.length ? "No match yet. Try simpler words, or choose All."
+      : q ? "Best match first" : list.length + " websites";
+    $("results").replaceChildren(...list.map((s,i) => {
+      const a = el("a",""); a.className = "card" + (q && i === 0 ? " best" : "");
+      a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.append(el("strong", s.name+" ↗"), el("span", s.desc), el("small", s.cat+" · "+new URL(s.url).hostname.replace("www.","")));
+      return a;
+    }));
+  }
+  ["All", ...new Set(SITES.map(s => s[2]))].forEach(c => {
+    const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", c === cat);
+    b.onclick = () => { cat = c; for (const x of $("cats").children) x.setAttribute("aria-pressed", x === b); render(); };
+    $("cats").append(b);
+  });
+  $("q").addEventListener("input", render);
+  render();
+}
+</script>
+</body>
+</html>
