@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Downloads</title>
+<meta name="description" content="Official download links for popular apps.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5d6978;--line:#dde2e8;--accent:#1d5fd1;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--text:#e9edf2;--muted:#9ca8b7;--line:#2c3541;--accent:#7aa8ff;--on:#0b1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:1.8rem}
+p{margin:0}.muted{color:var(--muted)}
+input{width:100%;margin-top:16px;padding:14px 16px;font-size:1.05rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#status{margin-bottom:10px}
+#results{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.card.best{border:2px solid var(--accent)}
+.card strong{display:block;color:var(--accent);font-size:1.05rem}
+.card small{display:block;margin-top:6px;color:var(--muted)}
+footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
+.nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
+.card strong{display:flex!important;align-items:center;gap:10px}
+.logo{flex:none;position:relative;width:32px;height:32px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#1d5fd1;overflow:hidden}
+.logo img{position:absolute;inset:3px;width:24px;height:24px;background:#fff}
+[hidden]{display:none!important}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+h2{font-size:1.15rem;margin:24px 0 10px}
+</style>
+</head>
+<body>
+<main>
+<a class="nav" href="./">&larr; Back to Link Finder</a>
+<h1 style="margin-top:20px">App Downloads</h1>
+<p class="muted">43 popular apps and stores, from official websites.</p>
+<input id="q" type="search" placeholder="e.g. video player, pdf, chat" aria-label="Search apps">
+<div class="chips"><button type="button" data-f="" aria-pressed="true">All</button><button type="button" data-f="c" aria-pressed="false">Computer</button><button type="button" data-f="m" aria-pressed="false">Mobile</button></div>
+<p id="none" class="muted" hidden>No match. Try a simpler word.</p>
+<section><h2>Browsers</h2><div class="grid">
+<a class="card" href="https://www.google.com/chrome/" data-t="cm" data-k="google chrome internet browser"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=www.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Chrome</strong><small>Computer and mobile · google.com</small></a>
+<a class="card" href="https://www.mozilla.org/firefox/" data-t="cm" data-k="mozilla firefox internet browser"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.mozilla.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Mozilla Firefox</strong><small>Computer and mobile · mozilla.org</small></a>
+<a class="card" href="https://www.microsoft.com/edge" data-t="cm" data-k="microsoft edge internet browser"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.microsoft.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Microsoft Edge</strong><small>Computer and mobile · microsoft.com</small></a>
+<a class="card" href="https://brave.com/download/" data-t="cm" data-k="brave internet browser"><strong><span class="logo">B<img src="https://www.google.com/s2/favicons?domain=brave.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Brave</strong><small>Computer and mobile · brave.com</small></a>
+<a class="card" href="https://www.opera.com/download" data-t="cm" data-k="opera internet browser"><strong><span class="logo">O<img src="https://www.google.com/s2/favicons?domain=www.opera.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Opera</strong><small>Computer and mobile · opera.com</small></a>
+</div></section>
+<section><h2>Chat and meetings</h2><div class="grid">
+<a class="card" href="https://www.whatsapp.com/download" data-t="cm" data-k="whatsapp chat call"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=www.whatsapp.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>WhatsApp</strong><small>Computer and mobile · whatsapp.com</small></a>
+<a class="card" href="https://www.messenger.com/" data-t="cm" data-k="messenger chat facebook"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.messenger.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Messenger</strong><small>Computer and mobile · messenger.com</small></a>
+<a class="card" href="https://www.viber.com/download/" data-t="cm" data-k="viber chat call"><strong><span class="logo">V<img src="https://www.google.com/s2/favicons?domain=www.viber.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Viber</strong><small>Computer and mobile · viber.com</small></a>
+<a class="card" href="https://telegram.org/apps" data-t="cm" data-k="telegram chat"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=telegram.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Telegram</strong><small>Computer and mobile · telegram.org</small></a>
+<a class="card" href="https://signal.org/download/" data-t="cm" data-k="signal chat private"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=signal.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Signal</strong><small>Computer and mobile · signal.org</small></a>
+<a class="card" href="https://zoom.us/download" data-t="cm" data-k="zoom video meeting"><strong><span class="logo">Z<img src="https://www.google.com/s2/favicons?domain=zoom.us&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Zoom</strong><small>Computer and mobile · zoom.us</small></a>
+<a class="card" href="https://www.microsoft.com/microsoft-teams/download-app" data-t="cm" data-k="microsoft teams video meeting work"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.microsoft.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Microsoft Teams</strong><small>Computer and mobile · microsoft.com</small></a>
+<a class="card" href="https://discord.com/download" data-t="cm" data-k="discord chat gaming"><strong><span class="logo">D<img src="https://www.google.com/s2/favicons?domain=discord.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Discord</strong><small>Computer and mobile · discord.com</small></a>
+</div></section>
+<section><h2>Office and files</h2><div class="grid">
+<a class="card" href="https://www.libreoffice.org/download/" data-t="c" data-k="libreoffice word excel free office"><strong><span class="logo">L<img src="https://www.google.com/s2/favicons?domain=www.libreoffice.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>LibreOffice</strong><small>Computer · libreoffice.org</small></a>
+<a class="card" href="https://get.adobe.com/reader/" data-t="c" data-k="adobe acrobat reader pdf reader"><strong><span class="logo">A<img src="https://www.google.com/s2/favicons?domain=get.adobe.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Adobe Acrobat Reader</strong><small>Computer · get.adobe.com</small></a>
+<a class="card" href="https://www.google.com/drive/download/" data-t="cm" data-k="google drive storage files"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=www.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Drive</strong><small>Computer and mobile · google.com</small></a>
+<a class="card" href="https://www.dropbox.com/install" data-t="cm" data-k="dropbox storage files"><strong><span class="logo">D<img src="https://www.google.com/s2/favicons?domain=www.dropbox.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Dropbox</strong><small>Computer and mobile · dropbox.com</small></a>
+<a class="card" href="https://www.7-zip.org/download.html" data-t="c" data-k="7-zip zip unzip rar"><strong><span class="logo">7<img src="https://www.google.com/s2/favicons?domain=www.7-zip.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>7-Zip</strong><small>Computer · 7-zip.org</small></a>
+<a class="card" href="https://notepad-plus-plus.org/downloads/" data-t="c" data-k="notepad++ text editor"><strong><span class="logo">N<img src="https://www.google.com/s2/favicons?domain=notepad-plus-plus.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Notepad++</strong><small>Computer · notepad-plus-plus.org</small></a>
+</div></section>
+<section><h2>Photo, video and music</h2><div class="grid">
+<a class="card" href="https://www.videolan.org/vlc/" data-t="cm" data-k="vlc media player video player"><strong><span class="logo">V<img src="https://www.google.com/s2/favicons?domain=www.videolan.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>VLC media player</strong><small>Computer and mobile · videolan.org</small></a>
+<a class="card" href="https://www.spotify.com/download/" data-t="cm" data-k="spotify music"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.spotify.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Spotify</strong><small>Computer and mobile · spotify.com</small></a>
+<a class="card" href="https://www.canva.com/download/" data-t="cm" data-k="canva design poster"><strong><span class="logo">C<img src="https://www.google.com/s2/favicons?domain=www.canva.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Canva</strong><small>Computer and mobile · canva.com</small></a>
+<a class="card" href="https://www.gimp.org/downloads/" data-t="c" data-k="gimp photo editor"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=www.gimp.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>GIMP</strong><small>Computer · gimp.org</small></a>
+<a class="card" href="https://www.audacityteam.org/download/" data-t="c" data-k="audacity audio record"><strong><span class="logo">A<img src="https://www.google.com/s2/favicons?domain=www.audacityteam.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Audacity</strong><small>Computer · audacityteam.org</small></a>
+<a class="card" href="https://obsproject.com/download" data-t="c" data-k="obs studio screen record stream"><strong><span class="logo">O<img src="https://www.google.com/s2/favicons?domain=obsproject.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>OBS Studio</strong><small>Computer · obsproject.com</small></a>
+<a class="card" href="https://www.capcut.com/" data-t="cm" data-k="capcut video editor"><strong><span class="logo">C<img src="https://www.google.com/s2/favicons?domain=www.capcut.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>CapCut</strong><small>Computer and mobile · capcut.com</small></a>
+</div></section>
+<section><h2>Study, coding and networking</h2><div class="grid">
+<a class="card" href="https://code.visualstudio.com/Download" data-t="c" data-k="visual studio code code editor"><strong><span class="logo">V<img src="https://www.google.com/s2/favicons?domain=code.visualstudio.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Visual Studio Code</strong><small>Computer · code.visualstudio.com</small></a>
+<a class="card" href="https://git-scm.com/downloads" data-t="c" data-k="git code version"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=git-scm.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Git</strong><small>Computer · git-scm.com</small></a>
+<a class="card" href="https://www.python.org/downloads/" data-t="c" data-k="python programming"><strong><span class="logo">P<img src="https://www.google.com/s2/favicons?domain=www.python.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Python</strong><small>Computer · python.org</small></a>
+<a class="card" href="https://nodejs.org/en/download" data-t="c" data-k="node.js programming javascript"><strong><span class="logo">N<img src="https://www.google.com/s2/favicons?domain=nodejs.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Node.js</strong><small>Computer · nodejs.org</small></a>
+<a class="card" href="https://www.wireshark.org/download.html" data-t="c" data-k="wireshark network"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=www.wireshark.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Wireshark</strong><small>Computer · wireshark.org</small></a>
+<a class="card" href="https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html" data-t="c" data-k="putty ssh network"><strong><span class="logo">P<img src="https://www.google.com/s2/favicons?domain=www.chiark.greenend.org.uk&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>PuTTY</strong><small>Computer · chiark.greenend.org.uk</small></a>
+<a class="card" href="https://www.virtualbox.org/wiki/Downloads" data-t="c" data-k="virtualbox virtual machine"><strong><span class="logo">V<img src="https://www.google.com/s2/favicons?domain=www.virtualbox.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>VirtualBox</strong><small>Computer · virtualbox.org</small></a>
+<a class="card" href="https://www.duolingo.com/" data-t="m" data-k="duolingo language learn"><strong><span class="logo">D<img src="https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Duolingo</strong><small>Mobile · duolingo.com</small></a>
+</div></section>
+<section><h2>Security and passwords</h2><div class="grid">
+<a class="card" href="https://bitwarden.com/download/" data-t="cm" data-k="bitwarden password manager"><strong><span class="logo">B<img src="https://www.google.com/s2/favicons?domain=bitwarden.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Bitwarden</strong><small>Computer and mobile · bitwarden.com</small></a>
+<a class="card" href="https://www.malwarebytes.com/" data-t="cm" data-k="malwarebytes virus security"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.malwarebytes.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Malwarebytes</strong><small>Computer and mobile · malwarebytes.com</small></a>
+<a class="card" href="https://support.google.com/accounts/answer/1066447" data-t="m" data-k="google authenticator 2fa code security"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=support.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Authenticator</strong><small>Mobile · support.google.com</small></a>
+</div></section>
+<section><h2>Nepal and payments</h2><div class="grid">
+<a class="card" href="https://esewa.com.np/" data-t="m" data-k="esewa nepal wallet"><strong><span class="logo">e<img src="https://www.google.com/s2/favicons?domain=esewa.com.np&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>eSewa</strong><small>Mobile · esewa.com.np</small></a>
+<a class="card" href="https://www.hamropatro.com/en/apps" data-t="m" data-k="hamro patro nepali calendar"><strong><span class="logo">H<img src="https://www.google.com/s2/favicons?domain=www.hamropatro.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Hamro Patro</strong><small>Mobile · hamropatro.com</small></a>
+<a class="card" href="https://nagarikapp.gov.np/" data-t="m" data-k="nagarik app nepal government"><strong><span class="logo">N<img src="https://www.google.com/s2/favicons?domain=nagarikapp.gov.np&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Nagarik App</strong><small>Mobile · nagarikapp.gov.np</small></a>
+</div></section>
+<section><h2>App stores</h2><div class="grid">
+<a class="card" href="https://play.google.com/store/apps" data-t="m" data-k="google play (android) android store"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=play.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Play (Android)</strong><small>Mobile · play.google.com</small></a>
+<a class="card" href="https://www.apple.com/app-store/" data-t="m" data-k="apple app store (iphone) ios store"><strong><span class="logo">A<img src="https://www.google.com/s2/favicons?domain=www.apple.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Apple App Store (iPhone)</strong><small>Mobile · apple.com</small></a>
+<a class="card" href="https://apps.microsoft.com/" data-t="c" data-k="microsoft store (windows) windows store"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=apps.microsoft.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Microsoft Store (Windows)</strong><small>Computer · apps.microsoft.com</small></a>
+</div></section>
+<footer>Downloads come from other companies. Some apps are paid or have paid features, and not every app runs on every device. Logos belong to their owners.</footer>
+</main>
+<script>
+var q = document.getElementById("q"), kind = "";
+function filter(){
+  var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), total = 0;
+  [].forEach.call(document.querySelectorAll("section"), function(s){
+    var shown = 0;
+    [].forEach.call(s.querySelectorAll(".card"), function(c){
+      var ok = c.getAttribute("data-t").indexOf(kind) > -1 && words.every(function(w){ return c.getAttribute("data-k").indexOf(w) > -1; });
+      c.hidden = !ok; if (ok) shown++;
+    });
+    s.hidden = !shown; total += shown;
+  });
+  document.getElementById("none").hidden = total > 0;
+}
+q.addEventListener("input", filter);
+[].forEach.call(document.querySelectorAll("button"), function(b){
+  b.addEventListener("click", function(){
+    kind = b.getAttribute("data-f");
+    [].forEach.call(document.querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b); });
+    filter();
+  });
+});
+</script>
+</body>
+</html>
