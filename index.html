@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer}
 #panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px;margin:16px 0}
 #panel input{display:block;max-width:100%;margin:12px 0;font:inherit}
 #level-row{display:block;margin:0 0 12px}
-.tabs{display:flex;gap:8px;margin-top:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
 .tabs a[aria-current]{background:var(--gold);color:var(--ink)}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
@@ -68,7 +68,7 @@ button{font:inherit;cursor:pointer}
 </main>
 <section id="tools" hidden>
     <button class="link" id="home-btn">← Back to the book</button>
-  <nav class="tabs"><a href="#tools" aria-current="page">PDF tools</a><a href="links.html">Link Finder</a></nav>
+  <nav class="tabs"><a href="#tools" aria-current="page">PDF tools</a><a href="links.html">Link Finder</a><a href="about.html">About me</a></nav>
   <div id="pdf-view">
   <h1>What do you want to do?</h1>
   <div id="panel" hidden>
