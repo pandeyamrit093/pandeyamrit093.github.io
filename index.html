@@ -26,19 +26,58 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 .card small{display:block;margin-top:6px;color:var(--muted)}
 footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
 .nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
+.card strong{display:flex!important;align-items:center;gap:10px}
+.logo{flex:none;position:relative;width:32px;height:32px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#1d5fd1;overflow:hidden}
+.logo img{position:absolute;inset:3px;width:24px;height:24px;background:#fff}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Link Finder</h1>
 <p class="muted">Describe what you need. We'll find the website.</p>
+<a class="nav" href="nepal.html">Nepal Links</a>
 <a class="nav" href="about.html">About the creator</a>
 <input id="q" type="search" placeholder="e.g. change Word to PDF" aria-label="Describe what you need" autocomplete="off" enterkeyhint="search">
 <div class="chips" id="cats" role="group" aria-label="Categories"></div>
 <p id="status" class="muted" aria-live="polite"></p>
-<div id="results"></div>
+<div id="results">
+<a class="card" href="https://www.ilovepdf.com/"><strong><span class="logo">I<img src="https://www.google.com/s2/favicons?domain=www.ilovepdf.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>iLovePDF ↗</strong><span>Convert, merge, split and shrink PDF files</span><small>Documents · ilovepdf.com</small></a>
+<a class="card" href="https://docs.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Docs ↗</strong><span>Write and share documents online</span><small>Documents · docs.google.com</small></a>
+<a class="card" href="https://drive.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=drive.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Drive ↗</strong><span>Store and share files online</span><small>Documents · drive.google.com</small></a>
+<a class="card" href="https://www.canva.com/"><strong><span class="logo">C<img src="https://www.google.com/s2/favicons?domain=www.canva.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Canva ↗</strong><span>Make posters, logos, social posts and CVs</span><small>Design · canva.com</small></a>
+<a class="card" href="https://www.photopea.com/"><strong><span class="logo">P<img src="https://www.google.com/s2/favicons?domain=www.photopea.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Photopea ↗</strong><span>Edit photos in your browser</span><small>Design · photopea.com</small></a>
+<a class="card" href="https://www.remove.bg/"><strong><span class="logo">R<img src="https://www.google.com/s2/favicons?domain=www.remove.bg&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>remove.bg ↗</strong><span>Remove the background from a picture</span><small>Design · remove.bg</small></a>
+<a class="card" href="https://unsplash.com/"><strong><span class="logo">U<img src="https://www.google.com/s2/favicons?domain=unsplash.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Unsplash ↗</strong><span>Free-to-use photos</span><small>Design · unsplash.com</small></a>
+<a class="card" href="https://tinypng.com/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=tinypng.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>TinyPNG ↗</strong><span>Make image files smaller</span><small>Design · tinypng.com</small></a>
+<a class="card" href="https://web.whatsapp.com/"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=web.whatsapp.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>WhatsApp Web ↗</strong><span>Use WhatsApp on a computer</span><small>Social · web.whatsapp.com</small></a>
+<a class="card" href="https://www.facebook.com/"><strong><span class="logo">F<img src="https://www.google.com/s2/favicons?domain=www.facebook.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Facebook ↗</strong><span>Connect with friends, groups and Marketplace</span><small>Social · facebook.com</small></a>
+<a class="card" href="https://www.instagram.com/"><strong><span class="logo">I<img src="https://www.google.com/s2/favicons?domain=www.instagram.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Instagram ↗</strong><span>Share photos and short videos</span><small>Social · instagram.com</small></a>
+<a class="card" href="https://www.linkedin.com/"><strong><span class="logo">L<img src="https://www.google.com/s2/favicons?domain=www.linkedin.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>LinkedIn ↗</strong><span>Build a work profile and find jobs</span><small>Jobs · linkedin.com</small></a>
+<a class="card" href="https://www.seek.co.nz/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.seek.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>SEEK NZ ↗</strong><span>Search jobs in New Zealand</span><small>Jobs · seek.co.nz</small></a>
+<a class="card" href="https://mail.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=mail.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Gmail ↗</strong><span>Send and receive email</span><small>Work · mail.google.com</small></a>
+<a class="card" href="https://zoom.us/"><strong><span class="logo">Z<img src="https://www.google.com/s2/favicons?domain=zoom.us&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Zoom ↗</strong><span>Video meetings</span><small>Work · zoom.us</small></a>
+<a class="card" href="https://translate.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=translate.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Translate ↗</strong><span>Translate text between languages</span><small>Learning · translate.google.com</small></a>
+<a class="card" href="https://www.wikipedia.org/"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=www.wikipedia.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Wikipedia ↗</strong><span>Free online encyclopedia</span><small>Learning · wikipedia.org</small></a>
+<a class="card" href="https://www.khanacademy.org/"><strong><span class="logo">K<img src="https://www.google.com/s2/favicons?domain=www.khanacademy.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Khan Academy ↗</strong><span>Free lessons in maths, science and more</span><small>Learning · khanacademy.org</small></a>
+<a class="card" href="https://www.duolingo.com/"><strong><span class="logo">D<img src="https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Duolingo ↗</strong><span>Practise a new language</span><small>Learning · duolingo.com</small></a>
+<a class="card" href="https://github.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>GitHub ↗</strong><span>Store and share code</span><small>Tech · github.com</small></a>
+<a class="card" href="https://stackoverflow.com/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Stack Overflow ↗</strong><span>Programming questions and answers</span><small>Tech · stackoverflow.com</small></a>
+<a class="card" href="https://www.speedtest.net/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.speedtest.net&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Speedtest ↗</strong><span>Check your internet speed</span><small>Tech · speedtest.net</small></a>
+<a class="card" href="https://www.youtube.com/"><strong><span class="logo">Y<img src="https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>YouTube ↗</strong><span>Watch and upload videos</span><small>Entertainment · youtube.com</small></a>
+<a class="card" href="https://open.spotify.com/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Spotify ↗</strong><span>Listen to music and podcasts</span><small>Entertainment · open.spotify.com</small></a>
+<a class="card" href="https://www.justwatch.com/nz"><strong><span class="logo">J<img src="https://www.google.com/s2/favicons?domain=www.justwatch.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>JustWatch ↗</strong><span>Find where to legally watch films and shows</span><small>Entertainment · justwatch.com</small></a>
+<a class="card" href="https://www.tvnz.co.nz/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=www.tvnz.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>TVNZ+ ↗</strong><span>New Zealand TV shows and movies on demand</span><small>Entertainment · tvnz.co.nz</small></a>
+<a class="card" href="https://www.trademe.co.nz/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=www.trademe.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Trade Me ↗</strong><span>Buy and sell in New Zealand</span><small>Shopping · trademe.co.nz</small></a>
+<a class="card" href="https://maps.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=maps.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Maps ↗</strong><span>Directions and places near you</span><small>Travel · maps.google.com</small></a>
+<a class="card" href="https://www.skyscanner.co.nz/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.skyscanner.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Skyscanner ↗</strong><span>Compare flight prices</span><small>Travel · skyscanner.co.nz</small></a>
+<a class="card" href="https://www.metservice.com/"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.metservice.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>MetService ↗</strong><span>New Zealand weather forecasts</span><small>Travel · metservice.com</small></a>
+</div>
 <footer>Links go to other websites with their own terms and prices. Some features need an account or payment. Don't upload private documents to online tools unless you're comfortable with their privacy policy.</footer>
 </main>
+<script>
+window.onerror = function(m, f, line){ var s = document.getElementById("status"); if (s) s.textContent = "Search problem: " + m + " (line " + line + "). The links below still work."; };
+</script>
 <script>
 // To add a site, copy one line: [name, url, category, description, search words]
 const SITES = [
@@ -126,16 +165,24 @@ if (typeof document !== "undefined"){
   const $ = id => document.getElementById(id);
   let cat = "All";
   const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  function title(s){
+    const t = el("strong",""), box = el("span", s.name[0].toUpperCase()), img = el("img","");
+    box.className = "logo"; img.alt = ""; img.onerror = () => img.remove();
+    img.src = "https://www.google.com/s2/favicons?domain=" + s.url.split("/")[2] + "&sz=64";
+    box.appendChild(img); t.appendChild(box); t.appendChild(document.createTextNode(s.name+" ↗"));
+    return t;
+  }
   function render(){
     const q = $("q").value.trim(), list = search(q, cat);
     $("status").textContent = !list.length ? "No match yet. Try simpler words, or choose All."
       : q ? "Best match first" : list.length + " websites";
-    $("results").replaceChildren(...list.map((s,i) => {
+    const box = $("results"); box.innerHTML = "";
+    list.map((s,i) => {
       const a = el("a",""); a.className = "card" + (q && i === 0 ? " best" : "");
       a.href = s.url;
-      a.append(el("strong", s.name+" ↗"), el("span", s.desc), el("small", s.cat+" · "+new URL(s.url).hostname.replace("www.","")));
-      return a;
-    }));
+      [title(s), el("span", s.desc), el("small", s.cat+" · "+s.url.split("/")[2].replace("www.",""))].forEach(x => a.appendChild(x));
+      box.appendChild(a);
+    });
   }
   ["All", ...new Set(SITES.map(s => s[2]))].forEach(c => {
     const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", c === cat);
