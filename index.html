@@ -43,8 +43,6 @@ button{font:inherit;cursor:pointer}
 .tabs{display:flex;gap:8px;margin-top:20px}
 .tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
 .tabs a[aria-current]{background:var(--gold);color:var(--ink)}
-#q{width:100%;font:inherit;padding:14px 18px;border:0;border-radius:99px}
-#results a{display:block;text-decoration:none}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
 #out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
 </style>
@@ -70,7 +68,7 @@ button{font:inherit;cursor:pointer}
 </main>
 <section id="tools" hidden>
     <button class="link" id="home-btn">← Back to the book</button>
-  <nav class="tabs"><a href="#tools" id="tab-tools">PDF tools</a><a href="#links" id="tab-links">Link Finder</a></nav>
+  <nav class="tabs"><a href="#tools" aria-current="page">PDF tools</a><a href="links.html">Link Finder</a></nav>
   <div id="pdf-view">
   <h1>What do you want to do?</h1>
   <div id="panel" hidden>
@@ -82,12 +80,6 @@ button{font:inherit;cursor:pointer}
     <p id="msg" role="status"></p><div id="out"></div>
   </div>
   <div id="list"></div>
-  </div>
-  <div id="link-view" hidden>
-    <h1>Describe the site you're looking for</h1>
-    <input type="search" id="q" placeholder="e.g. send messages to family" aria-label="Describe the site">
-    <p id="found" role="status"></p>
-    <div class="grid" id="results"></div>
   </div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -232,43 +224,7 @@ function torn(g){
 [[8,10],[27,5],[72,7],[92,15],[5,42],[95,48],[11,75],[89,78],[30,93],[68,92]].forEach(([x,y],i)=>(i%2?torn:ball)(place(x,y)));
 [[17,26],[83,31],[15,57],[84,62],[48,5],[52,95],[4,92],[96,93]].forEach(([x,y],i)=>(i%3?ball:torn)(place(x,y)));
 $('mess').style.opacity=.6;
-// Link Finder: name, address, description words. Add more lines to grow the directory.
-const links=[
- ['Facebook','https://www.facebook.com','social network friends family photos posts marketplace'],
- ['WhatsApp','https://www.whatsapp.com','send messages chat call family friends phone'],
- ['Instagram','https://www.instagram.com','share photos videos reels followers'],
- ['YouTube','https://www.youtube.com','watch videos music songs tutorials channel'],
- ['Gmail','https://mail.google.com','email send mail inbox google'],
- ['Google Maps','https://maps.google.com','directions map places navigate address route'],
- ['Google Translate','https://translate.google.com','translate language words nepali english'],
- ['Wikipedia','https://www.wikipedia.org','encyclopedia information history facts learn'],
- ['LinkedIn','https://www.linkedin.com','jobs career internship professional work profile'],
- ['GitHub','https://github.com','code programming repository developers projects'],
- ['Netflix','https://www.netflix.com','watch movies films series streaming'],
- ['IMDb','https://www.imdb.com','new film movie releases ratings actors trailers'],
- ['Canva','https://www.canva.com','design poster logo graphics templates'],
- ['iLovePDF','https://www.ilovepdf.com','pdf merge split compress convert documents']];
-const skip=new Set('a an the to i my for of and or on in with want site website where can that is it me find'.split(' '));
-function search(){
-  const words=$('q').value.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&!skip.has(w));
-  const hits=links.map(l=>{const text=(l[0]+' '+l[2]).toLowerCase().split(' ');
-    return [l,words.filter(w=>text.some(t=>t.startsWith(w))).length]})
-    .filter(h=>!words.length||h[1]).sort((a,b)=>b[1]-a[1]);
-  $('results').textContent='';
-  for(const [[name,url,desc]] of hits){
-    const a=document.createElement('a');a.className='tool';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=name;
-    const small=document.createElement('small');small.textContent=desc;a.append(small);$('results').append(a);
-  }
-  $('found').textContent=hits.length?'':'No match yet. Try different words.';
-}
-$('q').oninput=search;search();
-function route(){
-  const h=location.hash,inside=h==='#tools'||h==='#links',isLinks=h==='#links';
-  $('home').hidden=inside;$('tools').hidden=!inside;
-  $('pdf-view').hidden=isLinks;$('link-view').hidden=!isLinks;
-  for(const [id,on] of [['tab-tools',!isLinks],['tab-links',isLinks]])on?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current');
-  scrollTo(0,0);
-}
+function route(){const t=location.hash==='#tools';$('home').hidden=t;$('tools').hidden=!t;scrollTo(0,0)}
 $('go').onclick=()=>location.hash='tools';
 $('home-btn').onclick=()=>location.hash='';
 addEventListener('hashchange',route);route();

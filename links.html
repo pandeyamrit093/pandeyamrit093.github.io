@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Finder</title>
+<meta name="description" content="Describe what you need and get the right website.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5d6978;--line:#dde2e8;--accent:#1d5fd1;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--text:#e9edf2;--muted:#9ca8b7;--line:#2c3541;--accent:#7aa8ff;--on:#0b1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:1.8rem}
+p{margin:0}.muted{color:var(--muted)}
+input{width:100%;margin-top:16px;padding:14px 16px;font-size:1.05rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#status{margin-bottom:10px}
+#results{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.card.best{border:2px solid var(--accent)}
+.card strong{display:block;color:var(--accent);font-size:1.05rem}
+.card small{display:block;margin-top:6px;color:var(--muted)}
+footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
+.nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
+.card strong{display:flex!important;align-items:center;gap:10px}
+.logo{flex:none;position:relative;width:32px;height:32px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#1d5fd1;overflow:hidden}
+.logo img{position:absolute;inset:3px;width:24px;height:24px;background:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a class="nav" href="index.html#tools">&larr; PDF tools</a>
+<h1>Link Finder</h1>
+<p class="muted">Describe what you need. We'll find the website.</p>
+<a class="nav" href="nepal.html">Nepal Links</a>
+<a class="nav" href="apps.html">App Downloads</a>
+<input id="q" type="search" placeholder="e.g. change Word to PDF" aria-label="Describe what you need" autocomplete="off" enterkeyhint="search">
+<div class="chips" id="cats" role="group" aria-label="Categories"></div>
+<p id="status" class="muted" aria-live="polite"></p>
+<div id="results">
+<a class="card" href="https://www.ilovepdf.com/"><strong><span class="logo">I<img src="https://www.google.com/s2/favicons?domain=www.ilovepdf.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>iLovePDF ↗</strong><span>Convert, merge, split and shrink PDF files</span><small>Documents · ilovepdf.com</small></a>
+<a class="card" href="https://docs.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Docs ↗</strong><span>Write and share documents online</span><small>Documents · docs.google.com</small></a>
+<a class="card" href="https://drive.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=drive.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Drive ↗</strong><span>Store and share files online</span><small>Documents · drive.google.com</small></a>
+<a class="card" href="https://www.canva.com/"><strong><span class="logo">C<img src="https://www.google.com/s2/favicons?domain=www.canva.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Canva ↗</strong><span>Make posters, logos, social posts and CVs</span><small>Design · canva.com</small></a>
+<a class="card" href="https://www.photopea.com/"><strong><span class="logo">P<img src="https://www.google.com/s2/favicons?domain=www.photopea.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Photopea ↗</strong><span>Edit photos in your browser</span><small>Design · photopea.com</small></a>
+<a class="card" href="https://www.remove.bg/"><strong><span class="logo">R<img src="https://www.google.com/s2/favicons?domain=www.remove.bg&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>remove.bg ↗</strong><span>Remove the background from a picture</span><small>Design · remove.bg</small></a>
+<a class="card" href="https://unsplash.com/"><strong><span class="logo">U<img src="https://www.google.com/s2/favicons?domain=unsplash.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Unsplash ↗</strong><span>Free-to-use photos</span><small>Design · unsplash.com</small></a>
+<a class="card" href="https://tinypng.com/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=tinypng.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>TinyPNG ↗</strong><span>Make image files smaller</span><small>Design · tinypng.com</small></a>
+<a class="card" href="https://web.whatsapp.com/"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=web.whatsapp.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>WhatsApp Web ↗</strong><span>Use WhatsApp on a computer</span><small>Social · web.whatsapp.com</small></a>
+<a class="card" href="https://www.facebook.com/"><strong><span class="logo">F<img src="https://www.google.com/s2/favicons?domain=www.facebook.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Facebook ↗</strong><span>Connect with friends, groups and Marketplace</span><small>Social · facebook.com</small></a>
+<a class="card" href="https://www.instagram.com/"><strong><span class="logo">I<img src="https://www.google.com/s2/favicons?domain=www.instagram.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Instagram ↗</strong><span>Share photos and short videos</span><small>Social · instagram.com</small></a>
+<a class="card" href="https://www.linkedin.com/"><strong><span class="logo">L<img src="https://www.google.com/s2/favicons?domain=www.linkedin.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>LinkedIn ↗</strong><span>Build a work profile and find jobs</span><small>Jobs · linkedin.com</small></a>
+<a class="card" href="https://www.seek.co.nz/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.seek.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>SEEK NZ ↗</strong><span>Search jobs in New Zealand</span><small>Jobs · seek.co.nz</small></a>
+<a class="card" href="https://mail.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=mail.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Gmail ↗</strong><span>Send and receive email</span><small>Work · mail.google.com</small></a>
+<a class="card" href="https://zoom.us/"><strong><span class="logo">Z<img src="https://www.google.com/s2/favicons?domain=zoom.us&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Zoom ↗</strong><span>Video meetings</span><small>Work · zoom.us</small></a>
+<a class="card" href="https://translate.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=translate.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Translate ↗</strong><span>Translate text between languages</span><small>Learning · translate.google.com</small></a>
+<a class="card" href="https://www.wikipedia.org/"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=www.wikipedia.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Wikipedia ↗</strong><span>Free online encyclopedia</span><small>Learning · wikipedia.org</small></a>
+<a class="card" href="https://www.khanacademy.org/"><strong><span class="logo">K<img src="https://www.google.com/s2/favicons?domain=www.khanacademy.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Khan Academy ↗</strong><span>Free lessons in maths, science and more</span><small>Learning · khanacademy.org</small></a>
+<a class="card" href="https://www.duolingo.com/"><strong><span class="logo">D<img src="https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Duolingo ↗</strong><span>Practise a new language</span><small>Learning · duolingo.com</small></a>
+<a class="card" href="https://github.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>GitHub ↗</strong><span>Store and share code</span><small>Tech · github.com</small></a>
+<a class="card" href="https://stackoverflow.com/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Stack Overflow ↗</strong><span>Programming questions and answers</span><small>Tech · stackoverflow.com</small></a>
+<a class="card" href="https://www.speedtest.net/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.speedtest.net&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Speedtest ↗</strong><span>Check your internet speed</span><small>Tech · speedtest.net</small></a>
+<a class="card" href="https://www.youtube.com/"><strong><span class="logo">Y<img src="https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>YouTube ↗</strong><span>Watch and upload videos</span><small>Entertainment · youtube.com</small></a>
+<a class="card" href="https://open.spotify.com/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Spotify ↗</strong><span>Listen to music and podcasts</span><small>Entertainment · open.spotify.com</small></a>
+<a class="card" href="https://www.justwatch.com/nz"><strong><span class="logo">J<img src="https://www.google.com/s2/favicons?domain=www.justwatch.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>JustWatch ↗</strong><span>Find where to legally watch films and shows</span><small>Entertainment · justwatch.com</small></a>
+<a class="card" href="https://www.tvnz.co.nz/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=www.tvnz.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>TVNZ+ ↗</strong><span>New Zealand TV shows and movies on demand</span><small>Entertainment · tvnz.co.nz</small></a>
+<a class="card" href="https://www.trademe.co.nz/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=www.trademe.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Trade Me ↗</strong><span>Buy and sell in New Zealand</span><small>Shopping · trademe.co.nz</small></a>
+<a class="card" href="https://maps.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=maps.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Maps ↗</strong><span>Directions and places near you</span><small>Travel · maps.google.com</small></a>
+<a class="card" href="https://www.skyscanner.co.nz/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.skyscanner.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Skyscanner ↗</strong><span>Compare flight prices</span><small>Travel · skyscanner.co.nz</small></a>
+<a class="card" href="https://www.metservice.com/"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.metservice.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>MetService ↗</strong><span>New Zealand weather forecasts</span><small>Travel · metservice.com</small></a>
+</div>
+<footer>Links go to other websites with their own terms and prices. Some features need an account or payment. Don't upload private documents to online tools unless you're comfortable with their privacy policy.</footer>
+</main>
+<script>
+window.onerror = function(m, f, line){ var s = document.getElementById("status"); if (s) s.textContent = "Search problem: " + m + " (line " + line + "). The links below still work."; };
+</script>
+<script>
+// To add a site, copy one line: [name, url, category, description, search words]
+const SITES = [
+["iLovePDF","https://www.ilovepdf.com/","Documents","Convert, merge, split and shrink PDF files","pdf document file convert edit sign"],
+["Google Docs","https://docs.google.com/","Documents","Write and share documents online","write type letter essay report word processor cv resume"],
+["Google Drive","https://drive.google.com/","Documents","Store and share files online","cloud storage backup upload share files folder"],
+["Canva","https://www.canva.com/","Design","Make posters, logos, social posts and CVs","design poster flyer logo resume cv invitation thumbnail presentation banner"],
+["Photopea","https://www.photopea.com/","Design","Edit photos in your browser","photo image picture edit photoshop crop retouch layers psd"],
+["remove.bg","https://www.remove.bg/","Design","Remove the background from a picture","background remove erase cut out transparent photo image"],
+["Unsplash","https://unsplash.com/","Design","Free-to-use photos","stock photos images pictures wallpaper download free"],
+["TinyPNG","https://tinypng.com/","Design","Make image files smaller","compress image photo shrink reduce size png jpg jpeg smaller"],
+["WhatsApp Web","https://web.whatsapp.com/","Social","Use WhatsApp on a computer","chat message friends family call text"],
+["Facebook","https://www.facebook.com/","Social","Connect with friends, groups and Marketplace","social friends post groups marketplace sell buy secondhand"],
+["Instagram","https://www.instagram.com/","Social","Share photos and short videos","social photos reels stories follow"],
+["LinkedIn","https://www.linkedin.com/","Jobs","Build a work profile and find jobs","job career work internship professional network hire employment"],
+["SEEK NZ","https://www.seek.co.nz/","Jobs","Search jobs in New Zealand","job career work internship vacancy hire employment apply nz"],
+["Gmail","https://mail.google.com/","Work","Send and receive email","email mail inbox send message google"],
+["Zoom","https://zoom.us/","Work","Video meetings","video call meeting conference online class"],
+["Google Translate","https://translate.google.com/","Learning","Translate text between languages","translate translation language hindi nepali maori chinese english meaning"],
+["Wikipedia","https://www.wikipedia.org/","Learning","Free online encyclopedia","information facts history learn research who what encyclopedia"],
+["Khan Academy","https://www.khanacademy.org/","Learning","Free lessons in maths, science and more","study lesson course maths math science homework learn"],
+["Duolingo","https://www.duolingo.com/","Learning","Practise a new language","learn language speak spanish french japanese practice"],
+["GitHub","https://github.com/","Tech","Store and share code","code programming repository git developer project host"],
+["Stack Overflow","https://stackoverflow.com/","Tech","Programming questions and answers","code programming error bug fix developer question help"],
+["Speedtest","https://www.speedtest.net/","Tech","Check your internet speed","internet speed wifi test slow broadband download upload ping network"],
+["YouTube","https://www.youtube.com/","Entertainment","Watch and upload videos","video watch music song tutorial trailer clip upload"],
+["Spotify","https://open.spotify.com/","Entertainment","Listen to music and podcasts","music song listen podcast playlist audio"],
+["JustWatch","https://www.justwatch.com/nz","Entertainment","Find where to legally watch films and shows","movie film new release show series watch stream netflix where cinema tv"],
+["TVNZ+","https://www.tvnz.co.nz/","Entertainment","New Zealand TV shows and movies on demand","tv television movie show watch stream sport nz"],
+["Trade Me","https://www.trademe.co.nz/","Shopping","Buy and sell in New Zealand","buy sell shop auction car house flat rent room secondhand nz"],
+["Google Maps","https://maps.google.com/","Travel","Directions and places near you","map directions route drive bus location address near restaurant navigate"],
+["Skyscanner","https://www.skyscanner.co.nz/","Travel","Compare flight prices","flight plane ticket airfare cheap travel holiday book fly"],
+["MetService","https://www.metservice.com/","Travel","New Zealand weather forecasts","weather forecast rain temperature wind storm nz"]
+];
+
+// Specific tasks that jump straight to the right page: [regex, site name, page url, title]
+const SHORTCUTS = [
+[/\b(word|docx?)\b.*\b(to|into)\b.*\bpdf\b/,"iLovePDF","https://www.ilovepdf.com/word_to_pdf","Word to PDF"],
+[/\bpdf\b.*\b(to|into)\b.*\b(word|docx?)\b/,"iLovePDF","https://www.ilovepdf.com/pdf_to_word","PDF to Word"],
+[/\b(jpe?g|image|photo|picture)s?\b.*\b(to|into)\b.*\bpdf\b/,"iLovePDF","https://www.ilovepdf.com/jpg_to_pdf","JPG to PDF"],
+[/\b(merge|combine|join)\b.*\bpdfs?\b/,"iLovePDF","https://www.ilovepdf.com/merge_pdf","Merge PDF files"],
+[/\b(split|separate)\b.*\bpdfs?\b/,"iLovePDF","https://www.ilovepdf.com/split_pdf","Split a PDF"],
+[/\b(compress|shrink|reduce|smaller)\b.*\bpdfs?\b|\bpdfs?\b.*\b(smaller|too big|too large)\b/,"iLovePDF","https://www.ilovepdf.com/compress_pdf","Compress a PDF"]
+];
+
+const STOP = new Set("a an the i my me to of for in on at is it and or with how do can want need some from into please website site find get change make something".split(" "));
+const stem = w => w.length > 3 ? w.replace(/([^s])s$/,"$1") : w;
+const words = s => s.toLowerCase().replace(/\+/g,"").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(stem);
+
+// One typo allowed (missing, extra, wrong or swapped letter) for words of 5+ letters
+function close(a,b){
+  if (a.length < 5 || Math.abs(a.length-b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i)
+    || (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2));
+}
+
+const INDEX = SITES.map(([name,url,cat,desc,keys]) => ({name,url,cat,desc,
+  n:words(name), k:words(keys), d:words(desc+" "+cat)}));
+
+function score(site, terms){
+  let total = 0;
+  for (const t of terms){
+    const hit = list => list.includes(t) ? 1 : list.some(w => (t.length > 2 && w.startsWith(t)) || close(t,w)) ? .6 : 0;
+    total += Math.max(5*hit(site.n), 3*hit(site.k), 2*hit(site.d));
+  }
+  return total;
+}
+
+function search(query, cat){
+  const pool = INDEX.filter(s => cat === "All" || s.cat === cat);
+  const q = query.toLowerCase().trim();
+  if (!q) return pool;
+  const terms = words(q);
+  const found = pool.map(s => ({s, p:score(s,terms)})).filter(x => x.p > 0).sort((a,b) => b.p - a.p);
+  const top = found.length ? found[0].p : 0;
+  let list = found.filter(x => x.p >= top*.4).slice(0,6).map(x => x.s);
+  const cut = SHORTCUTS.find(c => c[0].test(q));
+  const site = cut && pool.find(s => s.name === cut[1]);
+  if (site) list = [{...site, name:cut[3]+" – "+site.name, url:cut[2]}, ...list.filter(s => s.name !== site.name)];
+  return list;
+}
+
+if (typeof document !== "undefined"){
+  const $ = id => document.getElementById(id);
+  let cat = "All";
+  const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  function title(s){
+    const t = el("strong",""), box = el("span", s.name[0].toUpperCase()), img = el("img","");
+    box.className = "logo"; img.alt = ""; img.onerror = () => img.remove();
+    img.src = "https://www.google.com/s2/favicons?domain=" + s.url.split("/")[2] + "&sz=64";
+    box.appendChild(img); t.appendChild(box); t.appendChild(document.createTextNode(s.name+" ↗"));
+    return t;
+  }
+  function render(){
+    const q = $("q").value.trim(), list = search(q, cat);
+    $("status").textContent = !list.length ? "No match yet. Try simpler words, or choose All."
+      : q ? "Best match first" : list.length + " websites";
+    const box = $("results"); box.innerHTML = "";
+    list.map((s,i) => {
+      const a = el("a",""); a.className = "card" + (q && i === 0 ? " best" : "");
+      a.href = s.url;
+      [title(s), el("span", s.desc), el("small", s.cat+" · "+s.url.split("/")[2].replace("www.",""))].forEach(x => a.appendChild(x));
+      box.appendChild(a);
+    });
+  }
+  ["All", ...new Set(SITES.map(s => s[2]))].forEach(c => {
+    const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", c === cat);
+    b.onclick = () => { cat = c; for (const x of $("cats").children) x.setAttribute("aria-pressed", x === b); render(); };
+    $("cats").append(b);
+  });
+  $("q").addEventListener("input", render);
+  render();
+}
+</script>
+</body>
+</html>
