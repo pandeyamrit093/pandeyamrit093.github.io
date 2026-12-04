@@ -2,197 +2,276 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Link Finder</title>
-<meta name="description" content="Describe what you need and get the right website.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF Hunter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5d6978;--line:#dde2e8;--accent:#1d5fd1;--on:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--text:#e9edf2;--muted:#9ca8b7;--line:#2c3541;--accent:#7aa8ff;--on:#0b1220}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
-h1{margin:0 0 4px;font-size:1.8rem}
-p{margin:0}.muted{color:var(--muted)}
-input{width:100%;margin-top:16px;padding:14px 16px;font-size:1.05rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
-input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
-button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
-button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
-#status{margin-bottom:10px}
-#results{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.card{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
-.card.best{border:2px solid var(--accent)}
-.card strong{display:block;color:var(--accent);font-size:1.05rem}
-.card small{display:block;margin-top:6px;color:var(--muted)}
-footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
-.nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
-.card strong{display:flex!important;align-items:center;gap:10px}
-.logo{flex:none;position:relative;width:32px;height:32px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#1d5fd1;overflow:hidden}
-.logo img{position:absolute;inset:3px;width:24px;height:24px;background:#fff}
-[hidden]{display:none!important}
+/* Layout: centred opening book, then a grouped grid of tools */
+:root{--bg:#10333a;--ink:#17262a;--paper:#fbfaf4;--cover:#e4572e;--gold:#ffc857;--light:#e8f1ef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--light);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,.word{font-family:Fraunces,Georgia,serif}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;padding:24px 16px;perspective:1600px;overflow:hidden;position:relative;isolation:isolate}
+#mess{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#go{position:relative}
+.nepal{position:absolute;right:16px;bottom:16px;width:44px;height:52px;padding:5px;background:#fff;border-radius:8px}
+.book{--w:min(44vw,300px);position:relative;width:var(--w);height:calc(var(--w)*1.38);transform-style:preserve-3d;animation:shift 1.4s .5s ease forwards}
+.page,.flip{position:absolute;inset:0}
+.page{background:var(--paper);color:var(--ink);border-radius:0 8px 8px 0;display:flex;flex-direction:column;justify-content:center;padding:9%;box-shadow:0 20px 40px #0006}
+.flip{transform-origin:left;transform-style:preserve-3d;animation:open 1.4s .5s ease forwards}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9%}
+.front{background:var(--cover);border-radius:0 8px 8px 0;font:800 clamp(1.2rem,5vw,2.4rem) Fraunces,Georgia,serif;color:#fff}
+.back{background:var(--paper);color:var(--ink);transform:rotateY(180deg);border-radius:8px 0 0 8px;border-right:2px solid #0002}
+.word.line{font-size:clamp(1.7rem,8vw,3.4rem);font-weight:800;line-height:1;margin:0}
+.line{clip-path:inset(0 100% 0 0);animation:write .8s steps(18) forwards;animation-delay:var(--d);margin:.35em 0;font-size:clamp(.75rem,2.6vw,1.05rem)}
+#go{background:var(--gold);color:var(--ink);border:0;border-radius:99px;padding:.8em 2.6em;font-weight:600;font-size:1.2rem;opacity:0;visibility:hidden;animation:show .5s 6.2s forwards}
+@keyframes open{to{transform:rotateY(-180deg)}}
+@keyframes shift{to{transform:translateX(50%)}}
+@keyframes write{to{clip-path:inset(0 0 0 0)}}
+@keyframes show{to{opacity:1;visibility:visible}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+#tools{max-width:960px;margin:auto;padding:32px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
+.tool:disabled{opacity:.5;cursor:default}.tool small{display:block;font-weight:400}
+.link{background:none;border:0;color:var(--gold);padding:0}
+#panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px;margin:16px 0}
+#panel input{display:block;max-width:100%;margin:12px 0;font:inherit}
+#level-row{display:block;margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-top:20px}
+.tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
+.tabs a[aria-current]{background:var(--gold);color:var(--ink)}
+#q{width:100%;font:inherit;padding:14px 18px;border:0;border-radius:99px}
+#results a{display:block;text-decoration:none}
+#run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
+#out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
 </style>
 </head>
 <body>
-<main>
-<h1>Link Finder</h1>
-<p class="muted">Describe what you need. We'll find the website.</p>
-<a class="nav" href="nepal.html">Nepal Links</a>
-<a class="nav" href="apps.html">App Downloads</a>
-<a class="nav" href="about.html">About the creator</a>
-<input id="q" type="search" placeholder="e.g. change Word to PDF" aria-label="Describe what you need" autocomplete="off" enterkeyhint="search">
-<div class="chips" id="cats" role="group" aria-label="Categories"></div>
-<p id="status" class="muted" aria-live="polite"></p>
-<div id="results">
-<a class="card" href="https://www.ilovepdf.com/"><strong><span class="logo">I<img src="https://www.google.com/s2/favicons?domain=www.ilovepdf.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>iLovePDF ↗</strong><span>Convert, merge, split and shrink PDF files</span><small>Documents · ilovepdf.com</small></a>
-<a class="card" href="https://docs.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Docs ↗</strong><span>Write and share documents online</span><small>Documents · docs.google.com</small></a>
-<a class="card" href="https://drive.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=drive.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Drive ↗</strong><span>Store and share files online</span><small>Documents · drive.google.com</small></a>
-<a class="card" href="https://www.canva.com/"><strong><span class="logo">C<img src="https://www.google.com/s2/favicons?domain=www.canva.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Canva ↗</strong><span>Make posters, logos, social posts and CVs</span><small>Design · canva.com</small></a>
-<a class="card" href="https://www.photopea.com/"><strong><span class="logo">P<img src="https://www.google.com/s2/favicons?domain=www.photopea.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Photopea ↗</strong><span>Edit photos in your browser</span><small>Design · photopea.com</small></a>
-<a class="card" href="https://www.remove.bg/"><strong><span class="logo">R<img src="https://www.google.com/s2/favicons?domain=www.remove.bg&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>remove.bg ↗</strong><span>Remove the background from a picture</span><small>Design · remove.bg</small></a>
-<a class="card" href="https://unsplash.com/"><strong><span class="logo">U<img src="https://www.google.com/s2/favicons?domain=unsplash.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Unsplash ↗</strong><span>Free-to-use photos</span><small>Design · unsplash.com</small></a>
-<a class="card" href="https://tinypng.com/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=tinypng.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>TinyPNG ↗</strong><span>Make image files smaller</span><small>Design · tinypng.com</small></a>
-<a class="card" href="https://web.whatsapp.com/"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=web.whatsapp.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>WhatsApp Web ↗</strong><span>Use WhatsApp on a computer</span><small>Social · web.whatsapp.com</small></a>
-<a class="card" href="https://www.facebook.com/"><strong><span class="logo">F<img src="https://www.google.com/s2/favicons?domain=www.facebook.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Facebook ↗</strong><span>Connect with friends, groups and Marketplace</span><small>Social · facebook.com</small></a>
-<a class="card" href="https://www.instagram.com/"><strong><span class="logo">I<img src="https://www.google.com/s2/favicons?domain=www.instagram.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Instagram ↗</strong><span>Share photos and short videos</span><small>Social · instagram.com</small></a>
-<a class="card" href="https://www.linkedin.com/"><strong><span class="logo">L<img src="https://www.google.com/s2/favicons?domain=www.linkedin.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>LinkedIn ↗</strong><span>Build a work profile and find jobs</span><small>Jobs · linkedin.com</small></a>
-<a class="card" href="https://www.seek.co.nz/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.seek.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>SEEK NZ ↗</strong><span>Search jobs in New Zealand</span><small>Jobs · seek.co.nz</small></a>
-<a class="card" href="https://mail.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=mail.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Gmail ↗</strong><span>Send and receive email</span><small>Work · mail.google.com</small></a>
-<a class="card" href="https://zoom.us/"><strong><span class="logo">Z<img src="https://www.google.com/s2/favicons?domain=zoom.us&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Zoom ↗</strong><span>Video meetings</span><small>Work · zoom.us</small></a>
-<a class="card" href="https://translate.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=translate.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Translate ↗</strong><span>Translate text between languages</span><small>Learning · translate.google.com</small></a>
-<a class="card" href="https://www.wikipedia.org/"><strong><span class="logo">W<img src="https://www.google.com/s2/favicons?domain=www.wikipedia.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Wikipedia ↗</strong><span>Free online encyclopedia</span><small>Learning · wikipedia.org</small></a>
-<a class="card" href="https://www.khanacademy.org/"><strong><span class="logo">K<img src="https://www.google.com/s2/favicons?domain=www.khanacademy.org&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Khan Academy ↗</strong><span>Free lessons in maths, science and more</span><small>Learning · khanacademy.org</small></a>
-<a class="card" href="https://www.duolingo.com/"><strong><span class="logo">D<img src="https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Duolingo ↗</strong><span>Practise a new language</span><small>Learning · duolingo.com</small></a>
-<a class="card" href="https://github.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>GitHub ↗</strong><span>Store and share code</span><small>Tech · github.com</small></a>
-<a class="card" href="https://stackoverflow.com/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Stack Overflow ↗</strong><span>Programming questions and answers</span><small>Tech · stackoverflow.com</small></a>
-<a class="card" href="https://www.speedtest.net/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.speedtest.net&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Speedtest ↗</strong><span>Check your internet speed</span><small>Tech · speedtest.net</small></a>
-<a class="card" href="https://www.youtube.com/"><strong><span class="logo">Y<img src="https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>YouTube ↗</strong><span>Watch and upload videos</span><small>Entertainment · youtube.com</small></a>
-<a class="card" href="https://open.spotify.com/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Spotify ↗</strong><span>Listen to music and podcasts</span><small>Entertainment · open.spotify.com</small></a>
-<a class="card" href="https://www.justwatch.com/nz"><strong><span class="logo">J<img src="https://www.google.com/s2/favicons?domain=www.justwatch.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>JustWatch ↗</strong><span>Find where to legally watch films and shows</span><small>Entertainment · justwatch.com</small></a>
-<a class="card" href="https://www.tvnz.co.nz/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=www.tvnz.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>TVNZ+ ↗</strong><span>New Zealand TV shows and movies on demand</span><small>Entertainment · tvnz.co.nz</small></a>
-<a class="card" href="https://www.trademe.co.nz/"><strong><span class="logo">T<img src="https://www.google.com/s2/favicons?domain=www.trademe.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Trade Me ↗</strong><span>Buy and sell in New Zealand</span><small>Shopping · trademe.co.nz</small></a>
-<a class="card" href="https://maps.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=maps.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Maps ↗</strong><span>Directions and places near you</span><small>Travel · maps.google.com</small></a>
-<a class="card" href="https://www.skyscanner.co.nz/"><strong><span class="logo">S<img src="https://www.google.com/s2/favicons?domain=www.skyscanner.co.nz&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Skyscanner ↗</strong><span>Compare flight prices</span><small>Travel · skyscanner.co.nz</small></a>
-<a class="card" href="https://www.metservice.com/"><strong><span class="logo">M<img src="https://www.google.com/s2/favicons?domain=www.metservice.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>MetService ↗</strong><span>New Zealand weather forecasts</span><small>Travel · metservice.com</small></a>
-</div>
-<footer>Links go to other websites with their own terms and prices. Some features need an account or payment. Don't upload private documents to online tools unless you're comfortable with their privacy policy.</footer>
+<main id="home">
+  <svg id="mess" aria-hidden="true"></svg>
+  <svg class="nepal" viewBox="-4 -7 95 109" role="img" aria-label="Flag of Nepal"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5" stroke-linejoin="miter"/><polygon fill="#fff" points="14.0,33.0 10.2,30.9 14.5,30.3 11.9,26.9 16.1,28.1 14.9,23.9 18.3,26.5 18.9,22.2 21.0,26.0 23.1,22.2 23.7,26.5 27.1,23.9 25.9,28.1 30.1,26.9 27.5,30.3 31.8,30.9 28.0,33.0"/><path fill="#fff" d="M6 28C8 45 34 45 36 28C30 40 12 40 6 28Z"/><polygon fill="#fff" points="22.0,57.0 24.5,62.8 29.5,59.0 28.7,65.3 35.0,64.5 31.2,69.5 37.0,72.0 31.2,74.5 35.0,79.5 28.7,78.7 29.5,85.0 24.5,81.2 22.0,87.0 19.5,81.2 14.5,85.0 15.3,78.7 9.0,79.5 12.8,74.5 7.0,72.0 12.8,69.5 9.0,64.5 15.3,65.3 14.5,59.0 19.5,62.8"/></svg>
+    <div class="book">
+    <div class="page">
+      <p class="line" style="--d:2.8s">Merge your files.</p>
+      <p class="line" style="--d:3.5s">Split your pages.</p>
+      <p class="line" style="--d:4.2s">Turn JPG into PDF.</p>
+      <p class="line" style="--d:4.9s">Turn PDF into JPG.</p>
+      <p class="line" style="--d:5.6s"><strong>Now do whatever you want, easily. No hassle.</strong></p>
+    </div>
+    <div class="flip">
+      <div class="face front">PDF</div>
+      <div class="face back"><h1 class="word line" style="--d:1.9s">PDF<br>Hunter</h1></div>
+    </div>
+  </div>
+  <button id="go">Let's Go</button>
 </main>
+<section id="tools" hidden>
+    <button class="link" id="home-btn">← Back to the book</button>
+  <nav class="tabs"><a href="#tools" id="tab-tools">PDF tools</a><a href="#links" id="tab-links">Link Finder</a></nav>
+  <div id="pdf-view">
+  <h1>What do you want to do?</h1>
+  <div id="panel" hidden>
+    <h2 id="name"></h2><p id="help"></p>
+    <input type="file" id="files">
+    <input type="text" id="range" placeholder="Pages, e.g. 1-3,5" aria-label="Pages to keep">
+    <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
+    <button id="run">Create file</button>
+    <p id="msg" role="status"></p><div id="out"></div>
+  </div>
+  <div id="list"></div>
+  </div>
+  <div id="link-view" hidden>
+    <h1>Describe the site you're looking for</h1>
+    <input type="search" id="q" placeholder="e.g. send messages to family" aria-label="Describe the site">
+    <p id="found" role="status"></p>
+    <div class="grid" id="results"></div>
+  </div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
-window.onerror = function(m, f, line){ var s = document.getElementById("status"); if (s) s.textContent = "Search problem: " + m + " (line " + line + "). The links below still work."; };
-</script>
-<script>
-// To add a site, copy one line: [name, url, category, description, search words]
-const SITES = [
-["iLovePDF","https://www.ilovepdf.com/","Documents","Convert, merge, split and shrink PDF files","pdf document file convert edit sign"],
-["Google Docs","https://docs.google.com/","Documents","Write and share documents online","write type letter essay report word processor cv resume"],
-["Google Drive","https://drive.google.com/","Documents","Store and share files online","cloud storage backup upload share files folder"],
-["Canva","https://www.canva.com/","Design","Make posters, logos, social posts and CVs","design poster flyer logo resume cv invitation thumbnail presentation banner"],
-["Photopea","https://www.photopea.com/","Design","Edit photos in your browser","photo image picture edit photoshop crop retouch layers psd"],
-["remove.bg","https://www.remove.bg/","Design","Remove the background from a picture","background remove erase cut out transparent photo image"],
-["Unsplash","https://unsplash.com/","Design","Free-to-use photos","stock photos images pictures wallpaper download free"],
-["TinyPNG","https://tinypng.com/","Design","Make image files smaller","compress image photo shrink reduce size png jpg jpeg smaller"],
-["WhatsApp Web","https://web.whatsapp.com/","Social","Use WhatsApp on a computer","chat message friends family call text"],
-["Facebook","https://www.facebook.com/","Social","Connect with friends, groups and Marketplace","social friends post groups marketplace sell buy secondhand"],
-["Instagram","https://www.instagram.com/","Social","Share photos and short videos","social photos reels stories follow"],
-["LinkedIn","https://www.linkedin.com/","Jobs","Build a work profile and find jobs","job career work internship professional network hire employment"],
-["SEEK NZ","https://www.seek.co.nz/","Jobs","Search jobs in New Zealand","job career work internship vacancy hire employment apply nz"],
-["Gmail","https://mail.google.com/","Work","Send and receive email","email mail inbox send message google"],
-["Zoom","https://zoom.us/","Work","Video meetings","video call meeting conference online class"],
-["Google Translate","https://translate.google.com/","Learning","Translate text between languages","translate translation language hindi nepali maori chinese english meaning"],
-["Wikipedia","https://www.wikipedia.org/","Learning","Free online encyclopedia","information facts history learn research who what encyclopedia"],
-["Khan Academy","https://www.khanacademy.org/","Learning","Free lessons in maths, science and more","study lesson course maths math science homework learn"],
-["Duolingo","https://www.duolingo.com/","Learning","Practise a new language","learn language speak spanish french japanese practice"],
-["GitHub","https://github.com/","Tech","Store and share code","code programming repository git developer project host"],
-["Stack Overflow","https://stackoverflow.com/","Tech","Programming questions and answers","code programming error bug fix developer question help"],
-["Speedtest","https://www.speedtest.net/","Tech","Check your internet speed","internet speed wifi test slow broadband download upload ping network"],
-["YouTube","https://www.youtube.com/","Entertainment","Watch and upload videos","video watch music song tutorial trailer clip upload"],
-["Spotify","https://open.spotify.com/","Entertainment","Listen to music and podcasts","music song listen podcast playlist audio"],
-["JustWatch","https://www.justwatch.com/nz","Entertainment","Find where to legally watch films and shows","movie film new release show series watch stream netflix where cinema tv"],
-["TVNZ+","https://www.tvnz.co.nz/","Entertainment","New Zealand TV shows and movies on demand","tv television movie show watch stream sport nz"],
-["Trade Me","https://www.trademe.co.nz/","Shopping","Buy and sell in New Zealand","buy sell shop auction car house flat rent room secondhand nz"],
-["Google Maps","https://maps.google.com/","Travel","Directions and places near you","map directions route drive bus location address near restaurant navigate"],
-["Skyscanner","https://www.skyscanner.co.nz/","Travel","Compare flight prices","flight plane ticket airfare cheap travel holiday book fly"],
-["MetService","https://www.metservice.com/","Travel","New Zealand weather forecasts","weather forecast rain temperature wind storm nz"]
-];
-
-// Specific tasks that jump straight to the right page: [regex, site name, page url, title]
-const SHORTCUTS = [
-[/\b(word|docx?)\b.*\b(to|into)\b.*\bpdf\b/,"iLovePDF","https://www.ilovepdf.com/word_to_pdf","Word to PDF"],
-[/\bpdf\b.*\b(to|into)\b.*\b(word|docx?)\b/,"iLovePDF","https://www.ilovepdf.com/pdf_to_word","PDF to Word"],
-[/\b(jpe?g|image|photo|picture)s?\b.*\b(to|into)\b.*\bpdf\b/,"iLovePDF","https://www.ilovepdf.com/jpg_to_pdf","JPG to PDF"],
-[/\b(merge|combine|join)\b.*\bpdfs?\b/,"iLovePDF","https://www.ilovepdf.com/merge_pdf","Merge PDF files"],
-[/\b(split|separate)\b.*\bpdfs?\b/,"iLovePDF","https://www.ilovepdf.com/split_pdf","Split a PDF"],
-[/\b(compress|shrink|reduce|smaller)\b.*\bpdfs?\b|\bpdfs?\b.*\b(smaller|too big|too large)\b/,"iLovePDF","https://www.ilovepdf.com/compress_pdf","Compress a PDF"]
-];
-
-const STOP = new Set("a an the i my me to of for in on at is it and or with how do can want need some from into please website site find get change make something".split(" "));
-const stem = w => w.length > 3 ? w.replace(/([^s])s$/,"$1") : w;
-const words = s => s.toLowerCase().replace(/\+/g,"").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(stem);
-
-// One typo allowed (missing, extra, wrong or swapped letter) for words of 5+ letters
-function close(a,b){
-  if (a.length < 5 || Math.abs(a.length-b.length) > 1) return false;
-  let i = 0; while (i < a.length && a[i] === b[i]) i++;
-  return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i)
-    || (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2));
-}
-
-const INDEX = SITES.map(([name,url,cat,desc,keys]) => ({name,url,cat,desc,
-  n:words(name), k:words(keys), d:words(desc+" "+cat)}));
-
-function score(site, terms){
-  let total = 0;
-  for (const t of terms){
-    const hit = list => list.includes(t) ? 1 : list.some(w => (t.length > 2 && w.startsWith(t)) || close(t,w)) ? .6 : 0;
-    total += Math.max(5*hit(site.n), 3*hit(site.k), 2*hit(site.d));
+const $=id=>document.getElementById(id);
+const live={
+ 'Merge PDF':{accept:'.pdf',multi:true,help:'Choose two or more PDFs. They join in the order listed by your file picker.'},
+ 'Split PDF':{accept:'.pdf',help:'Choose a PDF and type the pages you want to keep.'},
+ 'JPG to PDF':{accept:'.jpg,.jpeg,.png',multi:true,help:'Choose JPG or PNG images. Each becomes one page.'},
+ 'PDF to JPG':{accept:'.pdf',help:'Choose a PDF. You get one JPG for each page.'},
+ 'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
+ 'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
+const groups={
+ 'Compress':['Compress PDF','Compress image'],
+ 'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages'],
+ 'Convert to PDF':['JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
+ 'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint'],
+ 'Other conversions':['JPG to Word','Word to JPG'],
+ 'Edit and secure':['Edit PDF','Sign PDF','Protect PDF']};
+for(const [g,items] of Object.entries(groups)){
+  const h=document.createElement('h2');h.textContent=g;
+  const grid=document.createElement('div');grid.className='grid';
+  for(const t of items){
+    const b=document.createElement('button');b.className='tool';b.textContent=t;
+    const s=document.createElement('small');s.textContent=live[t]?'Ready to use':'Coming soon';b.append(s);
+    b.disabled=!live[t];b.onclick=()=>pick(t);grid.append(b);
   }
-  return total;
+  $('list').append(h,grid);
 }
-
-function search(query, cat){
-  const pool = INDEX.filter(s => cat === "All" || s.cat === cat);
-  const q = query.toLowerCase().trim();
-  if (!q) return pool;
-  const terms = words(q);
-  const found = pool.map(s => ({s, p:score(s,terms)})).filter(x => x.p > 0).sort((a,b) => b.p - a.p);
-  const top = found.length ? found[0].p : 0;
-  let list = found.filter(x => x.p >= top*.4).slice(0,6).map(x => x.s);
-  const cut = SHORTCUTS.find(c => c[0].test(q));
-  const site = cut && pool.find(s => s.name === cut[1]);
-  if (site) list = [{...site, name:cut[3]+" – "+site.name, url:cut[2]}, ...list.filter(s => s.name !== site.name)];
-  return list;
+let current,urls=[];
+function clearOut(){urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';$('msg').textContent=''}
+function pick(t){
+  current=t;clearOut();const c=live[t];
+  $('name').textContent=t;$('help').textContent=c.help;
+  $('files').value='';$('files').accept=c.accept;$('files').multiple=!!c.multi;
+  $('range').value='';$('range').hidden=t!=='Split PDF';
+  $('level-row').hidden=!t.startsWith('Compress');
+  $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
 }
-
-if (typeof document !== "undefined"){
-  const $ = id => document.getElementById(id);
-  let cat = "All";
-  const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
-  function title(s){
-    const t = el("strong",""), box = el("span", s.name[0].toUpperCase()), img = el("img","");
-    box.className = "logo"; img.alt = ""; img.onerror = () => img.remove();
-    img.src = "https://www.google.com/s2/favicons?domain=" + s.url.split("/")[2] + "&sz=64";
-    box.appendChild(img); t.appendChild(box); t.appendChild(document.createTextNode(s.name+" ↗"));
-    return t;
+function offer(data,name,type){
+  const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);
+  a.href=u;a.download=name;a.textContent='Download '+name;$('out').append(a);
+}
+function pages(text,total){
+  const out=[];
+  for(const part of text.split(',')){
+    const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if(!m)throw Error('Type pages like 1-3,5.');
+    const a=+m[1],b=+(m[2]||m[1]);
+    if(a<1||b>total||a>b)throw Error('This PDF has pages 1 to '+total+'.');
+    for(let i=a;i<=b;i++)out.push(i-1);
   }
-  function render(){
-    const q = $("q").value.trim(), list = search(q, cat);
-    $("status").textContent = !list.length ? "No match yet. Try simpler words, or choose All."
-      : q ? "Best match first" : list.length + " websites";
-    const box = $("results"); box.innerHTML = "";
-    list.map((s,i) => {
-      const a = el("a",""); a.className = "card" + (q && i === 0 ? " best" : "");
-      a.href = s.url;
-      [title(s), el("span", s.desc), el("small", s.cat+" · "+s.url.split("/")[2].replace("www.",""))].forEach(x => a.appendChild(x));
-      box.appendChild(a);
-    });
-  }
-  ["All", ...new Set(SITES.map(s => s[2]))].forEach(c => {
-    const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", c === cat);
-    b.onclick = () => { cat = c; for (const x of $("cats").children) x.setAttribute("aria-pressed", x === b); render(); };
-    $("cats").append(b);
-  });
-  $("q").addEventListener("input", render);
-  render();
+  return out;
 }
+const jpg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+const kb=n=>Math.max(1,Math.round(n/1024))+' KB';
+// Only offer a result when it is really smaller than the original.
+function offerSmaller(data,size,file,ext,type){
+  const line=document.createElement('p');$('out').append(line);
+  if(size>=file.size){line.textContent=file.name+' is already small. Keep the original, or try a stronger setting.';return}
+  line.textContent=file.name+': '+kb(file.size)+' → '+kb(size);
+  offer(data,file.name.replace(/\.[^.]+$/,'')+'-small.'+ext,type);
+}
+async function compressImage(file,q){
+  const img=await createImageBitmap(file),k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  const blob=await jpg(c,q);offerSmaller(blob,blob.size,file,'jpg','image/jpeg');
+}
+async function compressPDF(file,q){
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const out=await PDFLib.PDFDocument.create();
+  for(let i=1;i<=doc.numPages;i++){
+    const p=await doc.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:1.5}),c=document.createElement('canvas');
+    c.width=v.width;c.height=v.height;
+    await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    const img=await out.embedJpg(await (await jpg(c,q)).arrayBuffer());
+    out.addPage([size.width,size.height]).drawImage(img,{x:0,y:0,width:size.width,height:size.height});
+  }
+  const data=await out.save();offerSmaller(data,data.length,file,'pdf','application/pdf');
+}
+$('run').onclick=async()=>{
+  clearOut();const f=[...$('files').files];
+  if(!f.length){$('msg').textContent='Choose a file first.';return}
+  if(current==='Merge PDF'&&f.length<2){$('msg').textContent='Choose at least two PDFs.';return}
+  $('run').disabled=true;$('msg').textContent='Working…';
+  try{
+    if(current==='Compress image'){
+      for(const file of f)await compressImage(file,+$('level').value);
+    }else if(current==='Compress PDF'){
+      await compressPDF(f[0],+$('level').value);
+    }else if(current==='PDF to JPG'){
+      const doc=await pdfjsLib.getDocument({data:await f[0].arrayBuffer(),isEvalSupported:false}).promise;
+      for(let i=1;i<=doc.numPages;i++){
+        const p=await doc.getPage(i),v=p.getViewport({scale:2}),c=document.createElement('canvas');
+        c.width=v.width;c.height=v.height;
+        await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+        offer(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),'page-'+i+'.jpg','image/jpeg');
+      }
+    }else{
+      const {PDFDocument}=PDFLib,out=await PDFDocument.create();
+      for(const file of f){
+        const bytes=await file.arrayBuffer();
+        if(current==='JPG to PDF'){
+          const png=new Uint8Array(bytes)[0]===0x89;
+          const img=await(png?out.embedPng(bytes):out.embedJpg(bytes));
+          out.addPage([img.width,img.height]).drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+        }else{
+          const src=await PDFDocument.load(bytes);
+          const keep=current==='Split PDF'?pages($('range').value,src.getPageCount()):src.getPageIndices();
+          (await out.copyPages(src,keep)).forEach(p=>out.addPage(p));
+        }
+      }
+      offer(await out.save(),'pdf-hunter.pdf','application/pdf');
+    }
+    $('msg').textContent='Done.';
+  }catch(e){$('msg').textContent='Could not create the file. '+e.message}
+  $('run').disabled=false;
+};
+// Background: crumpled balls and torn, scribbled sheets. Fixed seed keeps the layout stable.
+let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
+function shape(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
+function place(x,y){
+  const box=shape('svg',{x:x+'%',y:y+'%',overflow:'visible'},$('mess'));
+  return shape('g',{transform:'rotate('+rnd(-40,40)+') scale('+rnd(.8,1.25)+')'},box);
+}
+function ball(g){
+  const ring=(n,lo,hi,turn)=>Array.from({length:n},(_,i)=>{const a=(i+turn+rnd(-.3,.3))/n*6.283,r=rnd(lo,hi);return [Math.cos(a)*r,Math.sin(a)*r]});
+  const out=ring(10,32,45,0),mid=ring(10,12,29,.5),hub=[rnd(-7,7),rnd(-7,7)];
+  const facet=(...q)=>shape('polygon',{points:q.join(' '),fill:'hsl(48 18% '+rnd(60,95)+'%)',stroke:'#77756b','stroke-width':.5,'stroke-linejoin':'round'},g);
+  for(let i=0;i<10;i++){const j=(i+1)%10;facet(out[i],out[j],mid[i]);facet(mid[i],out[j],mid[j]);facet(mid[i],mid[j],hub)}
+}
+function torn(g){
+  const left=[],right=[];
+  for(let i=0;i<=8;i++){const y=-60+i*15;left.push([-42+rnd(-2,2),y]);right.push([rnd(8,30),y])}
+  shape('polygon',{points:[...left,...right.reverse()].join(' '),fill:'#e9e5d8'},g);
+  for(let y=-42;y<45;y+=14)shape('path',{d:'M-34 '+y+'q8 '+rnd(-7,7)+' 16 0t16 0',fill:'none',stroke:'#6d7476','stroke-width':1.5},g);
+  shape('path',{d:'M-34 -20L2 22M2 -20L-34 22',stroke:'#e4572e','stroke-width':3},g);
+}
+[[8,10],[27,5],[72,7],[92,15],[5,42],[95,48],[11,75],[89,78],[30,93],[68,92]].forEach(([x,y],i)=>(i%2?torn:ball)(place(x,y)));
+[[17,26],[83,31],[15,57],[84,62],[48,5],[52,95],[4,92],[96,93]].forEach(([x,y],i)=>(i%3?ball:torn)(place(x,y)));
+$('mess').style.opacity=.6;
+// Link Finder: name, address, description words. Add more lines to grow the directory.
+const links=[
+ ['Facebook','https://www.facebook.com','social network friends family photos posts marketplace'],
+ ['WhatsApp','https://www.whatsapp.com','send messages chat call family friends phone'],
+ ['Instagram','https://www.instagram.com','share photos videos reels followers'],
+ ['YouTube','https://www.youtube.com','watch videos music songs tutorials channel'],
+ ['Gmail','https://mail.google.com','email send mail inbox google'],
+ ['Google Maps','https://maps.google.com','directions map places navigate address route'],
+ ['Google Translate','https://translate.google.com','translate language words nepali english'],
+ ['Wikipedia','https://www.wikipedia.org','encyclopedia information history facts learn'],
+ ['LinkedIn','https://www.linkedin.com','jobs career internship professional work profile'],
+ ['GitHub','https://github.com','code programming repository developers projects'],
+ ['Netflix','https://www.netflix.com','watch movies films series streaming'],
+ ['IMDb','https://www.imdb.com','new film movie releases ratings actors trailers'],
+ ['Canva','https://www.canva.com','design poster logo graphics templates'],
+ ['iLovePDF','https://www.ilovepdf.com','pdf merge split compress convert documents']];
+const skip=new Set('a an the to i my for of and or on in with want site website where can that is it me find'.split(' '));
+function search(){
+  const words=$('q').value.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&!skip.has(w));
+  const hits=links.map(l=>{const text=(l[0]+' '+l[2]).toLowerCase().split(' ');
+    return [l,words.filter(w=>text.some(t=>t.startsWith(w))).length]})
+    .filter(h=>!words.length||h[1]).sort((a,b)=>b[1]-a[1]);
+  $('results').textContent='';
+  for(const [[name,url,desc]] of hits){
+    const a=document.createElement('a');a.className='tool';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=name;
+    const small=document.createElement('small');small.textContent=desc;a.append(small);$('results').append(a);
+  }
+  $('found').textContent=hits.length?'':'No match yet. Try different words.';
+}
+$('q').oninput=search;search();
+function route(){
+  const h=location.hash,inside=h==='#tools'||h==='#links',isLinks=h==='#links';
+  $('home').hidden=inside;$('tools').hidden=!inside;
+  $('pdf-view').hidden=isLinks;$('link-view').hidden=!isLinks;
+  for(const [id,on] of [['tab-tools',!isLinks],['tab-links',isLinks]])on?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current');
+  scrollTo(0,0);
+}
+$('go').onclick=()=>location.hash='tools';
+$('home-btn').onclick=()=>location.hash='';
+addEventListener('hashchange',route);route();
 </script>
 </body>
 </html>
