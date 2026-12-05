@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About - PDF Hunter</title>
 <meta name="description" content="About the creator of PDF Hunter.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5d6978;--line:#dde2e8;--accent:#1d5fd1;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--text:#e9edf2;--muted:#9ca8b7;--line:#2c3541;--accent:#7aa8ff;--on:#0b1220}}
@@ -26,6 +27,22 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 .card small{display:block;margin-top:6px;color:var(--muted)}
 footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
 .nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
+/* PDF Hunter look */
+:root{--bg:#10333a;--card:#fbfaf4;--text:#e8f1ef;--muted:#b6cbc8;--line:#ffffff30;--accent:#ffc857;--on:#17262a;color-scheme:dark}
+body{font-family:Figtree,system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:Fraunces,Georgia,serif}
+.card{color:#17262a;border:0;border-radius:4px 16px 4px 4px}
+.card strong{color:#9c3012}.card small{color:#4d5f63}.card.best{border:3px solid var(--accent)}
+.logo{color:#9c3012}
+input{background:#fbfaf4;color:#17262a;border-radius:99px;border:0;padding-left:22px}
+input::placeholder{color:#5d6d70}
+button{background:transparent;color:var(--text)}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.nav{font-weight:600}.nav:hover{background:var(--accent);color:var(--on)}
+.chips{margin:16px 0 24px}
+main{margin-top:24px}
+main>img{border:6px solid #ffc857;box-shadow:0 16px 40px #0006}
+main p{max-width:36em;margin-left:auto;margin-right:auto}
 @media(min-width:1000px){
   body{font-size:max(18px,1.3vw)}
   main{max-width:90vw}
