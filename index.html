@@ -46,6 +46,9 @@ button{font:inherit;cursor:pointer}
 .tabs a[aria-current]{background:var(--gold);color:var(--ink)}
 #place{margin-bottom:12px}#place label{display:inline-block;margin:8px 16px 0 0}#page{width:5em}#words{width:100%}
 #pad{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:3/1;background:#fff;border:2px dashed #667;border-radius:8px;touch-action:none}
+#sheet{position:relative;overflow:hidden;max-width:600px;border:1px solid #889;background:#fff;line-height:0}
+#view{display:block;width:100%;height:auto}
+#sig{position:absolute;cursor:move;touch-action:none;user-select:none;outline:2px dashed #e4572e}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
 #out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
 </style>
@@ -82,9 +85,16 @@ button{font:inherit;cursor:pointer}
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
     <div id="place" hidden>
       <input type="text" id="words" placeholder="Text to add" aria-label="Text to add">
-      <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button></div>
+      <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button>
+        <label>Or use a signature picture <input type="file" id="sigfile" accept="image/png,image/jpeg"></label>
+        <label><input type="checkbox" id="clean" checked> Remove its white background</label></div>
       <label>Page <input type="number" id="page" value="1" min="1"></label>
-      <label>Position <select id="spot"><option value="0,0">Bottom left</option><option value="0.5,0">Bottom middle</option><option value="1,0" selected>Bottom right</option><option value="0.5,0.5">Centre</option><option value="0,1">Top left</option><option value="0.5,1">Top middle</option><option value="1,1">Top right</option></select></label>
+      <label id="spot-row">Position <select id="spot"><option value="0,0">Bottom left</option><option value="0.5,0">Bottom middle</option><option value="1,0" selected>Bottom right</option><option value="0.5,0.5">Centre</option><option value="0,1">Top left</option><option value="0.5,1">Top middle</option><option value="1,1">Top right</option></select></label>
+      <div id="preview-box" hidden>
+        <label>Signature size <input type="range" id="size" min="8" max="80" value="30"></label>
+        <p>Drag the signature to where it belongs.</p>
+        <div id="sheet"><canvas id="view"></canvas><img id="sig" alt="Your signature, drag to move" tabindex="0" draggable="false" hidden></div>
+      </div>
     </div>
     <button id="run">Create file</button>
     <p id="msg" role="status"></p><div id="out"></div>
@@ -112,7 +122,7 @@ const live={
  'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
  'Edit PDF':{accept:'.pdf',help:'Add a line of English text to one page. Existing text cannot be changed.'},
- 'Sign PDF':{accept:'.pdf',help:'Draw your signature below and choose where it goes. This is a picture of your signature, not a certified digital signature.'},
+ 'Sign PDF':{accept:'.pdf',help:'Choose a PDF, then draw your signature or pick a picture of it. Drag it to the right place on the page. This is not a certified digital signature.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
 const groups={
@@ -144,7 +154,7 @@ function pick(t){
   $('turn-row').hidden=t!=='Rotate pages';
   $('level-row').hidden=!t.startsWith('Compress');
   $('place').hidden=t!=='Edit PDF'&&t!=='Sign PDF';
-  $('words').hidden=t!=='Edit PDF';$('pad-box').hidden=t!=='Sign PDF';$('words').value='';$('page').value=1;wipe();
+  $('words').hidden=t!=='Edit PDF';$('pad-box').hidden=t!=='Sign PDF';$('words').value='';$('page').value=1;$('sigfile').value='';$('spot-row').hidden=t==='Sign PDF';resetSign();
   $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
 }
 function offer(data,name,type){
@@ -191,30 +201,109 @@ async function compressPDF(file,q){
 }
 // Signature pad: works with a finger or a mouse.
 const pad=$('pad'),ink=pad.getContext('2d');let drawing=false,signed=false;
-function wipe(){ink.clearRect(0,0,pad.width,pad.height);signed=false}
+function wipe(){ink.clearRect(0,0,pad.width,pad.height);signed=false;setSig(null);$('sigfile').value=''}
 const at=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
 pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);ink.lineWidth=5;ink.lineCap='round';ink.strokeStyle='#0b2a6f';ink.beginPath();ink.moveTo(...at(e))};
 pad.onpointermove=e=>{if(!drawing)return;ink.lineTo(...at(e));ink.stroke();signed=true};
-pad.onpointerup=pad.onpointercancel=()=>drawing=false;
+pad.onpointerup=pad.onpointercancel=()=>{if(drawing&&signed){$('sigfile').value='';setSig(trim(pad))}drawing=false};
 $('wipe').onclick=wipe;
+// Visual placement: pos is the signature's top-left corner as a fraction of the page preview.
+let sigURL=null,pos={x:.55,y:.75},viewport=null,previewDoc=null,renderJob=0;
+// Cut away the empty margins so the signature box hugs the ink.
+function trim(src){
+  const w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data;
+  let a=w,b=h,c=-1,e=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);e=Math.max(e,y)}
+  if(c<0)return null;
+  const out=document.createElement('canvas');out.width=c-a+1;out.height=e-b+1;
+  out.getContext('2d').drawImage(src,a,b,out.width,out.height,0,0,out.width,out.height);
+  return out.toDataURL('image/png');
+}
+function setSig(url){
+  clearOut();sigURL=url;const img=$('sig');img.hidden=!url;
+  if(url){img.onload=layout;img.src=url}
+}
+function layout(){
+  const img=$('sig'),sheet=$('sheet');
+  if(!sigURL||!sheet.clientWidth||!img.naturalWidth)return;
+  const W=sheet.clientWidth,H=sheet.clientHeight,ratio=img.naturalHeight/img.naturalWidth;
+  let w=W*$('size').value/100;if(w*ratio>H)w=H/ratio;
+  pos.x=Math.max(0,Math.min(pos.x,1-w/W));pos.y=Math.max(0,Math.min(pos.y,1-w*ratio/H));
+  img.style.width=w+'px';img.style.left=pos.x*W+'px';img.style.top=pos.y*H+'px';
+}
+async function preview(){
+  const file=$('files').files[0],job=++renderJob;
+  viewport=null;$('preview-box').hidden=true;
+  if(current!=='Sign PDF'||!file)return;
+  try{
+    if(!previewDoc)previewDoc=await openPDF(file);
+    const n=Number($('page').value);
+    if(!Number.isInteger(n)||n<1||n>previewDoc.numPages)throw Error('This PDF has pages 1 to '+previewDoc.numPages+'.');
+    const page=await previewDoc.getPage(n);
+    if(job!==renderJob)return;
+    if(page.rotate%360)throw Error('That page is rotated, which this tool cannot handle yet.');
+    const v=page.getViewport({scale:900/page.getViewport({scale:1}).width}),c=document.createElement('canvas');
+    c.width=v.width;c.height=v.height;
+    await page.render({canvas:c,viewport:v}).promise;
+    if(job!==renderJob)return;
+    $('view').width=c.width;$('view').height=c.height;$('view').getContext('2d').drawImage(c,0,0);
+    viewport=v;$('preview-box').hidden=false;$('msg').textContent='';layout();
+  }catch(e){if(job===renderJob)$('msg').textContent='Could not show the page. '+e.message}
+}
+function resetSign(){previewDoc=null;pos={x:.55,y:.75};$('size').value=30;wipe();preview()}
+$('files').onchange=()=>{previewDoc=null;clearOut();preview()};
+$('page').onchange=preview;
+$('size').oninput=()=>{clearOut();layout()};
+addEventListener('resize',layout);
+$('sigfile').onchange=async()=>{
+  const f=$('sigfile').files[0];if(!f)return;
+  try{
+    const img=await createImageBitmap(f),k=Math.min(1,900/img.width),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+    if($('clean').checked){
+      const d=x.getImageData(0,0,c.width,c.height),px=d.data;
+      for(let i=0;i<px.length;i+=4)if(Math.min(px[i],px[i+1],px[i+2])>170)px[i+3]=0;
+      x.putImageData(d,0,0);
+    }
+    ink.clearRect(0,0,pad.width,pad.height);signed=false;
+    setSig(trim(c));
+  }catch(e){$('msg').textContent='Could not read that picture. Use a JPG or PNG.'}
+};
+$('clean').onchange=()=>$('sigfile').onchange();
+let grab=null;
+$('sig').onpointerdown=e=>{e.preventDefault();clearOut();$('sig').setPointerCapture(e.pointerId);grab={x:e.clientX,y:e.clientY,from:{...pos}}};
+$('sig').onpointermove=e=>{
+  if(!grab)return;
+  pos={x:grab.from.x+(e.clientX-grab.x)/$('sheet').clientWidth,y:grab.from.y+(e.clientY-grab.y)/$('sheet').clientHeight};layout();
+};
+$('sig').onpointerup=$('sig').onpointercancel=()=>grab=null;
+$('sig').onkeydown=e=>{
+  const step={ArrowLeft:[-.005,0],ArrowRight:[.005,0],ArrowUp:[0,-.005],ArrowDown:[0,.005]}[e.key];
+  if(step){e.preventDefault();pos.x+=step[0];pos.y+=step[1];layout()}
+};
+async function sign(file){
+  if(!sigURL)throw Error('Draw your signature or choose a picture of it first.');
+  if(!viewport)throw Error('Wait for the page preview to appear.');
+  const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),page=doc.getPage(Number($('page').value)-1);
+  const img=await doc.embedPng(sigURL),sheet=$('sheet'),el=$('sig'),k=viewport.width/sheet.clientWidth;
+  const left=el.offsetLeft*k,top=el.offsetTop*k,w=el.offsetWidth*k,h=el.offsetHeight*k;
+  const [x1,y1]=viewport.convertToPdfPoint(left,top+h),[x2,y2]=viewport.convertToPdfPoint(left+w,top);
+  page.drawImage(img,{x:x1,y:y1,width:x2-x1,height:y2-y1});
+  offer(await doc.save(),'pdf-hunter-signed.pdf','application/pdf');
+}
 async function stamp(file){
   const words=$('words').value.trim();
-  if(current==='Edit PDF'&&!words)throw Error('Type the text to add.');
-  if(current==='Sign PDF'&&!signed)throw Error('Draw your signature first.');
+  if(!words)throw Error('Type the text to add.');
   const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),total=doc.getPageCount(),n=Number($('page').value);
   if(!Number.isInteger(n)||n<1||n>total)throw Error('This PDF has pages 1 to '+total+'.');
   const page=doc.getPage(n-1);
   if(page.getRotation().angle%360)throw Error('That page is rotated, which this tool cannot handle yet.');
   const box=page.getCropBox(),[fx,fy]=$('spot').value.split(',').map(Number),m=30;
   const spot=(w,h)=>{if(w>box.width-2*m)throw Error('The text is too long for one line.');return {x:box.x+m+fx*(box.width-2*m-w),y:box.y+m+fy*(box.height-2*m-h)}};
-  if(current==='Edit PDF'){
-    const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);let w;
-    try{w=font.widthOfTextAtSize(words,14)}catch(e){throw Error('Only English letters, numbers and common symbols work for now.')}
-    page.drawText(words,{...spot(w,14),size:14,font});
-  }else{
-    const img=await doc.embedPng(pad.toDataURL()),w=Math.min(180,box.width-2*m),h=w/3;
-    page.drawImage(img,{...spot(w,h),width:w,height:h});
-  }
+  const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);let w;
+  try{w=font.widthOfTextAtSize(words,14)}catch(e){throw Error('Only English letters, numbers and common symbols work for now.')}
+  page.drawText(words,{...spot(w,14),size:14,font});
   offer(await doc.save(),'pdf-hunter.pdf','application/pdf');
 }
 const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error('Could not load a library. Check your internet.'))};document.head.append(e)});
@@ -251,7 +340,8 @@ $('run').onclick=async()=>{
   try{
     if(current==='PDF to Word')await toWord(f[0]);
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
-    else if(current==='Edit PDF'||current==='Sign PDF')await stamp(f[0]);
+    else if(current==='Edit PDF')await stamp(f[0]);
+    else if(current==='Sign PDF')await sign(f[0]);
     else if(current==='Compress image'){
       for(const file of f)await compressImage(file,+$('level').value);
     }else if(current==='Compress PDF'){
