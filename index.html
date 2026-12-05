@@ -44,6 +44,8 @@ button{font:inherit;cursor:pointer}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
 .tabs a[aria-current]{background:var(--gold);color:var(--ink)}
+#place{margin-bottom:12px}#place label{display:inline-block;margin:8px 16px 0 0}#page{width:5em}#words{width:100%}
+#pad{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:3/1;background:#fff;border:2px dashed #667;border-radius:8px;touch-action:none}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
 #out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
 </style>
@@ -78,6 +80,12 @@ button{font:inherit;cursor:pointer}
     <input type="text" id="range" placeholder="Pages, e.g. 1-3,5" aria-label="Pages to keep">
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
+    <div id="place" hidden>
+      <input type="text" id="words" placeholder="Text to add" aria-label="Text to add">
+      <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button></div>
+      <label>Page <input type="number" id="page" value="1" min="1"></label>
+      <label>Position <select id="spot"><option value="0,0">Bottom left</option><option value="0.5,0">Bottom middle</option><option value="1,0" selected>Bottom right</option><option value="0.5,0.5">Centre</option><option value="0,1">Top left</option><option value="0.5,1">Top middle</option><option value="1,1">Top right</option></select></label>
+    </div>
     <button id="run">Create file</button>
     <p id="msg" role="status"></p><div id="out"></div>
   </div>
@@ -101,6 +109,10 @@ const live={
  'PDF to JPG':{accept:'.pdf',help:'Choose a PDF. You get one JPG for each page.'},
  'Rotate pages':{accept:'.pdf',help:'Choose a PDF and how far to turn it. Every page is rotated.'},
  'Reorder pages':{accept:'.pdf',help:'Choose a PDF and type every page number in the new order, for example 3,1,2.'},
+ 'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
+ 'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
+ 'Edit PDF':{accept:'.pdf',help:'Add a line of English text to one page. Existing text cannot be changed.'},
+ 'Sign PDF':{accept:'.pdf',help:'Draw your signature below and choose where it goes. This is a picture of your signature, not a certified digital signature.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
 const groups={
@@ -131,6 +143,8 @@ function pick(t){
   $('range').setAttribute('aria-label',$('range').placeholder);
   $('turn-row').hidden=t!=='Rotate pages';
   $('level-row').hidden=!t.startsWith('Compress');
+  $('place').hidden=t!=='Edit PDF'&&t!=='Sign PDF';
+  $('words').hidden=t!=='Edit PDF';$('pad-box').hidden=t!=='Sign PDF';$('words').value='';$('page').value=1;wipe();
   $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
 }
 function offer(data,name,type){
@@ -175,13 +189,70 @@ async function compressPDF(file,q){
   }
   const data=await out.save();offerSmaller(data,data.length,file,'pdf','application/pdf');
 }
+// Signature pad: works with a finger or a mouse.
+const pad=$('pad'),ink=pad.getContext('2d');let drawing=false,signed=false;
+function wipe(){ink.clearRect(0,0,pad.width,pad.height);signed=false}
+const at=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
+pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);ink.lineWidth=5;ink.lineCap='round';ink.strokeStyle='#0b2a6f';ink.beginPath();ink.moveTo(...at(e))};
+pad.onpointermove=e=>{if(!drawing)return;ink.lineTo(...at(e));ink.stroke();signed=true};
+pad.onpointerup=pad.onpointercancel=()=>drawing=false;
+$('wipe').onclick=wipe;
+async function stamp(file){
+  const words=$('words').value.trim();
+  if(current==='Edit PDF'&&!words)throw Error('Type the text to add.');
+  if(current==='Sign PDF'&&!signed)throw Error('Draw your signature first.');
+  const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),total=doc.getPageCount(),n=Number($('page').value);
+  if(!Number.isInteger(n)||n<1||n>total)throw Error('This PDF has pages 1 to '+total+'.');
+  const page=doc.getPage(n-1);
+  if(page.getRotation().angle%360)throw Error('That page is rotated, which this tool cannot handle yet.');
+  const box=page.getCropBox(),[fx,fy]=$('spot').value.split(',').map(Number),m=30;
+  const spot=(w,h)=>{if(w>box.width-2*m)throw Error('The text is too long for one line.');return {x:box.x+m+fx*(box.width-2*m-w),y:box.y+m+fy*(box.height-2*m-h)}};
+  if(current==='Edit PDF'){
+    const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);let w;
+    try{w=font.widthOfTextAtSize(words,14)}catch(e){throw Error('Only English letters, numbers and common symbols work for now.')}
+    page.drawText(words,{...spot(w,14),size:14,font});
+  }else{
+    const img=await doc.embedPng(pad.toDataURL()),w=Math.min(180,box.width-2*m),h=w/3;
+    page.drawImage(img,{...spot(w,h),width:w,height:h});
+  }
+  offer(await doc.save(),'pdf-hunter.pdf','application/pdf');
+}
+const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error('Could not load a library. Check your internet.'))};document.head.append(e)});
+async function toWord(file){
+  if(!window.docx)await addScript('https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js');
+  const pdf=await openPDF(file),sections=[];let found=false;
+  for(let i=1;i<=pdf.numPages;i++){
+    const content=await (await pdf.getPage(i)).getTextContent();
+    const lines=content.items.map(t=>t.str+(t.hasEOL?'\n':'')).join('').split('\n');
+    if(lines.some(l=>l.trim()))found=true;
+    sections.push({children:lines.map(l=>new docx.Paragraph(l.replace(/[\x00-\x08\x0b-\x1f]/g,'')))});
+  }
+  if(!found)throw Error('No text found. This looks like a scanned PDF.');
+  offer(await docx.Packer.toBlob(new docx.Document({sections})),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+async function toSlides(file){
+  if(!window.PptxGenJS)await addScript('https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js');
+  const pdf=await openPDF(file),deck=new PptxGenJS();let W,H;
+  for(let i=1;i<=pdf.numPages;i++){
+    const p=await pdf.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:1.5}),c=document.createElement('canvas');
+    c.width=v.width;c.height=v.height;await p.render({canvas:c,viewport:v}).promise;
+    // The first page sets the slide shape; other pages are fitted inside it.
+    if(i===1){W=10;H=10*size.height/size.width;deck.defineLayout({name:'PDF',width:W,height:H});deck.layout='PDF'}
+    const k=Math.min(W/size.width,H/size.height),w=size.width*k,h=size.height*k;
+    deck.addSlide().addImage({data:c.toDataURL('image/jpeg',.9),x:(W-w)/2,y:(H-h)/2,w,h});
+  }
+  offer(await deck.write({outputType:'blob'}),'pdf-hunter.pptx','application/vnd.openxmlformats-officedocument.presentationml.presentation');
+}
 $('run').onclick=async()=>{
   clearOut();const f=[...$('files').files];
   if(!f.length){$('msg').textContent='Choose a file first.';return}
   if(current==='Merge PDF'&&f.length<2){$('msg').textContent='Choose at least two PDFs.';return}
   $('run').disabled=true;$('msg').textContent='Working…';
   try{
-    if(current==='Compress image'){
+    if(current==='PDF to Word')await toWord(f[0]);
+    else if(current==='PDF to PowerPoint')await toSlides(f[0]);
+    else if(current==='Edit PDF'||current==='Sign PDF')await stamp(f[0]);
+    else if(current==='Compress image'){
       for(const file of f)await compressImage(file,+$('level').value);
     }else if(current==='Compress PDF'){
       await compressPDF(f[0],+$('level').value);
