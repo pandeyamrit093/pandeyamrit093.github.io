@@ -44,6 +44,7 @@ button{font:inherit;cursor:pointer}
 #tools{max-width:960px;margin:auto;padding:32px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
+.icon{display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
 .tool:disabled{opacity:.5;cursor:default}.tool small{display:block;font-weight:400}
 .link{background:none;border:0;color:var(--gold);padding:0}
 #panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px;margin:16px 0}
@@ -64,6 +65,7 @@ button{font:inherit;cursor:pointer}
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
   #tools .grid{grid-template-columns:repeat(4,1fr);gap:1em}
   #tools .tool{padding:1.5em 1.3em;border-radius:.2em .9em .2em .2em}
+  .icon{width:5.4em;height:3.45em}
   #panel{padding:1.8em;border-radius:.5em}
   #pad{max-width:24em}#sheet{max-width:34em}
 }
@@ -99,6 +101,7 @@ button{font:inherit;cursor:pointer}
     <input type="text" id="range" placeholder="Pages, e.g. 1-3,5" aria-label="Pages to keep">
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
+    <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
     <div id="place" hidden>
       <input type="text" id="words" placeholder="Text to add" aria-label="Text to add">
       <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button>
@@ -136,6 +139,9 @@ const live={
  'Rotate pages':{accept:'.pdf',help:'Choose a PDF and how far to turn it. Every page is rotated.'},
  'Reorder pages':{accept:'.pdf',help:'Choose a PDF and type every page number in the new order, for example 3,1,2.'},
  'Word to PDF':{accept:'.docx',help:'Best for simple .docx files: text, headings, lists, tables and pictures. Layout may differ from Word, headers and footers are left out, and text in the PDF cannot be selected. Check the result before using it.'},
+ 'Excel to PDF':{accept:'.xlsx',help:'Turns each sheet of an .xlsx file into pages with a grid. Charts and pictures are left out, and text in the PDF cannot be selected. Check the result before using it.'},
+ 'PowerPoint to PDF':{accept:'.pptx',help:'Turns each slide of a .pptx file into a page, with text, pictures, simple shapes and tables. Charts, diagrams and effects are not shown, and the layout may differ. Text in the PDF cannot be selected.'},
+ 'Protect PDF':{accept:'.pdf',help:'Add a password needed to open the PDF. Keep the password safe, because it cannot be recovered.'},
  'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
  'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
@@ -143,18 +149,35 @@ const live={
  'Sign PDF':{accept:'.pdf',help:'Choose a PDF, then draw your signature or pick a picture of it. Drag it to the right place on the page. This is not a certified digital signature.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
+// Each tool gets a small drawing: pages and labels showing what goes in and what comes out.
+const KIND={PDF:'#d64533',DOC:'#2b66c4',XLS:'#1f8a50',PPT:'#e07b1f',JPG:'#8a4fc0'};
+const drawPage=(x,y,k,w=22,h=28)=>`<path d="M${x} ${y}h${w-7}l7 7v${h-7}h-${w}z" fill="#fff" stroke="${KIND[k]}" stroke-width="2"/><rect x="${x-2}" y="${y+h-14}" width="${w+4}" height="11" rx="2" fill="${KIND[k]}"/><text x="${x+w/2}" y="${y+h-5.5}" font-size="8.5" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff">${k}</text>`;
+const line=(d,c='#17262a',w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const becomes=(a,b)=>drawPage(3,6,a)+line('M30 20h10M36 15l5 5-5 5')+drawPage(47,6,b);
+const ICONS={
+ 'Compress PDF':drawPage(25,6,'PDF')+line('M5 20h12M12 15l5 5-5 5M67 20H55M60 15l-5 5 5 5'),
+ 'Compress image':drawPage(25,6,'JPG')+line('M5 20h12M12 15l5 5-5 5M67 20H55M60 15l-5 5 5 5'),
+ 'Merge PDF':drawPage(3,2,'PDF',18,19)+drawPage(3,26,'PDF',18,19)+line('M27 13q10 0 14 10M27 33q10 0 14-10M36 23h7M39 19l4 4-4 4')+drawPage(48,9,'PDF'),
+ 'Split PDF':drawPage(3,9,'PDF')+line('M29 23q6 0 14-10M29 23q6 0 14 10M38 13h6v6M38 33h6v-6')+drawPage(49,2,'PDF',18,19)+drawPage(49,26,'PDF',18,19),
+ 'Rotate pages':drawPage(14,10,'PDF')+line('M43 12a13 13 0 1 1-1 21M43 25l-2 8 8 2'),
+ 'Reorder pages':drawPage(4,8,'PDF')+drawPage(44,8,'PDF')+line('M28 16h12M36 12l4 4-4 4M40 30H28M32 26l-4 4 4 4'),
+ 'JPG to PDF':becomes('JPG','PDF'),'Word to PDF':becomes('DOC','PDF'),'Excel to PDF':becomes('XLS','PDF'),'PowerPoint to PDF':becomes('PPT','PDF'),
+ 'PDF to JPG':becomes('PDF','JPG'),'PDF to Word':becomes('PDF','DOC'),'PDF to Excel':becomes('PDF','XLS'),'PDF to PowerPoint':becomes('PDF','PPT'),
+ 'Edit PDF':drawPage(18,6,'PDF')+line('M44 33l2-8 15-15 6 6-15 15-8 2M57 14l6 6'),
+ 'Sign PDF':drawPage(8,6,'PDF')+line('M34 32q8-20 11-12t-3 12q8-12 12-7t4 4q4 0 9-5')+line('M34 38h33','#e4572e',1.5),
+ 'Protect PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="#17262a"/>'+line('M45 22v-5a6 6 0 0 1 12 0v5')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>'};
+const icon=t=>`<svg class="icon" viewBox="0 0 72 46" aria-hidden="true">${ICONS[t]}</svg>`;
 const groups={
  'Compress':['Compress PDF','Compress image'],
  'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages'],
  'Convert to PDF':['JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint'],
- 'Other conversions':['JPG to Word','Word to JPG'],
  'Edit and secure':['Edit PDF','Sign PDF','Protect PDF']};
 for(const [g,items] of Object.entries(groups)){
   const h=document.createElement('h2');h.textContent=g;
   const grid=document.createElement('div');grid.className='grid';
   for(const t of items){
-    const b=document.createElement('button');b.className='tool';b.textContent=t;
+    const b=document.createElement('button');b.className='tool';b.innerHTML=icon(t);b.append(t);
     const s=document.createElement('small');s.textContent=live[t]?'Ready to use':'Coming soon';b.append(s);
     b.disabled=!live[t];b.onclick=()=>pick(t);grid.append(b);
   }
@@ -164,12 +187,13 @@ let current,urls=[];
 function clearOut(){urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';$('msg').textContent=''}
 function pick(t){
   current=t;clearOut();const c=live[t];
-  $('name').textContent=t;$('help').textContent=c.help;
+  $('name').textContent=t;$('name').insertAdjacentHTML('afterbegin',icon(t));$('help').textContent=c.help;
   $('files').value='';$('files').accept=c.accept;$('files').multiple=!!c.multi;
   $('range').value='';$('range').hidden=t!=='Split PDF'&&t!=='Reorder pages';
   $('range').placeholder=t==='Reorder pages'?'New order, e.g. 3,1,2':'Pages, e.g. 1-3,5';
   $('range').setAttribute('aria-label',$('range').placeholder);
   $('turn-row').hidden=t!=='Rotate pages';
+  $('pass-row').hidden=t!=='Protect PDF';$('pass').value=$('pass2').value='';
   $('level-row').hidden=!t.startsWith('Compress');
   $('place').hidden=t!=='Edit PDF'&&t!=='Sign PDF';
   $('words').hidden=t!=='Edit PDF';$('pad-box').hidden=t!=='Sign PDF';$('words').value='';$('page').value=1;$('sigfile').value='';$('spot-row').hidden=t==='Sign PDF';resetSign();
@@ -555,6 +579,416 @@ async function toSlides(file){
   }
   offer(await deck.write({outputType:'blob'}),'pdf-hunter.pptx','application/vnd.openxmlformats-officedocument.presentationml.presentation');
 }
+// Shared helpers for reading Office files (they are zips full of XML) and drawing pages.
+async function openZip(file,kind){
+  if(!window.JSZip)await addScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  let zip;try{zip=await JSZip.loadAsync(await file.arrayBuffer())}catch(e){throw Error('This is not a .'+kind+' file. Save it as .'+kind+' first. Files with a password cannot be opened.')}
+  zip.xml=async n=>zip.file(n)?new DOMParser().parseFromString(await zip.file(n).async('string'),'application/xml'):null;
+  return zip;
+}
+const tags=(el,n)=>el?[...el.getElementsByTagName('*')].filter(e=>e.localName===n):[];
+const child=(el,n)=>el?[...el.children].find(c=>c.localName===n):undefined;
+const dig=(el,...names)=>names.reduce(child,el);
+// Relationship ids point from one part of the file to another.
+async function relations(zip,part){
+  const cut=part.lastIndexOf('/'),dir=part.slice(0,cut),map={};
+  for(const r of tags(await zip.xml(dir+'/_rels/'+part.slice(cut+1)+'.rels'),'Relationship')){
+    const t=r.getAttribute('Target'),path=[];
+    for(const bit of (t[0]==='/'?t.slice(1):dir+'/'+t).split('/')){if(bit==='..')path.pop();else if(bit!=='.')path.push(bit)}
+    map[r.getAttribute('Id')]={path:path.join('/'),type:r.getAttribute('Type').split('/').pop()};
+  }
+  return map;
+}
+function sheetOfPaper(W,H){
+  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
+  const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#fff';g.fillRect(0,0,W,H);return [c,g];
+}
+async function addPicturePage(out,c,W,H){
+  const img=await out.embedJpg(await (await jpg(c,.92)).arrayBuffer());
+  out.addPage([W,H]).drawImage(img,{x:0,y:0,width:W,height:H});
+}
+function wrap(g,text,width){
+  const lines=[];
+  for(const para of String(text).split('\n')){
+    let line='';
+    for(let word of para.match(/\s+|\S+/g)||[]){
+      if(line.trim()&&g.measureText(line+word).width>width){lines.push(line.trimEnd());line='';if(!word.trim())continue}
+      while(g.measureText(line+word).width>width&&word.length>1){
+        let n=word.length-1;while(n>1&&g.measureText(line+word.slice(0,n)).width>width)n--;
+        lines.push(line+word.slice(0,n));line='';word=word.slice(n);
+      }
+      line+=word;
+    }
+    lines.push(line.trimEnd());
+  }
+  return lines;
+}
+const pdfName=file=>file.name.replace(/\.[^.]+$/,'')+'.pdf';
+
+// Excel to PDF: draw each sheet as a grid, using the values Excel saved in the file.
+function formatNumber(n,code){
+  if(!code||code==='General'||code==='@')return String(+n.toPrecision(11));
+  const plain=code.split(';')[0].replace(/\[\$([^\]-]*)[^\]]*\]/g,'$1').replace(/\[[^\]]*\]|_.|\*./g,'').replace(/\\/g,'');
+  const bare=plain.replace(/"[^"]*"/g,'');
+  if(/[ymdhs]/i.test(bare)){
+    const d=new Date(Math.round((n-25569)*86400000)),two=v=>String(v).padStart(2,'0');
+    const date=/[yd]/i.test(bare)?two(d.getUTCDate())+'/'+two(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():'';
+    const time=/[hs]/i.test(bare)?two(d.getUTCHours())+':'+two(d.getUTCMinutes()):'';
+    return (date+' '+time).trim()||(two(d.getUTCMonth()+1)+'/'+d.getUTCFullYear());
+  }
+  const spot=plain.replace(/"/g,'').match(/[#0][#0,]*(\.[0#]+)?/);
+  if(!spot)return String(+n.toPrecision(11));
+  const places=spot[1]?spot[1].length-1:0,percent=bare.includes('%');
+  let value=Math.abs(percent?n*100:n).toFixed(places);
+  if(spot[0].includes(',')){const [a,b]=value.split('.');value=a.replace(/\B(?=(\d{3})+$)/g,',')+(b?'.'+b:'')}
+  const text=plain.replace(/"/g,'');
+  return (n<0?'-':'')+text.slice(0,spot.index)+value+text.slice(spot.index+spot[0].length);
+}
+async function excelToPDF(file){
+  const zip=await openZip(file,'xlsx'),book=await zip.xml('xl/workbook.xml');
+  if(!book)throw Error('This is not an Excel .xlsx file.');
+  const rels=await relations(zip,'xl/workbook.xml');
+  const shared=tags(await zip.xml('xl/sharedStrings.xml'),'si').map(si=>tags(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''));
+  const styles=await zip.xml('xl/styles.xml'),root=styles&&styles.documentElement;
+  const builtIn={1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',9:'0%',10:'0.00%',14:'d/m/y',15:'d/m/y',16:'d/m/y',17:'m/y',18:'h:m',19:'h:m',20:'h:m',21:'h:m',22:'d/m/y h:m',37:'#,##0',38:'#,##0',39:'#,##0.00',40:'#,##0.00',44:'$#,##0.00'};
+  for(const f of tags(root,'numFmt'))builtIn[f.getAttribute('numFmtId')]=f.getAttribute('formatCode');
+  const fonts=[...(child(root,'fonts')?.children||[])],fills=[...(child(root,'fills')?.children||[])];
+  const rgb=el=>{const v=el?.getAttribute('rgb');return v?'#'+v.slice(-6):null};
+  const formats=[...(child(root,'cellXfs')?.children||[])].map(x=>{
+    const font=fonts[x.getAttribute('fontId')],pattern=child(fills[x.getAttribute('fillId')],'patternFill');
+    return {code:builtIn[x.getAttribute('numFmtId')],bold:!!child(font,'b')&&child(font,'b').getAttribute('val')!=='0',color:rgb(child(font,'color'))||'#000',
+      fill:pattern?.getAttribute('patternType')==='solid'?rgb(child(pattern,'fgColor')):null,align:child(x,'alignment')?.getAttribute('horizontal')};
+  });
+  const spot=ref=>{const m=ref.match(/^([A-Z]+)(\d+)$/);return [[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1,+m[2]-1]};
+  const out=await PDFLib.PDFDocument.create();let total=0;
+  for(const sheet of tags(book,'sheet')){
+    if(sheet.getAttribute('state')==='hidden'||sheet.getAttribute('state')==='veryHidden')continue;
+    const rel=rels[sheet.getAttribute('r:id')];if(!rel||rel.type!=='worksheet')continue;
+    const xml=await zip.xml(rel.path);if(!xml)continue;
+    const cells=new Map(),rows=new Set(),cols=new Set();let r=-1;
+    for(const row of tags(xml,'row')){
+      r=row.getAttribute('r')?row.getAttribute('r')-1:r+1;let c=-1;
+      if(row.getAttribute('hidden')==='1')continue;
+      for(const cell of [...row.children].filter(e=>e.localName==='c')){
+        c=cell.getAttribute('r')?spot(cell.getAttribute('r'))[0]:c+1;
+        const type=cell.getAttribute('t'),style=formats[cell.getAttribute('s')||0]||{color:'#000'};
+        let v=child(cell,'v')?.textContent,text='',number=false;
+        if(type==='s')text=shared[+v]||'';
+        else if(type==='inlineStr')text=tags(cell,'t').map(t=>t.textContent).join('');
+        else if(type==='b')text=v==='1'?'TRUE':'FALSE';
+        else if(v!==undefined){number=!type||type==='n';text=number?formatNumber(+v,style.code):v}
+        if(text===''&&!style.fill)continue;
+        cells.set(r+','+c,{text,number,style});rows.add(r);cols.add(c);
+      }
+    }
+    if(!cells.size)continue;
+    if(rows.size>5000||cols.size>60)throw Error('This sheet is too big. The limit is 5000 rows and 60 columns.');
+    const merges=new Map(),covered=new Set();
+    for(const m of tags(xml,'mergeCell')){
+      const [a,b]=m.getAttribute('ref').split(':').map(spot);if(!b||!cells.has(a[1]+','+a[0]))continue;
+      merges.set(a[1]+','+a[0],b);
+      for(let y=a[1];y<=Math.min(b[1],a[1]+500);y++)for(let x=a[0];x<=Math.min(b[0],a[0]+60);x++)if(x!==a[0]||y!==a[1])covered.add(y+','+x);
+    }
+    const maxCol=Math.max(...cols),colList=[],rowList=[...rows].sort((a,b)=>a-b);
+    const widths=tags(xml,'col');
+    for(let c=Math.min(...cols);c<=maxCol;c++){
+      const set=widths.find(w=>c+1>=+w.getAttribute('min')&&c+1<=+w.getAttribute('max'));
+      if(set?.getAttribute('hidden')==='1')continue;
+      let w=set?.getAttribute('width')?set.getAttribute('width')*5.6:0;
+      // Without a saved width, size the column to its longest value.
+      if(!w)w=Math.min(220,Math.max(48,...rowList.map(r=>{const x=cells.get(r+','+c);return x&&!merges.has(r+','+c)?x.text.length*5.4+10:0})));
+      colList.push([c,w]);
+    }
+    const wide=colList.reduce((n,[,w])=>n+w,0),land=wide>523,W=land?842:595,H=land?595:842,M=36;
+    const k=Math.min(1,(W-2*M)/wide);let canvas,g,y;
+    const flush=async()=>{if(canvas)await addPicturePage(out,canvas,W,H)};
+    const newPage=async()=>{
+      await flush();if(++total>100)throw Error('This workbook is too long. The limit is 100 pages.');
+      [canvas,g]=sheetOfPaper(W,H);y=M;g.font='bold 9px Arial, sans-serif';g.fillStyle='#555';g.fillText(sheet.getAttribute('name'),M,M-12);
+      g.translate(M,0);g.scale(k,k);g.translate(-M,0);y=M/k;
+    };
+    await newPage();
+    const font=s=>(s.bold?'bold ':'')+'10px Calibri, Carlito, Arial, sans-serif';
+    for(const r of rowList){
+      let x=M,height=15;const draw=[];
+      for(const [c,w] of colList){
+        const key=r+','+c,cell=cells.get(key),end=merges.get(key);
+        const span=end?colList.filter(([i])=>i>=c&&i<=end[0]).reduce((n,[,v])=>n+v,0):w;
+        if(!covered.has(key)){
+          g.font=font(cell?.style||{});const lines=cell?wrap(g,cell.text,span-6):[];
+          draw.push({x,span,cell,lines});height=Math.max(height,lines.length*12+3);
+        }
+        x+=w;
+      }
+      if(y+height>(H-M)/k&&y>M/k){await newPage()}
+      for(const d of draw){
+        const s=d.cell?.style;
+        if(s?.fill){g.fillStyle=s.fill;g.fillRect(d.x,y,d.span,height)}
+        g.strokeStyle='#bbb';g.lineWidth=.5;g.strokeRect(d.x,y,d.span,height);
+        if(!d.cell)continue;
+        g.font=font(s);g.fillStyle=s.color;
+        const side=s.align==='center'?'center':s.align==='right'||(!s.align&&d.cell.number)?'right':'left';g.textAlign=side;
+        d.lines.forEach((line,i)=>g.fillText(line,side==='center'?d.x+d.span/2:side==='right'?d.x+d.span-3:d.x+3,y+11+i*12));
+        g.textAlign='left';
+      }
+      y+=height;
+    }
+    await flush();
+  }
+  if(!total)throw Error('No filled cells were found.');
+  offer(await out.save(),pdfName(file),'application/pdf');
+}
+
+// PowerPoint to PDF: draw each slide's backgrounds, pictures, text boxes and tables.
+async function pptToPDF(file){
+  const zip=await openZip(file,'pptx'),pres=await zip.xml('ppt/presentation.xml');
+  if(!pres)throw Error('This is not a PowerPoint .pptx file.');
+  const EMU=12700,size=tags(pres,'sldSz')[0],W=size.getAttribute('cx')/EMU,H=size.getAttribute('cy')/EMU;
+  const presRels=await relations(zip,'ppt/presentation.xml');
+  const slides=tags(pres,'sldId').map(s=>presRels[s.getAttribute('r:id')].path);
+  if(slides.length>100)throw Error('The limit is 100 slides.');
+  const out=await PDFLib.PDFDocument.create();
+  const load=async path=>path?{xml:await zip.xml(path),rels:await relations(zip,path)}:null;
+  const linked=(part,type)=>part&&Object.values(part.rels).find(r=>r.type===type)?.path;
+  for(const path of slides){
+    const slide=await load(path),layout=await load(linked(slide,'slideLayout')),master=await load(linked(layout,'slideMaster'));
+    const theme=await zip.xml(linked(master,'theme'));
+    const scheme=tags(theme,'clrScheme')[0],map=tags(master?.xml,'clrMap')[0];
+    const colour=holder=>{
+      const el=holder&&[...holder.children].find(c=>/Clr$/.test(c.localName));if(!el)return null;
+      let hex=el.localName==='srgbClr'?el.getAttribute('val'):el.getAttribute('lastClr');
+      if(el.localName==='schemeClr'){
+        let name=el.getAttribute('val');name=map?.getAttribute(name)||{tx1:'dk1',bg1:'lt1',tx2:'dk2',bg2:'lt2'}[name]||name;
+        const found=child(scheme,name)?.children[0];hex=found?.getAttribute('lastClr')||found?.getAttribute('val');
+      }
+      if(el.localName==='prstClr')return el.getAttribute('val');
+      if(!hex)return null;
+      let v=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+      const mod=child(el,'lumMod'),off=child(el,'lumOff');
+      if(mod)v=v.map(n=>n*mod.getAttribute('val')/100000);
+      if(off)v=v.map(n=>n+255*off.getAttribute('val')/100000);
+      const tint=child(el,'tint');
+      if(tint)v=v.map(n=>n+(255-n)*(1-tint.getAttribute('val')/100000));
+      return 'rgb('+v.map(n=>Math.round(Math.min(255,n))).join(',')+')';
+    };
+    const [canvas,g]=sheetOfPaper(W,H);
+    const picture=async(part,blipFill,x,y,w,h)=>{
+      const rel=part.rels[tags(blipFill,'blip')[0]?.getAttribute('r:embed')],data=rel&&zip.file(rel.path);if(!data)return;
+      let img;try{img=await createImageBitmap(await data.async('blob'))}catch(e){return}
+      const crop=child(blipFill,'srcRect'),cut=a=>(crop?.getAttribute(a)||0)/100000;
+      g.drawImage(img,img.width*cut('l'),img.height*cut('t'),img.width*(1-cut('l')-cut('r')),img.height*(1-cut('t')-cut('b')),x,y,w,h);
+    };
+    for(const part of [slide,layout,master]){
+      const bg=dig(part?.xml.documentElement,'cSld','bg');if(!bg)continue;
+      const pr=child(bg,'bgPr'),blip=child(pr,'blipFill'),grad=tags(child(pr,'gradFill'),'gs')[0];
+      if(blip)await picture(part,blip,0,0,W,H);
+      else{g.fillStyle=colour(child(pr,'solidFill'))||colour(grad)||colour(child(bg,'bgRef'))||'#fff';g.fillRect(0,0,W,H)}
+      break;
+    }
+    // A placeholder takes its position and look from the same placeholder on the layout and master.
+    const holder=sp=>tags(child(sp,'nvSpPr')||child(sp,'nvPicPr'),'ph')[0];
+    const matching=(part,ph)=>part&&tags(part.xml,'sp').find(sp=>{
+      const o=holder(sp);if(!o)return false;
+      const kind=t=>t==='ctrTitle'?'title':!t||t==='subTitle'||t==='obj'?'body':t;
+      if(part===layout&&ph.getAttribute('idx'))return o.getAttribute('idx')===ph.getAttribute('idx');
+      return kind(o.getAttribute('type'))===kind(ph.getAttribute('type'));
+    });
+    const xfrmOf=el=>child(child(el,'spPr')||child(el,'grpSpPr'),'xfrm')||child(el,'xfrm');
+    const box=(xfrm,t)=>{
+      const off=child(xfrm,'off'),ext=child(xfrm,'ext');if(!off||!ext)return null;
+      return {x:t.x+off.getAttribute('x')/EMU*t.sx,y:t.y+off.getAttribute('y')/EMU*t.sy,w:ext.getAttribute('cx')/EMU*t.sx,h:ext.getAttribute('cy')/EMU*t.sy,turn:(xfrm.getAttribute('rot')||0)/60000};
+    };
+    // Work out the lines of a text body, then draw them inside the box.
+    function writeText(body,b,chain,kind,paint){
+      const bodyPr=chain.map(s=>child(child(s,'txBody'),'bodyPr')).concat(child(body,'bodyPr'));
+      const setting=(a,d)=>{for(const p of [child(body,'bodyPr'),...bodyPr])if(p?.hasAttribute(a))return p.getAttribute(a);return d};
+      const L=setting('lIns',91440)/EMU,R=setting('rIns',91440)/EMU,T=setting('tIns',45720)/EMU,B=setting('bIns',45720)/EMU;
+      const shrink=tags(child(body,'bodyPr'),'normAutofit')[0]?.getAttribute('fontScale')/100000||1;
+      const textStyles=dig(master?.xml.documentElement,'txStyles');
+      const base=child(textStyles,/title/i.test(kind)?'titleStyle':kind==='other'?'otherStyle':'bodyStyle');
+      const lines=[];let count=0;
+      for(const p of [...body.children].filter(c=>c.localName==='p')){
+        const pPr=child(p,'pPr'),level=+(pPr?.getAttribute('lvl')||0),name='lvl'+(level+1)+'pPr';
+        // Closest setting wins: paragraph, this box, layout, master, then the master text style.
+        const levels=[pPr,child(child(body,'lstStyle'),name),...chain.map(s=>child(child(child(s,'txBody'),'lstStyle'),name)),child(base,name)].filter(Boolean);
+        const get=a=>levels.find(l=>l.hasAttribute(a))?.getAttribute(a);
+        const runs=[...p.children].filter(c=>['r','br','fld'].includes(c.localName));
+        const look=run=>{
+          const all=[child(run,'rPr'),...levels.map(l=>child(l,'defRPr'))].filter(Boolean);
+          const attr=a=>all.find(x=>x.hasAttribute(a))?.getAttribute(a);
+          // The master's general text colour comes after the colour that belongs to the shape.
+          const general=child(base,name),own=[child(run,'rPr'),...levels.filter(l=>l!==general).map(l=>child(l,'defRPr'))];
+          const ink=list=>list.map(x=>colour(child(x,'solidFill'))).find(Boolean);
+          const fill=ink(own)||colour({children:[...(chain.styleRef||[])]})||ink([child(general,'defRPr')]);
+          return {size:(attr('sz')||1800)/100*shrink,b:attr('b')==='1',i:attr('i')==='1',color:fill||colour({children:[tags(theme,'dk1')[0]?.children[0]].filter(Boolean)})||'#000'};
+        };
+        const first=look(runs[0]||child(p,'endParaRPr'));
+        const font=r=>(r.i?'italic ':'')+(r.b?'bold ':'')+r.size+'px Calibri, Carlito, Arial, sans-serif';
+        const mark=levels.find(l=>child(l,'buNone')||child(l,'buChar')||child(l,'buAutoNum'));
+        let bullet='';
+        if(runs.length&&mark&&child(mark,'buChar'))bullet=child(mark,'buChar').getAttribute('char').replace(/[-]/g,'•');
+        if(runs.length&&mark&&child(mark,'buAutoNum'))bullet=(++count)+'.';else if(!bullet)count=0;
+        const left=(get('marL')||0)/EMU,indent=(get('indent')||0)/EMU,room=b.w-L-R-left;
+        let line={items:[],w:0,size:0,bullet,first};
+        const push=()=>{line.size=line.size||first.size;line.align=get('algn');line.left=left;line.indent=indent;lines.push(line);line={items:[],w:0,size:0,first}};
+        for(const run of runs){
+          if(run.localName==='br'){push();continue}
+          const r=look(run);g.font=font(r);
+          for(const word of (child(run,'t')?.textContent||'').match(/\s+|\S+/g)||[]){
+            const w=g.measureText(word).width;
+            if(line.w+w>room+.5&&line.items.length){push();if(!word.trim())continue}
+            line.items.push({word,r,w,font:font(r)});line.w+=w;line.size=Math.max(line.size,r.size);
+          }
+        }
+        push();
+        const before=tags(child(pPr,'spcBef'),'spcPts')[0]||levels.map(l=>tags(child(l,'spcBef'),'spcPts')[0]).find(Boolean);
+        if(before)lines[lines.length-1].gap=before.getAttribute('val')/100;
+      }
+      const tall=lines.reduce((n,l)=>n+l.size*1.2+(l.gap||0),0);
+      if(!paint)return tall+T+B;
+      const anchor=setting('anchor','t');
+      let y=anchor==='ctr'?b.y+(b.h-tall)/2:anchor==='b'?b.y+b.h-B-tall:b.y+T;
+      for(const line of lines){
+        y+=line.gap||0;
+        const room=b.w-L-R-line.left;
+        let x=b.x+L+line.left+(line.align==='ctr'?(room-line.w)/2:line.align==='r'?room-line.w:0);
+        const baseline=y+line.size*.95;
+        if(line.bullet){g.font=line.first.size+'px Arial, sans-serif';g.fillStyle=line.first.color;g.fillText(line.bullet,x+line.indent,baseline)}
+        for(const it of line.items){g.font=it.font;g.fillStyle=it.r.color;g.fillText(it.word,x,baseline);x+=it.w}
+        y+=line.size*1.2;
+      }
+    }
+    async function drawTree(part,tree,t,onlyDecoration){
+      for(const el of tree?.children||[]){
+        const kind=el.localName;
+        if(kind==='AlternateContent'){await drawTree(part,child(el,'Fallback'),t,onlyDecoration);continue}
+        if(!['sp','pic','grpSp','graphicFrame','cxnSp'].includes(kind))continue;
+        const ph=holder(el);
+        if(onlyDecoration&&ph)continue;
+        const chain=ph?[matching(layout,ph),matching(master,ph)].filter(Boolean):[];
+        const xfrm=[el,...chain].map(xfrmOf).find(Boolean);
+        if(kind==='grpSp'){
+          const b=xfrm&&box(xfrm,t),co=child(xfrm,'chOff'),ce=child(xfrm,'chExt');
+          let inner=t;
+          if(b&&co&&ce){const sx=b.w/(ce.getAttribute('cx')/EMU||1),sy=b.h/(ce.getAttribute('cy')/EMU||1);inner={x:b.x-co.getAttribute('x')/EMU*sx,y:b.y-co.getAttribute('y')/EMU*sy,sx,sy}}
+          await drawTree(part,el,inner,onlyDecoration);continue;
+        }
+        const b=xfrm&&box(xfrm,t);if(!b)continue;
+        g.save();
+        if(b.turn){g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate(b.turn*Math.PI/180);g.translate(-b.x-b.w/2,-b.y-b.h/2)}
+        const spPr=child(el,'spPr'),shape=child(spPr,'prstGeom')?.getAttribute('prst'),ref=child(el,'style');
+        const outline=()=>{g.beginPath();if(shape==='ellipse')g.ellipse(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,0,0,7);else if(shape==='roundRect')g.roundRect(b.x,b.y,b.w,b.h,Math.min(b.w,b.h)*.16);else g.rect(b.x,b.y,b.w,b.h)};
+        if(kind==='pic')await picture(part,child(el,'blipFill'),b.x,b.y,b.w,b.h);
+        else if(kind==='graphicFrame'){
+          const tbl=tags(el,'tbl')[0];
+          if(tbl){
+            const widths=tags(child(tbl,'tblGrid'),'gridCol').map(c=>c.getAttribute('w')/EMU*t.sx);let y=b.y;
+            for(const row of [...tbl.children].filter(c=>c.localName==='tr')){
+              let x=b.x,col=0;const cells=[];
+              for(const tc of [...row.children].filter(c=>c.localName==='tc')){
+                const span=+(tc.getAttribute('gridSpan')||1),w=widths.slice(col,col+span).reduce((a,n)=>a+n,0);
+                if(!tc.getAttribute('hMerge'))cells.push({tc,x,w});
+                x+=widths[col]||0;col++;
+              }
+              const h=Math.max(row.getAttribute('h')/EMU*t.sy,...cells.map(c=>writeText(child(c.tc,'txBody'),{x:0,y:0,w:c.w,h:0},[],'other',false)));
+              for(const c of cells){
+                const fill=colour(child(child(c.tc,'tcPr'),'solidFill'));if(fill){g.fillStyle=fill;g.fillRect(c.x,y,c.w,h)}
+                g.strokeStyle='#777';g.lineWidth=.6;g.strokeRect(c.x,y,c.w,h);
+                writeText(child(c.tc,'txBody'),{x:c.x,y,w:c.w,h},[],'other',true);
+              }
+              y+=h;
+            }
+          }else{g.strokeStyle='#999';g.strokeRect(b.x,b.y,b.w,b.h);g.fillStyle='#777';g.font='12px Arial';g.fillText('Chart or diagram not shown',b.x+8,b.y+18)}
+        }else{
+          const fillPr=[el,...chain].map(s=>child(s,'spPr')).find(p=>p&&['solidFill','noFill','gradFill','blipFill'].some(n=>child(p,n)));
+          const fill=fillPr?colour(child(fillPr,'solidFill'))||colour(tags(child(fillPr,'gradFill'),'gs')[0]):colour(child(ref,'fillRef'));
+          if(fill&&kind==='sp'){outline();g.fillStyle=fill;g.fill()}
+          const ln=child(spPr,'ln'),stroke=ln?colour(child(ln,'solidFill')):colour(child(ref,'lnRef'));
+          if(stroke){
+            g.strokeStyle=stroke;g.lineWidth=(ln?.getAttribute('w')||9525)/EMU;
+            if(kind==='cxnSp'||shape==='line'){const fh=xfrm.getAttribute('flipH')==='1',fv=xfrm.getAttribute('flipV')==='1';g.beginPath();g.moveTo(b.x+(fh?b.w:0),b.y+(fv?b.h:0));g.lineTo(b.x+(fh?0:b.w),b.y+(fv?0:b.h))}else outline();
+            g.stroke();
+          }
+          const body=child(el,'txBody');
+          if(body){chain.styleRef=child(ref,'fontRef')?.children;const type=ph?(ph.getAttribute('type')||'body'):'other';writeText(body,b,chain,type,true)}
+        }
+        g.restore();
+      }
+    }
+    const whole={x:0,y:0,sx:1,sy:1},treeOf=p=>dig(p?.xml.documentElement,'cSld','spTree');
+    // Logos and bars from the master and layout sit behind the slide's own content.
+    if(slide.xml.documentElement.getAttribute('showMasterSp')!=='0'){
+      if(layout?.xml.documentElement.getAttribute('showMasterSp')!=='0')await drawTree(master,treeOf(master),whole,true);
+      await drawTree(layout,treeOf(layout),whole,true);
+    }
+    await drawTree(slide,treeOf(slide),whole,false);
+    await addPicturePage(out,canvas,W,H);
+  }
+  offer(await out.save(),pdfName(file),'application/pdf');
+}
+
+// Protect PDF: the standard PDF password lock (AES-256), done with the browser's own cryptography.
+const joinBytes=(...parts)=>{const o=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let i=0;for(const p of parts){o.set(p,i);i+=p.length}return o};
+const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
+async function aes(key,iv,data){
+  const k=await crypto.subtle.importKey('raw',key,'AES-CBC',false,['encrypt']);
+  return new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},k,data));
+}
+// The same without the extra padding block, for data that is already a multiple of 16 bytes.
+const aesExact=async(key,iv,data)=>(await aes(key,iv,data)).slice(0,data.length);
+async function passwordHash(password,salt,extra){
+  let key=new Uint8Array(await crypto.subtle.digest('SHA-256',joinBytes(password,salt,extra))),block,round=0;
+  do{
+    const unit=joinBytes(password,key,extra),many=joinBytes(...Array(64).fill(unit));
+    block=await aesExact(key.slice(0,16),key.slice(16,32),many);
+    const pick=block.slice(0,16).reduce((a,b)=>a+b,0)%3;
+    key=new Uint8Array(await crypto.subtle.digest(['SHA-256','SHA-384','SHA-512'][pick],block));
+    round++;
+  }while(round<64||block[block.length-1]>round-32);
+  return key.slice(0,32);
+}
+async function protectPDF(file){
+  const typed=$('pass').value;
+  if(typed.length<4)throw Error('Type a password of at least 4 characters.');
+  if(typed!==$('pass2').value)throw Error('The two passwords are not the same.');
+  const password=new TextEncoder().encode(typed.normalize('NFKC'));
+  if(password.length>127)throw Error('That password is too long.');
+  const {PDFDocument,PDFName,PDFDict,PDFArray,PDFString,PDFHexString,PDFStream,PDFRawStream,PDFNumber}=PDFLib;
+  let doc;try{doc=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false})}catch(e){throw Error('This PDF cannot be opened. It may already have a password.')}
+  await doc.flush();
+  const context=doc.context,fileKey=randomBytes(32),zero=new Uint8Array(16),none=new Uint8Array(0);
+  const hex=bytes=>PDFHexString.of([...bytes].map(b=>b.toString(16).padStart(2,'0')).join(''));
+  const lock=async bytes=>{const iv=randomBytes(16);return joinBytes(iv,await aes(fileKey,iv,bytes))};
+  // Replace every piece of text and every stream with its locked form.
+  async function walk(o){
+    if(o instanceof PDFString||o instanceof PDFHexString)return hex(await lock(o.asBytes()));
+    if(o instanceof PDFArray){for(let i=0;i<o.size();i++)o.set(i,await walk(o.get(i)))}
+    else if(o instanceof PDFDict){for(const [k,v] of o.entries())o.set(k,await walk(v))}
+    return o;
+  }
+  for(const [ref,object] of context.enumerateIndirectObjects()){
+    if(object instanceof PDFStream){
+      const type=object.dict.get(PDFName.of('Type'));
+      if(type===PDFName.of('XRef')||type===PDFName.of('ObjStm')){context.delete(ref);continue}
+      const data=object instanceof PDFRawStream?object.contents:object.getContents();
+      await walk(object.dict);
+      const locked=await lock(data);object.dict.set(PDFName.of('Length'),PDFNumber.of(locked.length));
+      context.assign(ref,PDFRawStream.of(object.dict,locked));
+    }else context.assign(ref,await walk(object));
+  }
+  const us=randomBytes(8),uk=randomBytes(8),os=randomBytes(8),ok=randomBytes(8);
+  const U=joinBytes(await passwordHash(password,us,none),us,uk);
+  const UE=await aesExact(await passwordHash(password,uk,none),zero,fileKey);
+  const O=joinBytes(await passwordHash(password,os,U),os,ok);
+  const OE=await aesExact(await passwordHash(password,ok,U),zero,fileKey);
+  const perms=joinBytes(new Uint8Array([252,255,255,255,255,255,255,255,84,97,100,98]),randomBytes(4));
+  context.trailerInfo.Encrypt=context.register(context.obj({Filter:'Standard',V:5,R:6,Length:256,P:-4,
+    CF:{StdCF:{CFM:'AESV3',AuthEvent:'DocOpen',Length:32}},StmF:'StdCF',StrF:'StdCF',
+    O:hex(O),U:hex(U),OE:hex(OE),UE:hex(UE),Perms:hex(await aesExact(fileKey,zero,perms))}));
+  if(!context.trailerInfo.ID){const id=hex(randomBytes(16));context.trailerInfo.ID=context.obj([id,id])}
+  context.header=PDFLib.PDFHeader.forVersion(1,7);
+  offer(await doc.save({useObjectStreams:false,updateFieldAppearances:false,addDefaultPage:false}),file.name.replace(/\.[^.]+$/,'')+'-protected.pdf','application/pdf');
+}
 $('run').onclick=async()=>{
   clearOut();const f=[...$('files').files];
   if(!f.length){$('msg').textContent='Choose a file first.';return}
@@ -563,6 +997,9 @@ $('run').onclick=async()=>{
   try{
     if(current==='PDF to Word')await toWord(f[0]);
     else if(current==='Word to PDF')await wordToPDF(f[0]);
+    else if(current==='Excel to PDF')await excelToPDF(f[0]);
+    else if(current==='PowerPoint to PDF')await pptToPDF(f[0]);
+    else if(current==='Protect PDF')await protectPDF(f[0]);
     else if(current==='PDF to Excel')await toExcel(f[0]);
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
     else if(current==='Edit PDF')await stamp(f[0]);
@@ -631,6 +1068,9 @@ function route(){const t=location.hash==='#tools';$('home').hidden=t;$('tools').
 $('go').onclick=()=>location.hash='tools';
 $('home-btn').onclick=()=>location.hash='';
 addEventListener('hashchange',route);route();
+// Link Finder can open one tool directly, e.g. index.html?tool=Merge+PDF#tools
+const wanted=new URLSearchParams(location.search).get('tool');
+if(location.hash==='#tools'&&Object.hasOwn(live,wanted))pick(wanted);
 </script>
 </body>
 </html>
