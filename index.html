@@ -16,7 +16,6 @@ button{font:inherit;cursor:pointer}
 #home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;padding:24px 16px;perspective:1600px;overflow:hidden;position:relative;isolation:isolate}
 #mess{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #go{position:relative}
-.nepal{position:absolute;right:16px;bottom:16px;width:44px;height:52px;padding:5px;background:#fff;border-radius:8px}
 .book{--w:min(44vw,300px);position:relative;width:var(--w);height:calc(var(--w)*1.38);transform-style:preserve-3d;animation:shift 1.4s .5s ease forwards}
 .page,.flip{position:absolute;inset:0}
 .page{background:var(--paper);color:var(--ink);border-radius:0 8px 8px 0;display:flex;flex-direction:column;justify-content:center;padding:9%;box-shadow:0 20px 40px #0006}
@@ -34,8 +33,7 @@ button{font:inherit;cursor:pointer}
   .word.line{font-size:calc(var(--w)*.19)}
   .page .line{font-size:calc(var(--w)*.067)}
   #go{font-size:max(1.2rem,2.6vmin)}
-  .nepal{width:max(44px,5vmin);height:max(52px,5.9vmin)}
-}
+  }
 @keyframes open{to{transform:rotateY(-180deg)}}
 @keyframes shift{to{transform:translateX(50%)}}
 @keyframes write{to{clip-path:inset(0 0 0 0)}}
@@ -45,6 +43,15 @@ button{font:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
 .icon{display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
+#add-text{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.4em 1.2em}#add-text[aria-pressed="true"]{background:var(--gold)}#new-size{width:5em;display:inline-block!important;margin:0!important}
+#editor{max-width:850px}
+.epage{position:relative;line-height:1;border:1px solid #889;background:#fff;overflow:hidden;margin-bottom:14px}.epage canvas{display:block;width:100%;height:auto}
+.eline{position:absolute;white-space:pre;line-height:1.2;transform-origin:left;cursor:text;min-width:.5em}
+.eline span{color:transparent;line-height:1.2}
+.eline:hover{outline:1px dashed #e4572e}
+.eline:focus,.eline.changed{background:var(--paper)!important}.eline:focus span,.eline.changed span{color:var(--ink)}
+.eline:focus{outline:2px solid #e4572e;caret-color:#e4572e}
+.eline.added{background:transparent!important}
 .tool:disabled{opacity:.5;cursor:default}.tool small{display:block;font-weight:400}
 .link{background:none;border:0;color:var(--gold);padding:0}
 #panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px;margin:16px 0}
@@ -74,7 +81,6 @@ button{font:inherit;cursor:pointer}
 <body>
 <main id="home">
   <svg id="mess" aria-hidden="true"></svg>
-  <svg class="nepal" viewBox="-4 -7 95 109" role="img" aria-label="Flag of Nepal"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5" stroke-linejoin="miter"/><polygon fill="#fff" points="14.0,33.0 10.2,30.9 14.5,30.3 11.9,26.9 16.1,28.1 14.9,23.9 18.3,26.5 18.9,22.2 21.0,26.0 23.1,22.2 23.7,26.5 27.1,23.9 25.9,28.1 30.1,26.9 27.5,30.3 31.8,30.9 28.0,33.0"/><path fill="#fff" d="M6 28C8 45 34 45 36 28C30 40 12 40 6 28Z"/><polygon fill="#fff" points="22.0,57.0 24.5,62.8 29.5,59.0 28.7,65.3 35.0,64.5 31.2,69.5 37.0,72.0 31.2,74.5 35.0,79.5 28.7,78.7 29.5,85.0 24.5,81.2 22.0,87.0 19.5,81.2 14.5,85.0 15.3,78.7 9.0,79.5 12.8,74.5 7.0,72.0 12.8,69.5 9.0,64.5 15.3,65.3 14.5,59.0 19.5,62.8"/></svg>
     <div class="book">
     <div class="page">
       <p class="line" style="--d:2.8s">Merge your files.</p>
@@ -102,13 +108,12 @@ button{font:inherit;cursor:pointer}
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
     <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
+    <div id="edit-box" hidden><p><button type="button" id="add-text" aria-pressed="false">+ Add new text</button> <label>New text size <input type="number" id="new-size" value="12" min="6" max="72"></label></p><div id="editor"></div></div>
     <div id="place" hidden>
-      <input type="text" id="words" placeholder="Text to add" aria-label="Text to add">
       <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button>
         <label>Or use a signature picture <input type="file" id="sigfile" accept="image/png,image/jpeg"></label>
         <label><input type="checkbox" id="clean" checked> Remove the paper background</label></div>
       <label>Page <input type="number" id="page" value="1" min="1"></label>
-      <label id="spot-row">Position <select id="spot"><option value="0,0">Bottom left</option><option value="0.5,0">Bottom middle</option><option value="1,0" selected>Bottom right</option><option value="0.5,0.5">Centre</option><option value="0,1">Top left</option><option value="0.5,1">Top middle</option><option value="1,1">Top right</option></select></label>
       <div id="preview-box" hidden>
         <label>Signature size <input type="range" id="size" min="8" max="80" value="30"></label>
         <p>Drag the signature to where it belongs.</p>
@@ -121,6 +126,7 @@ button{font:inherit;cursor:pointer}
   <div id="list"></div>
   </div>
 </section>
+<script src="common.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -145,7 +151,7 @@ const live={
  'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
  'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
- 'Edit PDF':{accept:'.pdf',help:'Add a line of English text to one page. Existing text cannot be changed.'},
+ 'Edit PDF':{accept:'.pdf',help:'Click a line to change it: delete, type or select words. Each line is edited on its own and text does not move to the next line. A similar font is used. Old words are covered, not erased from the file, so do not use this to hide private information.'},
  'Sign PDF':{accept:'.pdf',help:'Choose a PDF, then draw your signature or pick a picture of it. Drag it to the right place on the page. This is not a certified digital signature.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
@@ -195,8 +201,8 @@ function pick(t){
   $('turn-row').hidden=t!=='Rotate pages';
   $('pass-row').hidden=t!=='Protect PDF';$('pass').value=$('pass2').value='';
   $('level-row').hidden=!t.startsWith('Compress');
-  $('place').hidden=t!=='Edit PDF'&&t!=='Sign PDF';
-  $('words').hidden=t!=='Edit PDF';$('pad-box').hidden=t!=='Sign PDF';$('words').value='';$('page').value=1;$('sigfile').value='';$('spot-row').hidden=t==='Sign PDF';resetSign();
+  $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('run').textContent=t==='Edit PDF'?'Save edited PDF':'Create file';
+  $('pad-box').hidden=t!=='Sign PDF';$('page').value=1;$('sigfile').value='';resetSign();openEditor();
   $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
 }
 function offer(data,name,type){
@@ -293,7 +299,8 @@ async function preview(){
   }catch(e){if(job===renderJob)$('msg').textContent='Could not show the page. '+e.message}
 }
 function resetSign(){previewDoc=null;pos={x:.55,y:.75};$('size').value=30;wipe();preview()}
-$('files').onchange=()=>{previewDoc=null;clearOut();preview()};
+$('files').onchange=()=>{previewDoc=null;clearOut();preview();openEditor()};
+$('add-text').onclick=()=>{adding=!adding;$('add-text').setAttribute('aria-pressed',adding);$('msg').textContent=adding?'Now click on the page where the new text should go.':''};
 $('page').onchange=preview;
 $('size').oninput=()=>{clearOut();layout()};
 addEventListener('resize',layout);
@@ -343,20 +350,6 @@ async function sign(file){
   const [x1,y1]=viewport.convertToPdfPoint(left,top+h),[x2,y2]=viewport.convertToPdfPoint(left+w,top);
   page.drawImage(img,{x:x1,y:y1,width:x2-x1,height:y2-y1});
   offer(await doc.save(),'pdf-hunter-signed.pdf','application/pdf');
-}
-async function stamp(file){
-  const words=$('words').value.trim();
-  if(!words)throw Error('Type the text to add.');
-  const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),total=doc.getPageCount(),n=Number($('page').value);
-  if(!Number.isInteger(n)||n<1||n>total)throw Error('This PDF has pages 1 to '+total+'.');
-  const page=doc.getPage(n-1);
-  if(page.getRotation().angle%360)throw Error('That page is rotated, which this tool cannot handle yet.');
-  const box=page.getCropBox(),[fx,fy]=$('spot').value.split(',').map(Number),m=30;
-  const spot=(w,h)=>{if(w>box.width-2*m)throw Error('The text is too long for one line.');return {x:box.x+m+fx*(box.width-2*m-w),y:box.y+m+fy*(box.height-2*m-h)}};
-  const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);let w;
-  try{w=font.widthOfTextAtSize(words,14)}catch(e){throw Error('Only English letters, numbers and common symbols work for now.')}
-  page.drawText(words,{...spot(w,14),size:14,font});
-  offer(await doc.save(),'pdf-hunter.pdf','application/pdf');
 }
 const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error('Could not load a library. Check your internet.'))};document.head.append(e)});
 async function toWord(file){
@@ -989,6 +982,161 @@ async function protectPDF(file){
   context.header=PDFLib.PDFHeader.forVersion(1,7);
   offer(await doc.save({useObjectStreams:false,updateFieldAppearances:false,addDefaultPage:false}),file.name.replace(/\.[^.]+$/,'')+'-protected.pdf','application/pdf');
 }
+// Edit PDF: show the pages, put an editable box over every line of text, and rewrite only the lines that change.
+const CSSFONT={sans:'Arial, Helvetica, sans-serif',serif:'"Times New Roman", Tinos, serif',mono:'"Courier New", Courier, monospace'};
+let edit=null,editJob=0,adding=false;
+const rgbText=c=>'rgb('+c.join(',')+')';
+// The commonest colour behind a piece of text is the paper; the colour furthest from it is the ink.
+function colours(g,x,y,w,h){
+  const d=g.getImageData(Math.max(0,x),Math.max(0,y),Math.max(1,w),Math.max(1,h)).data,seen=new Map();
+  for(let i=0;i<d.length;i+=4){const k=(d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4);const e=seen.get(k)||[0,d[i],d[i+1],d[i+2]];e[0]++;seen.set(k,e)}
+  const paper=[...seen.values()].sort((a,b)=>b[0]-a[0])[0].slice(1);let ink=paper,far=0;
+  for(let i=0;i<d.length;i+=4){const n=Math.abs(d[i]-paper[0])+Math.abs(d[i+1]-paper[1])+Math.abs(d[i+2]-paper[2]);if(n>far){far=n;ink=[d[i],d[i+1],d[i+2]]}}
+  return {paper,ink:far<40?[0,0,0]:ink};
+}
+function fontLook(page,name,styles){
+  let real='';try{real=page.commonObjs.get(name).name||''}catch(e){}
+  const family=styles[name]?.fontFamily||'';
+  return {family:/courier|mono|consol/i.test(real)||family==='monospace'?'mono':/sans|arial|helvetica|calibri|verdana/i.test(real)?'sans':/times|roman|serif|georgia|cambria|garamond/i.test(real)||family==='serif'?'serif':'sans',
+    bold:/bold|black|heavy|semi/i.test(real),italic:/italic|oblique/i.test(real)};
+}
+// Join the pieces PDF.js returns into lines; a wide gap (a column or table cell) starts a new box.
+function linesOf(items){
+  const rows=[];
+  const text=items.filter(t=>t.str&&t.transform[0]>0&&Math.abs(t.transform[1])<.01).sort((a,b)=>b.transform[5]-a.transform[5]);
+  for(const t of text){
+    const row=rows.find(r=>Math.abs(r.y-t.transform[5])<Math.abs(t.transform[3])*.3);
+    if(row)row.items.push(t);else rows.push({y:t.transform[5],items:[t]});
+  }
+  const lines=[];
+  for(const row of rows){
+    let line=null;
+    for(const t of row.items.sort((a,b)=>a.transform[4]-b.transform[4])){
+      const x=t.transform[4],size=Math.abs(t.transform[3]),blank=!t.str.trim();
+      if(blank){if(line&&t.width<size*1.2){line.parts.push({t,str:' ',size,join:true});line.end=Math.max(line.end,x+t.width)}continue}
+      if(!line||x-line.end>size*1.2){line={x,y:row.y,end:x,parts:[]};lines.push(line)}
+      const gap=x-line.end,last=line.parts[line.parts.length-1];
+      if(last&&gap>size*.18&&!/\s$/.test(last.str))last.str+=' ';
+      line.parts.push({t,str:t.str,size});line.end=x+t.width;
+    }
+  }
+  return lines;
+}
+function editBox(holder,line){
+  const el=document.createElement('div');el.className='eline';el.contentEditable='true';el.spellcheck=false;
+  el.setAttribute('role','textbox');el.setAttribute('aria-label','Line of text');
+  const size=Math.max(...line.styles.map(s=>s.size));
+  el.style.cssText=`left:${line.left}%;top:${line.top}%;font-size:calc(${size}px * var(--k));background:transparent;--paper:${rgbText(line.paper)}`;
+  line.runs.forEach(r=>{
+    const s=line.styles[r.style],span=document.createElement('span');span.dataset.s=r.style;span.textContent=r.text;
+    span.style.cssText=`font-family:${CSSFONT[s.family]};font-weight:${s.bold?700:400};font-style:${s.italic?'italic':'normal'};font-size:calc(${s.size}px * var(--k));--ink:${rgbText(s.ink)}`;
+    el.append(span);
+  });
+  line.el=el;line.size=size;line.before=el.textContent;
+  el.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+  el.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g,' '))};
+  el.oninput=()=>{clearOut();el.classList.toggle('changed',line.added||el.textContent!==line.before)};
+  holder.append(el);
+  // Squeeze or stretch slightly so the box covers the same width as the original words.
+  if(line.width){const k=Number(holder.style.getPropertyValue('--k'))||1,w=el.offsetWidth;if(w){const squeeze=Math.max(.8,Math.min(1.25,line.width*k/w));el.style.transform=`scaleX(${squeeze})`;el.style.minWidth=`calc(${line.width/squeeze}px * var(--k))`}}
+}
+async function openEditor(){
+  const file=$('files').files[0],job=++editJob,box=$('editor');
+  edit=null;box.textContent='';adding=false;$('add-text').setAttribute('aria-pressed','false');
+  if(current!=='Edit PDF'||!file)return;
+  $('msg').textContent='Opening the PDF…';
+  try{
+    const pdf=await openPDF(file),lines=[],holders=[];let found=0;
+    if(pdf.numPages>30)throw Error('The editor can open up to 30 pages. Split the PDF first.');
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n),base=page.getViewport({scale:1}),v=page.getViewport({scale:Math.min(2,1400/base.width)});
+      const holder=document.createElement('div');holder.className='epage';
+      const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+      await page.render({canvas:c,viewport:v}).promise;
+      const content=await page.getTextContent();
+      if(job!==editJob)return;
+      const label=document.createElement('p');label.textContent='Page '+n+' of '+pdf.numPages;
+      holder.append(c);box.append(label,holder);
+      const fit=()=>holder.style.setProperty('--k',holder.clientWidth/base.width);fit();new ResizeObserver(fit).observe(holder);
+      if(page.rotate%360){label.textContent+=' (rotated page: it cannot be edited)';continue}
+      holders.push({holder,n,v,base});
+      const g=c.getContext('2d',{willReadFrequently:true});
+      for(const raw of linesOf(content.items)){
+        const styles=[],runs=[];let paper;
+        for(const p of raw.parts){
+          if(p.join){if(runs.length&&!/\s$/.test(runs[runs.length-1].text))runs[runs.length-1].text+=' ';continue}
+          const [px,py]=v.convertToViewportPoint(p.t.transform[4],p.t.transform[5]),h=p.size*v.scale;
+          const col=colours(g,px,py-h*.85,p.t.width*v.scale,h*1.05);paper=paper||col.paper;
+          const s={...fontLook(page,p.t.fontName,content.styles),size:p.size,ink:col.ink};
+          let i=styles.findIndex(o=>o.family===s.family&&o.bold===s.bold&&o.italic===s.italic&&Math.abs(o.size-s.size)<.3&&o.ink.every((v,j)=>Math.abs(v-s.ink[j])<60));
+          if(i<0)i=styles.push(s)-1;
+          if(runs.length&&runs[runs.length-1].style===i)runs[runs.length-1].text+=p.str;else runs.push({style:i,text:p.str});
+        }
+        if(!runs.length)continue;
+        const [vx,vy]=v.convertToViewportPoint(raw.x,raw.y),size=Math.max(...styles.map(s=>s.size));
+        const line={page:n,x:raw.x,y:raw.y,width:raw.end-raw.x,styles,runs,paper,left:vx/v.width*100,top:(vy-size*.92*v.scale)/v.height*100};
+        editBox(holder,line);lines.push(line);found++;
+      }
+      holder.onclick=e=>{
+        if(!adding||e.target.closest('.eline'))return;
+        const r=holder.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*v.width,vy=(e.clientY-r.top)/r.height*v.height;
+        const size=Math.max(6,Math.min(72,Number($('new-size').value)||12)),[x,y]=v.convertToPdfPoint(vx,vy+size*.35*v.scale);
+        const line={page:n,x,y,width:0,added:true,paper:[255,255,255],styles:[{family:'sans',bold:false,italic:false,size,ink:[0,0,0]}],runs:[{style:0,text:'New text'}],left:vx/v.width*100,top:(vy-size*.57*v.scale)/v.height*100};
+        editBox(holder,line);lines.push(line);line.el.classList.add('changed','added');
+        line.el.focus();getSelection().selectAllChildren(line.el);
+        adding=false;$('add-text').setAttribute('aria-pressed','false');clearOut();
+      };
+    }
+    edit={file,lines};
+    $('msg').textContent=found?'Click any line to change it.':'No text was found. This may be a scanned PDF. You can still add new text.';
+  }catch(e){if(job===editJob)$('msg').textContent='Could not open the PDF. '+e.message}
+}
+async function saveEdits(){
+  if(!edit)throw Error('Wait for the PDF to open.');
+  const changed=edit.lines.filter(l=>l.added?l.el.textContent.trim():l.el.textContent!==l.before);
+  if(!changed.length)throw Error('Nothing has changed yet. Click a line and edit it first.');
+  const {PDFDocument,StandardFonts,rgb,PDFOperator,PDFNumber,pushGraphicsState,popGraphicsState}=PDFLib;
+  const doc=await PDFDocument.load(await edit.file.arrayBuffer()),cache={};
+  const names={sans:['Helvetica','HelveticaBold','HelveticaOblique','HelveticaBoldOblique'],serif:['TimesRoman','TimesRomanBold','TimesRomanItalic','TimesRomanBoldItalic'],mono:['Courier','CourierBold','CourierOblique','CourierBoldOblique']};
+  const fontFor=async s=>{const n=names[s.family][(s.bold?1:0)+(s.italic?2:0)];return cache[n]||(cache[n]=await doc.embedFont(StandardFonts[n]))};
+  const colour=c=>rgb(c[0]/255,c[1]/255,c[2]/255);
+  for(const line of changed){
+    const page=doc.getPage(line.page-1),pieces=[],walker=document.createTreeWalker(line.el,NodeFilter.SHOW_TEXT);
+    for(let node;(node=walker.nextNode());){
+      const s=line.styles[node.parentElement.closest('[data-s]')?.dataset.s||0],text=node.data.replace(/ /g,' ').replace(/[\x00-\x1f]/g,'');
+      if(!text)continue;
+      const font=await fontFor(s);let width,picture=null;
+      try{width=font.widthOfTextAtSize(text,s.size)}catch(e){
+        // Letters the built-in PDF fonts lack (Nepali, for example) are drawn as a picture.
+        const c=document.createElement('canvas'),g=c.getContext('2d'),css=(s.italic?'italic ':'')+(s.bold?'bold ':'')+(s.size*4)+'px '+CSSFONT[s.family];
+        g.font=css;c.width=Math.max(1,Math.ceil(g.measureText(text).width));c.height=Math.ceil(s.size*6);
+        g.font=css;g.fillStyle=rgbText(s.ink);g.fillText(text,0,s.size*4.4);
+        picture=await doc.embedPng(c.toDataURL());width=c.width/4;
+      }
+      pieces.push({s,text,font,width,picture});
+    }
+    // Keep the same narrow or wide spacing as the original, and never run off the page.
+    let stretch=1;
+    if(line.width){
+      let old=0;for(const r of line.runs){const s=line.styles[r.style];try{old+=(await fontFor(s)).widthOfTextAtSize(r.text,s.size)}catch(e){old=0;break}}
+      if(old)stretch=Math.max(.8,Math.min(1.25,line.width/old));
+      page.drawRectangle({x:line.x-1,y:line.y-line.size*.23,width:line.width+2,height:line.size*1.1,color:colour(line.paper)});
+    }
+    const total=pieces.reduce((n,p)=>n+p.width,0)*stretch,box=page.getCropBox(),room=box.x+box.width-line.x-4;
+    if(total>room){stretch*=room/total;if(stretch<.55)throw Error('A line on page '+line.page+' is too long. Shorten it, or add a new text box underneath.')}
+    let x=line.x;
+    for(const p of pieces){
+      if(p.picture)page.drawImage(p.picture,{x,y:line.y-p.s.size*.4,width:p.width*stretch,height:p.s.size*1.5});
+      else{
+        page.pushOperators(pushGraphicsState(),PDFOperator.of('Tz',[PDFNumber.of(stretch*100)]));
+        page.drawText(p.text,{x,y:line.y,size:p.s.size,font:p.font,color:colour(p.s.ink)});
+        page.pushOperators(popGraphicsState());
+      }
+      x+=p.width*stretch;
+    }
+  }
+  offer(await doc.save(),edit.file.name.replace(/\.[^.]+$/,'')+'-edited.pdf','application/pdf');
+}
 $('run').onclick=async()=>{
   clearOut();const f=[...$('files').files];
   if(!f.length){$('msg').textContent='Choose a file first.';return}
@@ -1002,7 +1150,7 @@ $('run').onclick=async()=>{
     else if(current==='Protect PDF')await protectPDF(f[0]);
     else if(current==='PDF to Excel')await toExcel(f[0]);
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
-    else if(current==='Edit PDF')await stamp(f[0]);
+    else if(current==='Edit PDF')await saveEdits();
     else if(current==='Sign PDF')await sign(f[0]);
     else if(current==='Compress image'){
       for(const file of f)await compressImage(file,+$('level').value);
@@ -1037,7 +1185,7 @@ $('run').onclick=async()=>{
       }
       offer(await out.save(),'pdf-hunter.pdf','application/pdf');
     }
-    $('msg').textContent='Done.';
+    $('msg').textContent='Done.';window.askFeedback?.(current,$('out'));
   }catch(e){$('msg').textContent='Could not create the file. '+e.message}
   $('run').disabled=false;
 };

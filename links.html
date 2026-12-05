@@ -68,6 +68,10 @@ button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
 <div class="chips" id="cats" role="group" aria-label="Categories"></div>
 <p id="status" class="muted" aria-live="polite"></p>
 <div id="results">
+<a class="card" href="nepal.html#tv"><strong><span class="logo"><svg viewBox="-4 -7 95 109" width="80%" height="80%" aria-hidden="true"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5"/></svg></span>Nepali TV channels</strong><span>Nepal Television, Kantipur TV, News24 and more</span><small>Nepal · this website</small></a>
+<a class="card" href="nepal.html#radio"><strong><span class="logo"><svg viewBox="-4 -7 95 109" width="80%" height="80%" aria-hidden="true"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5"/></svg></span>Nepali radio and FM</strong><span>Radio Nepal, Radio Kantipur and FM stations</span><small>Nepal · this website</small></a>
+<a class="card" href="nepal.html#news"><strong><span class="logo"><svg viewBox="-4 -7 95 109" width="80%" height="80%" aria-hidden="true"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5"/></svg></span>Nepali newspapers and news</strong><span>Kantipur, Onlinekhabar and other news sites</span><small>Nepal · this website</small></a>
+<a class="card" href="nepal.html#podcasts"><strong><span class="logo"><svg viewBox="-4 -7 95 109" width="80%" height="80%" aria-hidden="true"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5"/></svg></span>Nepali podcasts</strong><span>Popular Nepali podcasts</span><small>Nepal · this website</small></a>
 <a class="card" href="index.html#tools"><strong><span class="logo"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><rect width="24" height="24" fill="#d64533"/><text x="12" y="15.5" font-size="8.5" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff">PDF</text></svg></span>PDF Hunter tools</strong><span>Convert, merge, split and shrink PDF files</span><small>Documents · this website</small></a>
 <a class="card" href="https://docs.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Docs ↗</strong><span>Write and share documents online</span><small>Documents · docs.google.com</small></a>
 <a class="card" href="https://drive.google.com/"><strong><span class="logo">G<img src="https://www.google.com/s2/favicons?domain=drive.google.com&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Google Drive ↗</strong><span>Store and share files online</span><small>Documents · drive.google.com</small></a>
@@ -107,6 +111,10 @@ window.onerror = function(m, f, line){ var s = document.getElementById("status")
 <script>
 // To add a site, copy one line: [name, url, category, description, search words]
 const SITES = [
+["Nepali TV channels","nepal.html#tv","Nepal","Nepal Television, Kantipur TV, News24 and more","nepal nepali tv television channel live"],
+["Nepali radio and FM","nepal.html#radio","Nepal","Radio Nepal, Radio Kantipur and FM stations","nepal nepali radio fm station live listen"],
+["Nepali newspapers and news","nepal.html#news","Nepal","Kantipur, Onlinekhabar and other news sites","nepal nepali news newspaper samachar patrika"],
+["Nepali podcasts","nepal.html#podcasts","Nepal","Popular Nepali podcasts","nepal nepali podcast"],
 ["PDF Hunter tools","index.html#tools","Documents","Convert, merge, split and shrink PDF files","pdf document file convert edit sign merge compress i love pdf ilovepdf"],
 ["Google Docs","https://docs.google.com/","Documents","Write and share documents online","write type letter essay report word processor cv resume"],
 ["Google Drive","https://drive.google.com/","Documents","Store and share files online","cloud storage backup upload share files folder"],
@@ -190,12 +198,14 @@ function search(query, cat){
 if (typeof document !== "undefined"){
   const $ = id => document.getElementById(id);
   let cat = "All";
+  const extra = [];
   const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
-  const own = s => s.url.indexOf("index.html") === 0;
+  const own = s => s.url.indexOf("index.html") === 0 || s.url.indexOf("nepal.html") === 0;
+  const NEPAL_ICON = '<span class="logo"><svg viewBox="-4 -7 95 109" width="80%" height="80%" aria-hidden="true"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5"/></svg></span>';
   const OWN_ICON = '<span class="logo"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><rect width="24" height="24" fill="#d64533"/><text x="12" y="15.5" font-size="8.5" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff">PDF</text></svg></span>';
   function title(s){
     const t = el("strong",""), box = el("span", s.name[0].toUpperCase()), img = el("img","");
-    if (own(s)) { t.innerHTML = OWN_ICON; t.appendChild(document.createTextNode(s.name)); return t; }
+    if (own(s)) { t.innerHTML = s.url.indexOf("nepal") === 0 ? NEPAL_ICON : OWN_ICON; t.appendChild(document.createTextNode(s.name)); return t; }
     box.className = "logo"; img.alt = ""; img.onerror = () => img.remove();
     img.src = "https://www.google.com/s2/favicons?domain=" + s.url.split("/")[2] + "&sz=64";
     box.appendChild(img); t.appendChild(box); t.appendChild(document.createTextNode(s.name+" ↗"));
@@ -203,8 +213,12 @@ if (typeof document !== "undefined"){
   }
   function render(){
     const q = $("q").value.trim(), list = search(q, cat);
+    const typed = q.toLowerCase().split(/\s+/).filter(w => w && !["nepali","nepal","live"].includes(w));
+    const more = typed.length && (cat === "All" || cat === "Nepal")
+      ? extra.filter(x => typed.every(w => x.text.includes(w))).slice(0, 12) : [];
     $("status").textContent = !list.length ? "No match yet. Try simpler words, or choose All."
       : q ? "Best match first" : list.length + " links";
+    if (more.length && !list.length) $("status").textContent = "Found on Nepal Links";
     const box = $("results"); box.innerHTML = "";
     list.map((s,i) => {
       const a = el("a",""); a.className = "card" + (q && i === 0 ? " best" : "");
@@ -212,6 +226,7 @@ if (typeof document !== "undefined"){
       [title(s), el("span", s.desc), el("small", s.cat+" · "+(own(s) ? "this website" : s.url.split("/")[2].replace("www.","")))].forEach(x => a.appendChild(x));
       box.appendChild(a);
     });
+    more.forEach(x => box.appendChild(document.importNode(x.a, true)));
   }
   ["All", ...new Set(SITES.map(s => s[2]))].forEach(c => {
     const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", c === cat);
@@ -220,7 +235,15 @@ if (typeof document !== "undefined"){
   });
   $("q").addEventListener("input", render);
   render();
+  fetch("nepal.html").then(r => r.text()).then(page => {
+    const doc = new DOMParser().parseFromString(page, "text/html");
+    for (const c of doc.querySelectorAll("#news .card, #tv .card, #radio .card, #podcasts .card")) {
+      extra.push({a: c, text: c.getAttribute("data-k")});
+    }
+    render();
+  }).catch(() => {});
 }
 </script>
+<script src="common.js"></script>
 </body>
 </html>
