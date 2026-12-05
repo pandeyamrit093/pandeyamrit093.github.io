@@ -27,12 +27,15 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
 .nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
 @media(min-width:1000px){
-  body{font-size:20px}
-  main{max-width:1240px}
-  h1{font-size:2.5rem}h2{font-size:1.6rem}
-  input{font-size:1.3rem}button{font-size:1.05rem}
-  #results,.grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-  .card strong{font-size:1.3rem}footer{font-size:1rem}
+  body{font-size:max(18px,1.3vw)}
+  main{max-width:90vw}
+  h1{font-size:2.2em}h2{font-size:1.4em}
+  input{font-size:1.1em}button{font-size:.9em}.nav{padding:.4em 1em}
+  #results,.grid{grid-template-columns:repeat(4,1fr);gap:.8em}
+  .card{padding:.9em 1em}.card strong{font-size:1.1em}.card small{font-size:.8em}
+  .logo{width:1.7em;height:1.7em}.logo img{inset:.15em;width:1.4em;height:1.4em}
+  footer{font-size:.85em}
+  main>img{width:13em!important;height:13em!important}
 }
 </style>
 </head>
