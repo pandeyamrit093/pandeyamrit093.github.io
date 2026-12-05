@@ -26,6 +26,14 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 .card small{display:block;margin-top:6px;color:var(--muted)}
 footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
 .nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
+@media(min-width:1000px){
+  body{font-size:20px}
+  main{max-width:1240px}
+  h1{font-size:2.5rem}h2{font-size:1.6rem}
+  input{font-size:1.3rem}button{font-size:1.05rem}
+  #results,.grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card strong{font-size:1.3rem}footer{font-size:1rem}
+}
 </style>
 </head>
 <body>

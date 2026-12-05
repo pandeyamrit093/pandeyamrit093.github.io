@@ -27,6 +27,15 @@ button{font:inherit;cursor:pointer}
 .word.line{font-size:clamp(1.7rem,8vw,3.4rem);font-weight:800;line-height:1;margin:0}
 .line{clip-path:inset(0 100% 0 0);animation:write .8s steps(18) forwards;animation-delay:var(--d);margin:.35em 0;font-size:clamp(.75rem,2.6vw,1.05rem)}
 #go{background:var(--gold);color:var(--ink);border:0;border-radius:99px;padding:.8em 2.6em;font-weight:600;font-size:1.2rem;opacity:0;visibility:hidden;animation:show .5s 6.2s forwards}
+/* Large screens: the book and its writing scale with the window; phones keep their layout. */
+@media(min-width:800px) and (min-height:500px){
+  .book{--w:min(32vw,48vh)}
+  .front{font-size:calc(var(--w)*.2)}
+  .word.line{font-size:calc(var(--w)*.19)}
+  .page .line{font-size:calc(var(--w)*.067)}
+  #go{font-size:max(1.2rem,2.6vmin)}
+  .nepal{width:max(44px,5vmin);height:max(52px,5.9vmin)}
+}
 @keyframes open{to{transform:rotateY(-180deg)}}
 @keyframes shift{to{transform:translateX(50%)}}
 @keyframes write{to{clip-path:inset(0 0 0 0)}}
@@ -51,6 +60,12 @@ button{font:inherit;cursor:pointer}
 #sig{position:absolute;cursor:move;touch-action:none;user-select:none;outline:2px dashed #e4572e}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
 #out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
+@media(min-width:1000px){
+  #tools{max-width:1240px;font-size:20px;padding-top:40px}
+  #tools .grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+  #tools .tool{padding:28px 24px}
+  #panel{padding:32px}
+}
 </style>
 </head>
 <body>
@@ -87,7 +102,7 @@ button{font:inherit;cursor:pointer}
       <input type="text" id="words" placeholder="Text to add" aria-label="Text to add">
       <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button>
         <label>Or use a signature picture <input type="file" id="sigfile" accept="image/png,image/jpeg"></label>
-        <label><input type="checkbox" id="clean" checked> Remove its white background</label></div>
+        <label><input type="checkbox" id="clean" checked> Remove the paper background</label></div>
       <label>Page <input type="number" id="page" value="1" min="1"></label>
       <label id="spot-row">Position <select id="spot"><option value="0,0">Bottom left</option><option value="0.5,0">Bottom middle</option><option value="1,0" selected>Bottom right</option><option value="0.5,0.5">Centre</option><option value="0,1">Top left</option><option value="0.5,1">Top middle</option><option value="1,1">Top right</option></select></label>
       <div id="preview-box" hidden>
@@ -255,17 +270,27 @@ $('files').onchange=()=>{previewDoc=null;clearOut();preview()};
 $('page').onchange=preview;
 $('size').oninput=()=>{clearOut();layout()};
 addEventListener('resize',layout);
+// Phone photos have grey paper and shadows, so each pixel is compared with the paper around it.
+function removePaper(x,w,h){
+  const d=x.getImageData(0,0,w,h),px=d.data,W=w+1,sum=new Float64Array(W*(h+1));
+  const lum=i=>.299*px[i]+.587*px[i+1]+.114*px[i+2];
+  for(let y=0;y<h;y++){let row=0;for(let c=0;c<w;c++){row+=lum((y*w+c)*4);sum[(y+1)*W+c+1]=sum[y*W+c+1]+row}}
+  const r=Math.max(15,Math.round(w/12));
+  for(let y=0;y<h;y++)for(let c=0;c<w;c++){
+    const l=Math.max(0,c-r),t=Math.max(0,y-r),R=Math.min(w,c+r+1),B=Math.min(h,y+r+1);
+    const mean=(sum[B*W+R]-sum[t*W+R]-sum[B*W+l]+sum[t*W+l])/((R-l)*(B-t)),i=(y*w+c)*4;
+    // Fully clear near paper brightness, fully solid when clearly darker, soft in between.
+    px[i+3]=Math.round(px[i+3]*Math.max(0,Math.min(1,(.88-lum(i)/(mean||1))/.12)));
+  }
+  x.putImageData(d,0,0);
+}
 $('sigfile').onchange=async()=>{
   const f=$('sigfile').files[0];if(!f)return;
   try{
     const img=await createImageBitmap(f),k=Math.min(1,900/img.width),c=document.createElement('canvas');
     c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
     const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
-    if($('clean').checked){
-      const d=x.getImageData(0,0,c.width,c.height),px=d.data;
-      for(let i=0;i<px.length;i+=4)if(Math.min(px[i],px[i+1],px[i+2])>170)px[i+3]=0;
-      x.putImageData(d,0,0);
-    }
+    if($('clean').checked)removePaper(x,c.width,c.height);
     ink.clearRect(0,0,pad.width,pad.height);signed=false;
     setSig(trim(c));
   }catch(e){$('msg').textContent='Could not read that picture. Use a JPG or PNG.'}
@@ -384,7 +409,7 @@ let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 function shape(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
 function place(x,y){
   const box=shape('svg',{x:x+'%',y:y+'%',overflow:'visible'},$('mess'));
-  return shape('g',{transform:'rotate('+rnd(-40,40)+') scale('+rnd(.8,1.25)+')'},box);
+  return shape('g',{transform:'rotate('+rnd(-40,40)+') scale('+rnd(.8,1.25)*Math.max(1,Math.min(innerWidth,innerHeight)/550)+')'},box);
 }
 function ball(g){
   const ring=(n,lo,hi,turn)=>Array.from({length:n},(_,i)=>{const a=(i+turn+rnd(-.3,.3))/n*6.283,r=rnd(lo,hi);return [Math.cos(a)*r,Math.sin(a)*r]});

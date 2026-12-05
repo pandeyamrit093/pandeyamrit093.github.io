@@ -30,6 +30,14 @@ footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
 .logo{flex:none;position:relative;width:32px;height:32px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#1d5fd1;overflow:hidden}
 .logo img{position:absolute;inset:3px;width:24px;height:24px;background:#fff}
 [hidden]{display:none!important}
+@media(min-width:1000px){
+  body{font-size:20px}
+  main{max-width:1240px}
+  h1{font-size:2.5rem}h2{font-size:1.6rem}
+  input{font-size:1.3rem}button{font-size:1.05rem}
+  #results,.grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card strong{font-size:1.3rem}footer{font-size:1rem}
+}
 </style>
 </head>
 <body>
