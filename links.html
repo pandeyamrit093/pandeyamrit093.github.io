@@ -234,6 +234,8 @@ if (typeof document !== "undefined"){
     $("cats").append(b);
   });
   $("q").addEventListener("input", render);
+  // The top bar search can send words here, as links.html?q=...
+  $("q").value = new URLSearchParams(location.search).get("q") || "";
   render();
   fetch("nepal.html").then(r => r.text()).then(page => {
     const doc = new DOMParser().parseFromString(page, "text/html");

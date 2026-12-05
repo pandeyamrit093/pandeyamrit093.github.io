@@ -23,15 +23,26 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #feedback .fb-ways button:disabled{opacity:.6}
   #feedback .fb-ways svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #fb-note{font-weight:600}
-  #home{min-height:calc(100vh - 64px)!important}
-  #top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;box-sizing:border-box;width:100%;background:#0b2529;position:relative;z-index:15;flex:none;align-self:stretch}
-  #brand{display:flex;align-items:center;gap:10px;color:#fbfaf4;text-decoration:none;font:600 22px Fraunces,Georgia,serif}
-  #brand svg{width:38px;height:38px}#brand b{color:#ffc857}
-  #top #dots{background:none;border:0;color:#fbfaf4;font:700 30px/1 system-ui,sans-serif;width:44px;height:44px;min-height:0;margin:0;padding:0;cursor:pointer;border-radius:8px}
+  :root{--top:max(76px,6vw)}
+  html{scroll-padding-top:var(--top)}
+  body{padding-top:var(--top)!important}
+  #home{min-height:calc(100vh - var(--top))!important}
+  #top{position:fixed;top:0;left:0;right:0;height:var(--top);display:flex;justify-content:flex-start;align-items:center;gap:max(10px,1vw);padding:0 max(10px,1vw);box-sizing:border-box;margin:0;background:#0b2529;box-shadow:0 2px 10px #0006;z-index:25}
+  #brand{display:flex;align-items:center;gap:max(10px,.8vw);color:#fbfaf4;text-decoration:none;font:700 max(30px,2.6vw)/1 Fraunces,Georgia,serif;white-space:nowrap}
+  #brand svg{width:max(52px,4.2vw);height:max(52px,4.2vw)}#brand b{color:#ffc857}
+  #top #dots{background:none;border:0;color:#fbfaf4;font:700 max(42px,3.6vw)/1 system-ui,sans-serif;width:max(48px,4.2vw);height:max(56px,4.8vw);min-height:0;margin:0;padding:0;cursor:pointer;border-radius:8px;flex:none}
+  #top #find{margin:0 0 0 auto;flex:none;display:flex;align-items:center;gap:8px;background:#ffc857;color:#17262a;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto}
+  #find svg{width:max(22px,1.7vw);height:max(22px,1.7vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+  @media(max-width:480px){#find span{display:none}#brand{font-size:26px}}
+  #finder{position:fixed;top:var(--top);right:0;width:min(max(380px,32vw),100vw);max-height:calc(100vh - var(--top));overflow-y:auto;background:#fbfaf4;padding:12px;box-sizing:border-box;z-index:26;box-shadow:0 8px 20px #0007;border-radius:0 0 0 10px;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;text-align:left}
+  #finder[hidden]{display:none}
+  #finder input{display:block;width:100%;box-sizing:border-box;margin:0;padding:.6em .9em;font:inherit;color:#17262a;background:#fff;border:2px solid #17262a;border-radius:99px}
+  #find-results a{display:block;padding:.55em .4em;color:#17262a;text-decoration:none;font:inherit;border:0;background:none}
+  #find-results a:first-child{font-weight:700}#find-results a:hover{color:#e4572e}
   #shade{position:fixed;inset:0;background:#0008;z-index:30}
-  #menu{position:fixed;top:0;right:0;bottom:0;width:min(300px,85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:16px/1.4 Figtree,system-ui,sans-serif}
-  #menu h3{margin:16px 0 4px;font:600 13px Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
-  #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:16px/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
+  #menu{position:fixed;top:0;left:0;bottom:0;width:min(max(300px,24vw),85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:max(16px,1.2vw)/1.4 Figtree,system-ui,sans-serif}
+  #menu h3{margin:16px 0 4px;font:600 max(13px,1vw) Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
+  #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
   #menu a:hover{color:#e4572e}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
@@ -55,7 +66,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     <small id="fb-note" role="status"></small>
   </form>
   <footer id="made-by">© 2026 Amrit Pandey</footer>`);
-  // Logo on the left, three dots on the right that open every service in a side column.
+  // Three dots then the logo, top left. The dots open every service in a side column.
   const groups = {
     'Compress': ['Compress PDF', 'Compress image'],
     'Organise': ['Merge PDF', 'Split PDF', 'Rotate pages', 'Reorder pages', 'Page numbers', 'Repair PDF'],
@@ -68,9 +79,11 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
-    <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b></span></a>
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
+    <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b></span></a>
+    <button type="button" id="find" aria-label="Search" aria-expanded="false" aria-controls="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>Search</span></button>
   </header>
+  <div id="finder" role="search" hidden><input type="search" id="find-text" placeholder="Search tools, e.g. merge, sign, word" aria-label="Search tools and pages" autocomplete="off"><div id="find-results"></div></div>
   <div id="shade" hidden></div>
   <nav id="menu" aria-label="All services" hidden><button type="button" id="menu-close" aria-label="Close">&times;</button>${list}</nav>`);
   const $id = id => document.getElementById(id);
@@ -82,6 +95,32 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   $id('dots').onclick = () => menu(true);
   $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
+  // Search button: finds a tool or page by name or by what it does.
+  const words = {'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
+  const all = [...document.querySelectorAll('#menu a')].map(a => ({name: a.textContent, href: a.getAttribute('href'), key: (a.textContent + ' ' + (words[a.textContent] || '')).toLowerCase()}));
+  const add = (name, href) => { const a = document.createElement('a'); a.textContent = name; a.href = href; $id('find-results').append(a); };
+  const show = () => {
+    const typed = $id('find-text').value.trim().toLowerCase();
+    const wanted = typed.split(/\s+/).filter(w => w && !['to', 'a', 'my', 'the'].includes(w));
+    $id('find-results').textContent = '';
+    if (!typed) return;
+    const found = all.filter(x => wanted.every(w => x.key.includes(w)));
+    // Names containing exactly what was typed come first.
+    found.sort((a, b) => b.name.toLowerCase().includes(typed) - a.name.toLowerCase().includes(typed));
+    found.slice(0, 8).forEach(x => add(x.name, x.href));
+    add('Search websites for "' + typed + '" in Link Finder', 'links.html?q=' + encodeURIComponent(typed));
+  };
+  const finder = open => {
+    $id('finder').hidden = !open;
+    $id('find').setAttribute('aria-expanded', open);
+    if (open) { $id('find-text').value = ''; show(); $id('find-text').focus(); }
+  };
+  $id('find').onclick = () => finder($id('finder').hidden);
+  $id('find-text').oninput = show;
+  $id('find-text').onkeydown = e => { const first = $id('find-results').querySelector('a'); if (e.key === 'Enter' && first) first.click(); };
+  $id('find-results').onclick = () => finder(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('finder').hidden) { finder(false); $id('find').focus(); } });
+  addEventListener('pointerdown', e => { if (!$id('finder').hidden && !e.target.closest('#finder,#find')) finder(false); });
   const form = document.getElementById('feedback'), note = document.getElementById('fb-note');
   let about = '';
   // A tool calls this after it finishes, to ask how it went.
