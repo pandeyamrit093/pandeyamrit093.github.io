@@ -135,6 +135,7 @@ const live={
  'PDF to JPG':{accept:'.pdf',help:'Choose a PDF. You get one JPG for each page.'},
  'Rotate pages':{accept:'.pdf',help:'Choose a PDF and how far to turn it. Every page is rotated.'},
  'Reorder pages':{accept:'.pdf',help:'Choose a PDF and type every page number in the new order, for example 3,1,2.'},
+ 'Word to PDF':{accept:'.docx',help:'Best for simple .docx files: text, headings, lists, tables and pictures. Layout may differ from Word, headers and footers are left out, and text in the PDF cannot be selected. Check the result before using it.'},
  'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
  'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
@@ -394,6 +395,153 @@ async function toExcel(file){
   sheets.forEach((x,i)=>z.file('xl/worksheets/sheet'+(i+1)+'.xml',head+x));
   offer(await z.generateAsync({type:'blob'}),'pdf-hunter.xlsx',type+'sheet');
 }
+// Word to PDF: read the .docx parts, lay the text out on page-sized canvases, then save those pages.
+async function wordToPDF(file){
+  if(!window.JSZip)await addScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  let zip;try{zip=await JSZip.loadAsync(await file.arrayBuffer())}catch(e){throw Error('This is not a .docx file. Save it as .docx in Word first.')}
+  const read=async n=>zip.file(n)?new DOMParser().parseFromString(await zip.file(n).async('string'),'application/xml'):null;
+  const body=await read('word/document.xml');if(!body)throw Error('This is not a Word document.');
+  const styles=await read('word/styles.xml'),numbering=await read('word/numbering.xml'),rels=await read('word/_rels/document.xml.rels');
+  const all=(el,n)=>el?[...el.getElementsByTagName('w:'+n)]:[];
+  const kid=(el,n)=>el?[...el.children].find(c=>c.nodeName==='w:'+n):undefined;
+  const val=(el,n,a='val')=>kid(el,n)?.getAttribute('w:'+a);
+  const look=(rPr,base)=>{
+    const o={...base};if(!rPr)return o;
+    for(const [tag,key] of [['b','b'],['i','i'],['u','u']]){const e=kid(rPr,tag);if(e)o[key]=!['0','false','none'].includes(e.getAttribute('w:val'))}
+    if(val(rPr,'sz'))o.size=val(rPr,'sz')/2;
+    const c=val(rPr,'color');if(c&&c!=='auto')o.color='#'+c;
+    return o;
+  };
+  const defaults=look(all(all(styles,'rPrDefault')[0],'rPr')[0],{size:11,color:'#000'});
+  const styleMap=new Map(all(styles,'style').map(e=>[e.getAttribute('w:styleId'),e]));
+  const style=(id,depth=0)=>{
+    const e=styleMap.get(id);if(!e||depth>9)return {run:defaults,p:{}};
+    const parent=style(val(e,'basedOn'),depth+1),pPr=kid(e,'pPr');
+    return {run:look(kid(e,'rPr'),parent.run),p:{jc:val(pPr,'jc')||parent.p.jc,after:val(pPr,'spacing','after')??parent.p.after,num:kid(pPr,'numPr')||parent.p.num}};
+  };
+  const spacing=kid(all(all(styles,'pPrDefault')[0],'pPr')[0],'spacing')?.getAttribute('w:after');
+  const normal=[...styleMap].find(([,e])=>e.getAttribute('w:type')==='paragraph'&&e.getAttribute('w:default')==='1')?.[0];
+  const sect=all(body,'sectPr').pop(),pt=(tag,a,d)=>(Number(val(sect,tag,a))||d)/20;
+  const W=pt('pgSz','w',11906),H=pt('pgSz','h',16838),L=pt('pgMar','left',1440),R=pt('pgMar','right',1440),T=pt('pgMar','top',1440),B=pt('pgMar','bottom',1440),K=2;
+  const pages=[];let x2d,y;
+  const newPage=()=>{
+    if(pages.length>=100)throw Error('This document is too long. The limit is 100 pages.');
+    const c=document.createElement('canvas');c.width=W*K;c.height=H*K;x2d=c.getContext('2d');x2d.scale(K,K);x2d.fillStyle='#fff';x2d.fillRect(0,0,W,H);pages.push(c);y=T;
+  };
+  const font=r=>(r.i?'italic ':'')+(r.b?'bold ':'')+r.size+'px Calibri, Carlito, Arial, sans-serif';
+  const measure=document.createElement('canvas').getContext('2d');
+  const counters={},restarted=new Set();
+  function marker(num){
+    const id=val(num,'numId'),level=Number(val(num,'ilvl')||0);if(!id||id==='0')return null;
+    const n=all(numbering,'num').find(e=>e.getAttribute('w:numId')===id),aid=val(n,'abstractNumId');
+    const lvl=all(all(numbering,'abstractNum').find(e=>e.getAttribute('w:abstractNumId')===aid),'lvl').find(e=>Number(e.getAttribute('w:ilvl'))===level);
+    const fmt=val(lvl,'numFmt')||'bullet';
+    if(fmt==='bullet')return {text:'•',level};
+    if(fmt==='none')return null;
+    // Lists built on the same definition keep counting unless one asks to start again.
+    const list=counters[aid]||(counters[aid]=[]),again=all(n,'lvlOverride').find(e=>Number(e.getAttribute('w:ilvl'))===level);
+    if(!restarted.has(id+':'+level)){restarted.add(id+':'+level);const from=val(again,'startOverride');if(from)list[level]=from-1}list[level]=(list[level]??Number(val(lvl,'start')||1)-1)+1;list.length=level+1;
+    const v=list[level],text=fmt.includes('Letter')?String.fromCharCode((fmt[0]==='u'?65:97)+(v-1)%26):v;
+    return {text:text+'.',level};
+  }
+  // Turn one paragraph into lines of words and pictures that fit the given width.
+  async function layoutParagraph(p,width){
+    const pPr=kid(p,'pPr'),base=style(val(pPr,'pStyle')||normal);
+    const jc=val(pPr,'jc')||base.p.jc,after=(val(pPr,'spacing','after')??base.p.after??spacing??0)/20;
+    const mark=marker(kid(pPr,'numPr')||base.p.num),indent=mark?18*(mark.level+1):0,room=width-indent;
+    const lines=[];let line={items:[],w:0,h:0};
+    const push=()=>{if(!line.h)line.h=base.run.size*1.2;lines.push(line);line={items:[],w:0,h:0}};
+    const add=item=>{
+      if(line.w+item.w>room&&line.items.length){push();if(item.space)return}
+      line.items.push(item);line.w+=item.w;line.h=Math.max(line.h,item.h);
+    };
+    for(const run of all(p,'r')){
+      const r=look(kid(run,'rPr'),look(null,base.run));
+      for(const e of run.children){
+        if(e.nodeName==='w:t'||e.nodeName==='w:tab'){
+          measure.font=font(r);
+          const text=e.nodeName==='w:tab'?'    ':e.textContent;
+          for(let word of text.match(/\s+|\S+/g)||[]){
+            // A word longer than the line is cut so it stays on the page.
+            while(measure.measureText(word).width>room&&word.length>1){
+              let n=word.length-1;while(n>1&&measure.measureText(word.slice(0,n)).width>room)n--;
+              add({text:word.slice(0,n),r,w:measure.measureText(word.slice(0,n)).width,h:r.size*1.22});word=word.slice(n);
+            }
+            add({text:word,r,w:measure.measureText(word).width,h:r.size*1.22,space:!word.trim()});
+          }
+        }else if(e.nodeName==='w:br'){
+          if(e.getAttribute('w:type')==='page'){if(line.items.length)push();lines.push({newPage:true,items:[],w:0,h:0})}else push();
+        }else if(e.nodeName==='w:drawing'){
+          const blip=e.getElementsByTagName('a:blip')[0],ext=e.getElementsByTagName('wp:extent')[0];if(!blip||!ext)continue;
+          const rel=[...rels.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===blip.getAttribute('r:embed'));
+          const part=rel&&zip.file(('word/'+rel.getAttribute('Target')).replace('word//',''));if(!part)continue;
+          let img;try{img=await createImageBitmap(await part.async('blob'))}catch(err){continue}
+          let w=ext.getAttribute('cx')/12700,h=ext.getAttribute('cy')/12700;const k=Math.min(1,room/w,(H-T-B)/h);
+          add({img,w:w*k,h:h*k});
+        }
+      }
+    }
+    if(line.items.length||!lines.length)push();
+    return {lines,jc,after,mark,indent,run:base.run,breakBefore:!!kid(pPr,'pageBreakBefore')};
+  }
+  function drawLine(par,line,i,left,width,top){
+    const room=width-par.indent;
+    let x=left+par.indent+(par.jc==='center'?(room-line.w)/2:par.jc==='right'||par.jc==='end'?room-line.w:0);
+    x2d.textBaseline='alphabetic';
+    if(par.mark&&i===0){x2d.font=font(par.run);x2d.fillStyle='#000';x2d.fillText(par.mark.text,left+par.indent-14,top+line.h*.8)}
+    for(const it of line.items){
+      if(it.img)x2d.drawImage(it.img,x,top+line.h-it.h,it.w,it.h);
+      else{
+        x2d.font=font(it.r);x2d.fillStyle=it.r.color;x2d.fillText(it.text,x,top+line.h*.8);
+        if(it.r.u)x2d.fillRect(x,top+line.h*.8+2,it.w,.6);
+      }
+      x+=it.w;
+    }
+  }
+  newPage();
+  const full=W-L-R;
+  for(const block of all(body,'body')[0].children){
+    if(block.nodeName==='w:p'){
+      const par=await layoutParagraph(block,full);
+      if(par.breakBefore&&y>T)newPage();
+      par.lines.forEach((line,i)=>{
+        if(line.newPage){newPage();return}
+        if(y+line.h>H-B&&y>T)newPage();
+        drawLine(par,line,i,L,full,y);y+=line.h;
+      });
+      y+=par.after;
+    }else if(block.nodeName==='w:tbl'){
+      const grid=all(kid(block,'tblGrid'),'gridCol').map(g=>Number(g.getAttribute('w:w'))/20);
+      const k=Math.min(1,full/(grid.reduce((a,b)=>a+b,0)||full));
+      for(const row of [...block.children].filter(c=>c.nodeName==='w:tr')){
+        const tcs=[...row.children].filter(c=>c.nodeName==='w:tc');let col=0;const cells=[];
+        for(const tc of tcs){
+          const span=Number(val(kid(tc,'tcPr'),'gridSpan')||1);
+          const w=grid.length?grid.slice(col,col+span).reduce((a,b)=>a+b,0)*k:full/tcs.length;col+=span;
+          const pars=[];for(const p of all(tc,'p'))pars.push(await layoutParagraph(p,w-10));
+          cells.push({w,pars,h:pars.reduce((a,p)=>a+p.lines.reduce((s,l)=>s+l.h,0),0)+8});
+        }
+        const h=Math.max(...cells.map(c=>c.h));
+        if(h>H-T-B)throw Error('A table row is taller than a page, which this tool cannot handle.');
+        if(y+h>H-B)newPage();
+        let x=L;
+        for(const c of cells){
+          x2d.strokeStyle='#555';x2d.lineWidth=.6;x2d.strokeRect(x,y,c.w,h);
+          let top=y+4;for(const par of c.pars)par.lines.forEach((line,i)=>{drawLine(par,line,i,x+5,c.w-10,top);top+=line.h});
+          x+=c.w;
+        }
+        y+=h;
+      }
+      y+=8;
+    }
+  }
+  const out=await PDFLib.PDFDocument.create();
+  for(const c of pages){
+    const img=await out.embedJpg(await (await jpg(c,.92)).arrayBuffer());
+    out.addPage([W,H]).drawImage(img,{x:0,y:0,width:W,height:H});
+  }
+  offer(await out.save(),file.name.replace(/\.[^.]+$/,'')+'.pdf','application/pdf');
+}
 async function toSlides(file){
   if(!window.PptxGenJS)await addScript('https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js');
   const pdf=await openPDF(file),deck=new PptxGenJS();let W,H;
@@ -414,6 +562,7 @@ $('run').onclick=async()=>{
   $('run').disabled=true;$('msg').textContent='Working…';
   try{
     if(current==='PDF to Word')await toWord(f[0]);
+    else if(current==='Word to PDF')await wordToPDF(f[0]);
     else if(current==='PDF to Excel')await toExcel(f[0]);
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
     else if(current==='Edit PDF')await stamp(f[0]);
