@@ -135,6 +135,7 @@ const live={
  'Rotate pages':{accept:'.pdf',help:'Choose a PDF and how far to turn it. Every page is rotated.'},
  'Reorder pages':{accept:'.pdf',help:'Choose a PDF and type every page number in the new order, for example 3,1,2.'},
  'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
+ 'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
  'Edit PDF':{accept:'.pdf',help:'Add a line of English text to one page. Existing text cannot be changed.'},
  'Sign PDF':{accept:'.pdf',help:'Choose a PDF, then draw your signature or pick a picture of it. Drag it to the right place on the page. This is not a certified digital signature.'},
@@ -344,6 +345,54 @@ async function toWord(file){
   if(!found)throw Error('No text found. This looks like a scanned PDF.');
   offer(await docx.Packer.toBlob(new docx.Document({sections})),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
+const xml=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const colName=n=>(n>=26?colName(Math.floor(n/26)-1):'')+String.fromCharCode(65+n%26);
+// Text on the same line becomes a row; wide gaps split cells; cells that start near each other share a column.
+function tableFrom(items){
+  const rows=[];
+  for(const t of items.filter(t=>t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width,h:Math.abs(t.transform[3])||10})).sort((a,b)=>b.y-a.y||a.x-b.x)){
+    const row=rows.find(r=>Math.abs(r.y-t.y)<t.h*.5);
+    row?row.items.push(t):rows.push({y:t.y,items:[t]});
+  }
+  const lines=rows.map(r=>{
+    const cells=[];let last;
+    for(const t of r.items.sort((a,b)=>a.x-b.x)){
+      const gap=last?t.x-(last.x+last.w):Infinity;
+      if(gap>t.h*.9)cells.push({x:t.x,s:t.s});else cells[cells.length-1].s+=(gap>t.h*.15?' ':'')+t.s;
+      last=t;
+    }
+    return cells;
+  });
+  const cols=[];
+  for(const x of lines.flat().map(c=>c.x).sort((a,b)=>a-b))if(!cols.length||x-cols[cols.length-1]>14)cols.push(x);
+  return lines.map(cells=>{
+    const out=[];
+    for(const c of cells){let i=cols.length-1;while(i>0&&cols[i]>c.x+.01)i--;out[i]=out[i]?out[i]+' '+c.s.trim():c.s.trim()}
+    return out;
+  });
+}
+async function toExcel(file){
+  if(!window.JSZip)await addScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  const pdf=await openPDF(file),sheets=[];let found=false;
+  for(let i=1;i<=pdf.numPages;i++){
+    const rows=tableFrom((await (await pdf.getPage(i)).getTextContent()).items);
+    if(rows.length)found=true;
+    sheets.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15" defaultColWidth="18"/><sheetData>'+rows.map((r,y)=>'<row r="'+(y+1)+'">'+r.map((v,x)=>{
+      if(v===undefined)return '';
+      const ref=colName(x)+(y+1);
+      // Plain numbers become numbers; codes with leading zeros and very long digits stay as text.
+      return /^-?(0|[1-9]\d{0,2}(,\d{3})+|[1-9]\d*)(\.\d+)?$/.test(v)&&v.replace(/\D/g,'').length<=15?'<c r="'+ref+'"><v>'+v.replace(/,/g,'')+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
+    }).join('')+'</row>').join('')+'</sheetData></worksheet>');
+  }
+  if(!found)throw Error('No text found. This looks like a scanned PDF.');
+  const z=new JSZip(),head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',type='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  z.file('[Content_Types].xml',head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+type+'sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+type+'worksheet+xml"/>').join('')+'</Types>');
+  z.file('_rels/.rels',head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  z.file('xl/workbook.xml',head+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+rel+'"><sheets>'+sheets.map((_,i)=>'<sheet name="Page '+(i+1)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
+  z.file('xl/_rels/workbook.xml.rels',head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>');
+  sheets.forEach((x,i)=>z.file('xl/worksheets/sheet'+(i+1)+'.xml',head+x));
+  offer(await z.generateAsync({type:'blob'}),'pdf-hunter.xlsx',type+'sheet');
+}
 async function toSlides(file){
   if(!window.PptxGenJS)await addScript('https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js');
   const pdf=await openPDF(file),deck=new PptxGenJS();let W,H;
@@ -364,6 +413,7 @@ $('run').onclick=async()=>{
   $('run').disabled=true;$('msg').textContent='Working…';
   try{
     if(current==='PDF to Word')await toWord(f[0]);
+    else if(current==='PDF to Excel')await toExcel(f[0]);
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
     else if(current==='Edit PDF')await stamp(f[0]);
     else if(current==='Sign PDF')await sign(f[0]);
