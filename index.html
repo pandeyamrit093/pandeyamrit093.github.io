@@ -39,6 +39,7 @@ button{font:inherit;cursor:pointer}
 .link{background:none;border:0;color:var(--gold);padding:0}
 #panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px;margin:16px 0}
 #panel input{display:block;max-width:100%;margin:12px 0;font:inherit}
+#turn-row{display:block;margin:0 0 12px}
 #level-row{display:block;margin:0 0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
@@ -76,6 +77,7 @@ button{font:inherit;cursor:pointer}
     <input type="file" id="files">
     <input type="text" id="range" placeholder="Pages, e.g. 1-3,5" aria-label="Pages to keep">
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
+    <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
     <button id="run">Create file</button>
     <p id="msg" role="status"></p><div id="out"></div>
   </div>
@@ -83,15 +85,22 @@ button{font:inherit;cursor:pointer}
   </div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// PDF.js is loaded only when a tool needs to draw PDF pages.
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/';
+async function openPDF(file){
+  const lib=await import(PDFJS+'pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';
+  return lib.getDocument({data:await file.arrayBuffer()}).promise;
+}
 const live={
  'Merge PDF':{accept:'.pdf',multi:true,help:'Choose two or more PDFs. They join in the order listed by your file picker.'},
  'Split PDF':{accept:'.pdf',help:'Choose a PDF and type the pages you want to keep.'},
  'JPG to PDF':{accept:'.jpg,.jpeg,.png',multi:true,help:'Choose JPG or PNG images. Each becomes one page.'},
  'PDF to JPG':{accept:'.pdf',help:'Choose a PDF. You get one JPG for each page.'},
+ 'Rotate pages':{accept:'.pdf',help:'Choose a PDF and how far to turn it. Every page is rotated.'},
+ 'Reorder pages':{accept:'.pdf',help:'Choose a PDF and type every page number in the new order, for example 3,1,2.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
 const groups={
@@ -117,7 +126,10 @@ function pick(t){
   current=t;clearOut();const c=live[t];
   $('name').textContent=t;$('help').textContent=c.help;
   $('files').value='';$('files').accept=c.accept;$('files').multiple=!!c.multi;
-  $('range').value='';$('range').hidden=t!=='Split PDF';
+  $('range').value='';$('range').hidden=t!=='Split PDF'&&t!=='Reorder pages';
+  $('range').placeholder=t==='Reorder pages'?'New order, e.g. 3,1,2':'Pages, e.g. 1-3,5';
+  $('range').setAttribute('aria-label',$('range').placeholder);
+  $('turn-row').hidden=t!=='Rotate pages';
   $('level-row').hidden=!t.startsWith('Compress');
   $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
 }
@@ -152,12 +164,12 @@ async function compressImage(file,q){
   const blob=await jpg(c,q);offerSmaller(blob,blob.size,file,'jpg','image/jpeg');
 }
 async function compressPDF(file,q){
-  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const doc=await openPDF(file);
   const out=await PDFLib.PDFDocument.create();
   for(let i=1;i<=doc.numPages;i++){
     const p=await doc.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:1.5}),c=document.createElement('canvas');
     c.width=v.width;c.height=v.height;
-    await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    await p.render({canvas:c,viewport:v}).promise;
     const img=await out.embedJpg(await (await jpg(c,q)).arrayBuffer());
     out.addPage([size.width,size.height]).drawImage(img,{x:0,y:0,width:size.width,height:size.height});
   }
@@ -174,11 +186,11 @@ $('run').onclick=async()=>{
     }else if(current==='Compress PDF'){
       await compressPDF(f[0],+$('level').value);
     }else if(current==='PDF to JPG'){
-      const doc=await pdfjsLib.getDocument({data:await f[0].arrayBuffer(),isEvalSupported:false}).promise;
+      const doc=await openPDF(f[0]);
       for(let i=1;i<=doc.numPages;i++){
         const p=await doc.getPage(i),v=p.getViewport({scale:2}),c=document.createElement('canvas');
         c.width=v.width;c.height=v.height;
-        await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+        await p.render({canvas:c,viewport:v}).promise;
         offer(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),'page-'+i+'.jpg','image/jpeg');
       }
     }else{
@@ -191,8 +203,13 @@ $('run').onclick=async()=>{
           out.addPage([img.width,img.height]).drawImage(img,{x:0,y:0,width:img.width,height:img.height});
         }else{
           const src=await PDFDocument.load(bytes);
-          const keep=current==='Split PDF'?pages($('range').value,src.getPageCount()):src.getPageIndices();
-          (await out.copyPages(src,keep)).forEach(p=>out.addPage(p));
+          const total=src.getPageCount();
+          const keep=current==='Split PDF'||current==='Reorder pages'?pages($('range').value,total):src.getPageIndices();
+          if(current==='Reorder pages'&&(keep.length!==total||new Set(keep).size!==total))throw Error('List each page from 1 to '+total+' once.');
+          (await out.copyPages(src,keep)).forEach(p=>{
+            if(current==='Rotate pages')p.setRotation(PDFLib.degrees((p.getRotation().angle+Number($('turn').value))%360));
+            out.addPage(p);
+          });
         }
       }
       offer(await out.save(),'pdf-hunter.pdf','application/pdf');
