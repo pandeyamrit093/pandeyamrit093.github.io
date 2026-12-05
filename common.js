@@ -1,4 +1,4 @@
-// Shared by every page: the Nepal flag in the corner, the feedback box and the footer at the end.
+// Shared by every page: the logo and menu at the top, the Nepal flag, the feedback box and the footer.
 // Feedback reaches this Gmail address through the free FormSubmit service (no account needed by visitors).
 const FEEDBACK_EMAIL = 'crouter90@gmail.com';
 // Visitors who have GitHub can post a public issue on this project instead.
@@ -23,6 +23,18 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #feedback .fb-ways button:disabled{opacity:.6}
   #feedback .fb-ways svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #fb-note{font-weight:600}
+  #home{min-height:calc(100vh - 64px)!important}
+  #top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;box-sizing:border-box;width:100%;background:#0b2529;position:relative;z-index:15;flex:none;align-self:stretch}
+  #brand{display:flex;align-items:center;gap:10px;color:#fbfaf4;text-decoration:none;font:600 22px Fraunces,Georgia,serif}
+  #brand svg{width:38px;height:38px}#brand b{color:#ffc857}
+  #top #dots{background:none;border:0;color:#fbfaf4;font:700 30px/1 system-ui,sans-serif;width:44px;height:44px;min-height:0;margin:0;padding:0;cursor:pointer;border-radius:8px}
+  #shade{position:fixed;inset:0;background:#0008;z-index:30}
+  #menu{position:fixed;top:0;right:0;bottom:0;width:min(300px,85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:16px/1.4 Figtree,system-ui,sans-serif}
+  #menu h3{margin:16px 0 4px;font:600 13px Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
+  #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:16px/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
+  #menu a:hover{color:#e4572e}
+  #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
+  #menu[hidden],#shade[hidden]{display:none}
   #feedback small{display:block;margin-top:8px;color:#4d5f63}`;
   document.head.append(style);
   document.body.insertAdjacentHTML('beforeend', `
@@ -43,6 +55,33 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     <small id="fb-note" role="status"></small>
   </form>
   <footer id="made-by">© 2026 Amrit Pandey</footer>`);
+  // Logo on the left, three dots on the right that open every service in a side column.
+  const groups = {
+    'Compress': ['Compress PDF', 'Compress image'],
+    'Organise': ['Merge PDF', 'Split PDF', 'Rotate pages', 'Reorder pages', 'Page numbers', 'Repair PDF'],
+    'Convert to PDF': ['Scan to PDF', 'JPG to PDF', 'Word to PDF', 'Excel to PDF', 'PowerPoint to PDF'],
+    'Convert from PDF': ['PDF to JPG', 'PDF to Word', 'PDF to Excel', 'PDF to PowerPoint', 'PDF to Markdown'],
+    'Edit and secure': ['Edit PDF', 'Fill PDF form', 'Sign PDF', 'Protect PDF', 'Unlock PDF']
+  };
+  const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
+    items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
+    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
+  document.body.insertAdjacentHTML('afterbegin', `
+  <header id="top">
+    <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b></span></a>
+    <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
+  </header>
+  <div id="shade" hidden></div>
+  <nav id="menu" aria-label="All services" hidden><button type="button" id="menu-close" aria-label="Close">&times;</button>${list}</nav>`);
+  const $id = id => document.getElementById(id);
+  const menu = open => {
+    $id('menu').hidden = $id('shade').hidden = !open;
+    $id('dots').setAttribute('aria-expanded', open);
+    (open ? $id('menu-close') : $id('dots')).focus();
+  };
+  $id('dots').onclick = () => menu(true);
+  $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
   const form = document.getElementById('feedback'), note = document.getElementById('fb-note');
   let about = '';
   // A tool calls this after it finishes, to ask how it went.
