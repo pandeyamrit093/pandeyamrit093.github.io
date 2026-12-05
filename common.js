@@ -1,7 +1,7 @@
 // Shared by every page: the Nepal flag in the corner, the feedback box and the footer at the end.
-// To get feedback by email, make a free access key at https://web3forms.com and paste it between the quotes.
-const FEEDBACK_KEY = '';
-// Without a key, feedback opens as a public issue on this GitHub project.
+// Feedback reaches this Gmail address through the free FormSubmit service (no account needed by visitors).
+const FEEDBACK_EMAIL = 'crouter90@gmail.com';
+// Visitors who have GitHub can post a public issue on this project instead.
 const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github.io/issues/new';
 (() => {
   const style = document.createElement('style');
@@ -17,6 +17,12 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #feedback textarea{display:block;width:100%;min-height:90px;padding:10px;font:inherit;color:#17262a;background:#fff;border:1px solid #889;border-radius:8px;box-sizing:border-box}
   #feedback button{margin-top:10px;background:#e4572e;color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #made-by{display:block;margin:24px auto 0;padding:0 16px;text-align:center;color:#e8f1ef;font:600 15px/1.5 Figtree,system-ui,sans-serif}
+  #feedback .fb-ways{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+  #feedback .fb-ways button{display:inline-flex;align-items:center;gap:8px}
+  #feedback .fb-ways button.alt{background:#17262a}
+  #feedback .fb-ways button:disabled{opacity:.6}
+  #feedback .fb-ways svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #fb-note{font-weight:600}
   #feedback small{display:block;margin-top:8px;color:#4d5f63}`;
   document.head.append(style);
   document.body.insertAdjacentHTML('beforeend', `
@@ -29,10 +35,14 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
       <label><input type="radio" name="rating" value="Not good"> Not good</label></fieldset>
     <label for="fb-text">What should we improve to give you the best result?</label>
     <textarea id="fb-text" maxlength="1500"></textarea>
-    <button>Send feedback</button>
-    <small id="fb-note" role="status">${FEEDBACK_KEY ? '' : 'Sending opens GitHub, where feedback is public. You need a free GitHub account. Do not include private details.'}</small>
+    <p class="fb-ways">
+      <button name="way" value="gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>Send to Gmail</button>
+      <button name="way" value="github" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-6 4-11 7.5"/></svg>Send on GitHub</button>
+    </p>
+    <small>Gmail needs no account; your message passes through the FormSubmit service. GitHub needs a free account and your feedback there is public. Do not include private details.</small>
+    <small id="fb-note" role="status"></small>
   </form>
-  <footer id="made-by">This is created by Amrit Pandey.</footer>`);
+  <footer id="made-by">© 2026 Amrit Pandey</footer>`);
   const form = document.getElementById('feedback'), note = document.getElementById('fb-note');
   let about = '';
   // A tool calls this after it finishes, to ask how it went.
@@ -48,18 +58,24 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     e.preventDefault();
     const rating = form.rating.value, text = document.getElementById('fb-text').value.trim();
     const page = document.title + (about ? ' – ' + about : '');
-    if (!FEEDBACK_KEY) {
+    if (e.submitter && e.submitter.value === 'github') {
       const body = 'Page: ' + page + '\nRating: ' + rating + '\n\n' + text;
       window.open(FEEDBACK_ISSUES + '?title=' + encodeURIComponent('Feedback: ' + page + ' (' + rating + ')') + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
       note.textContent = 'GitHub opened in a new tab. Press its Submit button to send your feedback.';
       return;
     }
+    const buttons = form.querySelectorAll('button[name=way]');
+    buttons.forEach(b => b.disabled = true);
     note.textContent = 'Sending…';
     try {
-      const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({access_key: FEEDBACK_KEY, subject: 'PDF Hunter feedback: ' + rating, page, rating, message: text || '(no message)'})});
-      if (!r.ok || !(await r.json()).success) throw Error();
+      const r = await fetch('https://formsubmit.co/ajax/' + FEEDBACK_EMAIL, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({_subject: 'PDF Hunter feedback: ' + rating, page, rating, message: text || '(no message)'})});
+      const answer = await r.json();
+      if (!r.ok || String(answer.success) !== 'true') throw Error();
       form.reset(); note.textContent = 'Thank you. Your feedback was sent.';
-    } catch (err) { note.textContent = 'Could not send it. Check your internet and try again.'; }
+    } catch (err) {
+      note.textContent = 'Could not send it. Please try again later, or email ' + FEEDBACK_EMAIL + '.';
+    }
+    buttons.forEach(b => b.disabled = false);
   };
 })();
