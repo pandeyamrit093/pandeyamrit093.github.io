@@ -79,7 +79,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   // App support: lets people install PDF Hunter on their phone.
   const addHead = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); document.head.appendChild(e); };
   addHead('link', {rel: 'manifest', href: 'manifest.webmanifest'});
-  addHead('link', {rel: 'apple-touch-icon', href: 'icons/apple-touch-icon.png'});
+  addHead('link', {rel: 'apple-touch-icon', href: 'apple-touch-icon.png'});
   addHead('meta', {name: 'theme-color', content: '#0b2529'});
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   let installEvent = null;
