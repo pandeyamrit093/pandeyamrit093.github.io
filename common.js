@@ -31,9 +31,14 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #brand{display:flex;align-items:center;gap:max(10px,.8vw);color:#fbfaf4;text-decoration:none;font:700 max(30px,2.6vw)/1 Fraunces,Georgia,serif;white-space:nowrap}
   #brand svg{width:max(52px,4.2vw);height:max(52px,4.2vw)}#brand b{color:#ffc857}
   #top #dots{background:none;border:0;color:#fbfaf4;font:700 max(42px,3.6vw)/1 system-ui,sans-serif;width:max(48px,4.2vw);height:max(56px,4.8vw);min-height:0;margin:0;padding:0;cursor:pointer;border-radius:8px;flex:none}
-  #top #find{margin:0 0 0 auto;flex:none;display:flex;align-items:center;gap:8px;background:#ffc857;color:#17262a;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto}
+  #top #find{margin:0 0 0 max(8px,.6vw);flex:none;display:flex;align-items:center;gap:8px;background:#ffc857;color:#17262a;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto}
+  #top #install{margin:0 0 0 auto;flex:none;display:flex;align-items:center;gap:8px;background:#e4572e;color:#fff;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto;white-space:nowrap}
+  #top #install i{font-style:normal}
+  #top #install svg{width:max(20px,1.6vw);height:max(20px,1.6vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #install-note{position:fixed;top:calc(var(--top) + 8px);right:10px;left:10px;max-width:24rem;margin-left:auto;background:#fbfaf4;color:#17262a;padding:12px 16px;border-radius:12px;box-shadow:0 4px 18px #0007;font:max(16px,1.1vw)/1.45 Figtree,system-ui,sans-serif;z-index:40}
   #find svg{width:max(22px,1.7vw);height:max(22px,1.7vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
-  @media(max-width:480px){#find span{display:none}#brand{font-size:26px}}
+  @media(max-width:480px){#find span{display:none}#top #install{padding:0 10px;font-size:15px;gap:5px}#top #install i{font-style:normal}#brand{font-size:21px;gap:6px}#brand svg{width:40px;height:40px}#top{gap:6px;padding:0 8px}#top #dots{width:38px;font-size:36px}#top #find{padding:0 12px;margin-left:0}}
+  @media(max-width:400px){#top #install i{display:none}}
   #finder{position:fixed;top:var(--top);right:0;width:min(max(380px,32vw),100vw);max-height:calc(100vh - var(--top));overflow-y:auto;background:#fbfaf4;padding:12px;box-sizing:border-box;z-index:26;box-shadow:0 8px 20px #0007;border-radius:0 0 0 10px;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;text-align:left}
   #finder[hidden]{display:none}
   #finder input{display:block;width:100%;box-sizing:border-box;margin:0;padding:.6em .9em;font:inherit;color:#17262a;background:#fff;border:2px solid #17262a;border-radius:99px}
@@ -43,8 +48,6 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #menu{position:fixed;top:0;left:0;bottom:0;width:min(max(300px,24vw),85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:max(16px,1.2vw)/1.4 Figtree,system-ui,sans-serif}
   #menu h3{margin:16px 0 4px;font:600 max(13px,1vw) Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
-  #menu #install{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 14px;background:#e4572e;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
-  #menu #install-note{margin:6px 0 0;font:max(15px,1vw)/1.4 Figtree,system-ui,sans-serif;color:#17262a}
   #menu a:hover{color:#e4572e}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
@@ -86,11 +89,12 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><button type="button" id="install">Install app</button><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
+    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
     <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b></span></a>
+    <button type="button" id="install" aria-label="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Install<i> app</i></span></button>
     <button type="button" id="find" aria-label="Search" aria-expanded="false" aria-controls="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>Search</span></button>
   </header>
   <div id="finder" role="search" hidden><input type="search" id="find-text" placeholder="Search tools, e.g. merge, sign, word" aria-label="Search tools and pages" autocomplete="off"><div id="find-results"></div></div>
@@ -114,8 +118,8 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   };
   function installNote(text) {
     let n = $id('install-note');
-    if (!n) { n = document.createElement('p'); n.id = 'install-note'; $id('install').after(n); }
-    n.textContent = text;
+    if (!n) { n = document.createElement('div'); n.id = 'install-note'; document.body.appendChild(n); }
+    n.textContent = text; n.hidden = false; clearTimeout(n.t); n.t = setTimeout(() => { n.hidden = true; }, 9000);
   }
   // Search button: finds a tool or page by name or by what it does.
   const words = {'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
