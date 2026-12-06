@@ -49,6 +49,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #menu h3{margin:16px 0 4px;font:600 max(13px,1vw) Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
   #menu a:hover{color:#e4572e}
+  #menu a.main{font-weight:700;background:#ffe08a;border-left:5px solid #e4572e;border-radius:6px;padding:8px 10px;margin:3px 0}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
   #feedback small{display:block;margin-top:8px;color:#4d5f63}`;
@@ -87,8 +88,9 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   let installEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+  const MAIN = ['Edit PDF', 'Merge PDF', 'Split PDF', 'Compress PDF', 'PDF to Word', 'Word to PDF', 'Sign PDF'];
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
-    items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
+    items.map(t => '<a' + (MAIN.includes(t) ? ' class="main"' : '') + ' href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
     '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">

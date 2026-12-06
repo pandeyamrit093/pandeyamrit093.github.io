@@ -44,8 +44,21 @@ button{font:inherit;cursor:pointer}
 .tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
 .icon{display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
 #form-box{max-height:60vh;overflow:auto}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}
-#add-text{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.4em 1.2em}#add-text[aria-pressed="true"]{background:var(--gold)}#new-size{width:5em;display:inline-block!important;margin:0!important}
+#etools #add-text{background:var(--cover);color:#fff;border-color:var(--cover)}#etools #add-text[aria-pressed="true"]{background:var(--gold);color:#17262a}
 #editor{max-width:850px}
+#edit-help{margin:0 0 12px;padding-left:1.3em;font-size:.95em}
+#etools{position:sticky;top:var(--top,76px);z-index:15;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);color:var(--ink);padding:10px;border-radius:10px;box-shadow:0 3px 12px #0005;margin:0 0 6px}
+#etools label{display:flex;align-items:center;gap:6px;margin:0;font-size:.95em}
+#etools select,#etools input[type=number]{display:inline-block!important;margin:0!important;width:auto;padding:6px;border:1px solid #889;border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+#etools input[type=number]{width:4.5em!important}
+#etools input[type=color]{display:inline-block!important;margin:0!important;width:38px;height:34px;padding:2px;border:1px solid #889;border-radius:6px;background:#fff}
+#etools button{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:8px;min-width:40px;height:38px;padding:0 12px;font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer;margin:0}
+#etools button[aria-pressed="true"]{background:var(--gold)}
+#etools .eg{display:flex;align-items:center;gap:4px}
+#e-hmark{background:#ffeb3b;padding:0 3px;border-radius:2px}
+#e-del{border-color:#b3261e!important;color:#b3261e!important}
+#etip{font-size:.9em;margin:4px 0 12px;opacity:.85}
+@media(max-width:700px){#etools{position:static;gap:6px;padding:8px}#etools button{height:36px;padding:0 10px;min-width:36px}#editor{overflow-x:auto}.epage{min-width:620px}}
 .epage{position:relative;line-height:1;border:1px solid #889;background:#fff;overflow:hidden;margin-bottom:14px}.epage canvas{display:block;width:100%;height:auto}
 .eline{position:absolute;white-space:pre;line-height:1.2;transform-origin:left;cursor:text;min-width:.5em}
 .eline span{color:transparent;line-height:1.2}
@@ -113,7 +126,22 @@ button{font:inherit;cursor:pointer}
     <div id="num-row" hidden><label>Place <select id="num-spot"><option value="0.5,0">Bottom centre</option><option value="1,0">Bottom right</option><option value="0,0">Bottom left</option><option value="0.5,1">Top centre</option><option value="1,1">Top right</option></select></label><label>Start at <input type="number" id="num-start" value="1" min="0"></label></div>
     <div id="scan-row" hidden><p><span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-clear">Remove all photos</button></p><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label></div>
     <div id="form-box" hidden></div>
-    <div id="edit-box" hidden><p><button type="button" id="add-text" aria-pressed="false">+ Add new text</button> <label>New text size <input type="number" id="new-size" value="12" min="6" max="72"></label></p><div id="editor"></div></div>
+    <div id="edit-box" hidden>
+      <ol id="edit-help"><li>Click on a line of the PDF.</li><li>Select the words you want to change. Press <b>Backspace</b> to delete them, or just type.</li><li>Use the tools to change the font, size, bold, italic, underline, colour or highlight.</li><li>Press <b>+ Add text</b>, then click on the page where the new words should go.</li></ol>
+      <div id="etools" role="toolbar" aria-label="Text tools">
+        <label>Font <select id="e-font"><option value="sans">Arial</option><option value="serif">Times New Roman</option><option value="mono">Courier</option></select></label>
+        <label>Size <input type="number" id="new-size" value="12" min="6" max="72"></label>
+        <button type="button" id="e-b" aria-pressed="false" aria-label="Bold" title="Bold"><b>B</b></button>
+        <button type="button" id="e-i" aria-pressed="false" aria-label="Italic" title="Italic"><i>I</i></button>
+        <button type="button" id="e-u" aria-pressed="false" aria-label="Underline" title="Underline"><u>U</u></button>
+        <span class="eg"><button type="button" id="e-h" aria-pressed="false" aria-label="Highlight" title="Highlight"><span id="e-hmark">ab</span> Highlight</button><input type="color" id="e-hcol" value="#ffeb3b" aria-label="Highlight colour"></span>
+        <span class="eg"><label>Text colour <input type="color" id="e-col" value="#000000"></label></span>
+        <button type="button" id="e-del">Delete line</button>
+        <button type="button" id="e-undo">Undo</button>
+        <button type="button" id="add-text" aria-pressed="false">+ Add text</button>
+      </div>
+      <p id="etip">Tip: nothing selected? The tools change the whole line.</p>
+      <div id="editor"></div></div>
     <div id="place" hidden>
       <div id="pad-box"><canvas id="pad" width="600" height="200" aria-label="Draw your signature"></canvas><button type="button" id="wipe">Clear signature</button>
         <label>Or type your name <input type="text" id="sig-name" maxlength="40" placeholder="Your name"></label>
@@ -1010,6 +1038,7 @@ async function protectPDF(file){
 // Edit PDF: show the pages, put an editable box over every line of text, and rewrite only the lines that change.
 const CSSFONT={sans:'Arial, Helvetica, sans-serif',serif:'"Times New Roman", Tinos, serif',mono:'"Courier New", Courier, monospace'};
 let edit=null,editJob=0,adding=false;
+document.addEventListener('DOMContentLoaded',()=>setupTools());
 const rgbText=c=>'rgb('+c.join(',')+')';
 // The commonest colour behind a piece of text is the paper; the colour furthest from it is the ink.
 function colours(g,x,y,w,h){
@@ -1047,20 +1076,109 @@ function linesOf(items){
   }
   return lines;
 }
+const hexOf=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const rgbOfHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+// Every piece of text sits in one flat span that carries its full look: font, bold, italic, underline, highlight, colour, size.
+function restyle(sp){
+  const d=sp.dataset;
+  sp.style.fontFamily=CSSFONT[d.f]||CSSFONT.sans;sp.style.fontWeight=d.b==='1'?700:400;sp.style.fontStyle=d.i==='1'?'italic':'normal';
+  sp.style.textDecoration=d.u==='1'?'underline':'none';sp.style.background=d.h||'transparent';
+  sp.style.fontSize=`calc(${d.z}px * var(--k))`;sp.style.setProperty('--ink',d.c);
+}
+let lastLine=null,lastRange=null;
+function runLook(line,node){
+  const sp=node&&(node.nodeType===1?node:node.parentElement)?.closest('.run');
+  const base=line.styles[0];
+  return sp&&line.el.contains(sp)?{f:sp.dataset.f,b:sp.dataset.b==='1',i:sp.dataset.i==='1',u:sp.dataset.u==='1',h:sp.dataset.h,c:sp.dataset.c,z:Number(sp.dataset.z)}
+    :{f:base.family,b:base.bold,i:base.italic,u:false,h:'',c:hexOf(base.ink),z:base.size};
+}
+// Apply a change to the selected words, or to the whole line when nothing is selected.
+function formatText(change){
+  snapshot();
+  const line=lastLine;if(!line||!document.contains(line.el))return $('msg').textContent='Click a line first.';
+  const el=line.el;let r=lastRange&&el.contains(lastRange.commonAncestorContainer)?lastRange.cloneRange():null;
+  if(!r||r.collapsed){r=document.createRange();r.selectNodeContents(el)}
+  const nodes=[],walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  for(let n;(n=walker.nextNode());){
+    if(!r.intersectsNode(n))continue;
+    const a=n===r.startContainer?r.startOffset:0,b=n===r.endContainer?r.endOffset:n.length;
+    if(b>a)nodes.push({n,a,b});
+  }
+  // For a toggle (bold, underline…), look at the first piece: if it already has it, switch it off for all.
+  const first=nodes.length?runLook(line,nodes[0].n):runLook(line,null);
+  const todo=typeof change==='function'?change(first):change;
+  const touched=[];
+  for(const {n,a,b} of nodes){
+    let mid=n;if(b<n.length)n.splitText(b);if(a>0)mid=n.splitText(a);
+    let parent=mid.parentElement;
+    if(!parent.classList.contains('run')){
+      const sp=document.createElement('span');sp.className='run';
+      const base=line.styles[0];Object.assign(sp.dataset,{f:base.family,b:base.bold?1:0,i:base.italic?1:0,u:0,h:'',c:hexOf(base.ink),z:base.size});
+      mid.before(sp);sp.append(mid);parent=sp;
+    }
+    const kids=[...parent.childNodes],idx=kids.indexOf(mid),afterNodes=kids.slice(idx+1);
+    if(afterNodes.length){const aft=parent.cloneNode(false);aft.append(...afterNodes);parent.after(aft)}
+    let target=parent;
+    if(idx>0){target=parent.cloneNode(false);target.append(mid);parent.after(target)}
+    Object.assign(target.dataset,todo);restyle(target);touched.push(target);
+  }
+  if(!touched.length){ // empty line: change the default look of what is typed next
+    return;
+  }
+  line.formatted=true;el.classList.add('changed');clearOut();
+  const nr=document.createRange();nr.setStartBefore(touched[0].firstChild);nr.setEndAfter(touched[touched.length-1].lastChild);
+  el.focus({preventScroll:true});const sel=getSelection();sel.removeAllRanges();sel.addRange(nr);lastRange=nr.cloneRange();
+  syncTools();
+}
+function syncTools(){
+  const line=lastLine;if(!line)return;
+  const node=lastRange?lastRange.startContainer:null,look=runLook(line,node);
+  $('e-font').value=look.f;if(document.activeElement!==$('new-size'))$('new-size').value=Math.round(look.z*10)/10;
+  $('e-b').setAttribute('aria-pressed',look.b);$('e-i').setAttribute('aria-pressed',look.i);$('e-u').setAttribute('aria-pressed',look.u);$('e-h').setAttribute('aria-pressed',!!look.h);
+  if(/^#[0-9a-f]{6}$/i.test(look.c))$('e-col').value=look.c;
+}
+// Remember which line and which words are selected, before a tool steals the focus.
+function snapshot(){
+  const sel=getSelection();if(!sel.rangeCount||!edit)return false;
+  const el=(sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement))?.closest?.('.eline');
+  const line=el&&edit.lines.find(l=>l.el===el);if(!line)return false;
+  lastLine=line;lastRange=sel.getRangeAt(0).cloneRange();return true;
+}
+function setupTools(){
+  document.addEventListener('selectionchange',()=>{if(snapshot())syncTools()});
+  for(const ev of ['mousedown','touchstart','focusin'])$('etools').addEventListener(ev,snapshot,true);
+  const keep=e=>{if(!/^(SELECT|INPUT)$/.test(e.target.tagName)&&!e.target.closest('label'))e.preventDefault()};
+  $('etools').addEventListener('mousedown',keep);$('etools').addEventListener('touchstart',e=>{if(e.target.closest('button'))e.preventDefault()},{passive:false});
+  $('e-font').onchange=()=>formatText({f:$('e-font').value});
+  $('new-size').onchange=()=>{const z=Math.max(6,Math.min(72,Number($('new-size').value)||12));if(lastLine)formatText({z})};
+  $('e-b').onclick=()=>formatText(f=>({b:f.b?0:1}));$('e-i').onclick=()=>formatText(f=>({i:f.i?0:1}));$('e-u').onclick=()=>formatText(f=>({u:f.u?0:1}));
+  $('e-h').onclick=()=>formatText(f=>({h:f.h?'':$('e-hcol').value}));
+  $('e-hcol').onchange=()=>formatText({h:$('e-hcol').value});
+  $('e-col').onchange=()=>formatText({c:$('e-col').value});
+  $('e-del').onclick=()=>{
+    const line=lastLine;if(!line||!document.contains(line.el))return $('msg').textContent='Click the line you want to delete first.';
+    line.backup=line.el.innerHTML;line.el.textContent='';line.formatted=true;line.el.classList.add('changed');clearOut();$('msg').textContent='Line deleted. Press Undo to bring it back.';
+  };
+  $('e-undo').onclick=()=>{
+    if(lastLine&&lastLine.backup!==undefined){lastLine.el.innerHTML=lastLine.backup;delete lastLine.backup;lastLine.el.classList.toggle('changed',!!(lastLine.added||lastLine.formatted||lastLine.el.textContent!==lastLine.before));clearOut();$('msg').textContent='Line is back.';return}
+    if(lastLine)lastLine.el.focus({preventScroll:true});document.execCommand('undo');clearOut();
+  };
+}
 function editBox(holder,line){
   const el=document.createElement('div');el.className='eline';el.contentEditable='true';el.spellcheck=false;
   el.setAttribute('role','textbox');el.setAttribute('aria-label','Line of text');
   const size=Math.max(...line.styles.map(s=>s.size));
   el.style.cssText=`left:${line.left}%;top:${line.top}%;font-size:calc(${size}px * var(--k));background:transparent;--paper:${rgbText(line.paper)}`;
   line.runs.forEach(r=>{
-    const s=line.styles[r.style],span=document.createElement('span');span.dataset.s=r.style;span.textContent=r.text;
-    span.style.cssText=`font-family:${CSSFONT[s.family]};font-weight:${s.bold?700:400};font-style:${s.italic?'italic':'normal'};font-size:calc(${s.size}px * var(--k));--ink:${rgbText(s.ink)}`;
+    const s=line.styles[r.style],span=document.createElement('span');span.className='run';
+    Object.assign(span.dataset,{f:s.family,b:s.bold?1:0,i:s.italic?1:0,u:0,h:'',c:hexOf(s.ink),z:Math.round(s.size*10)/10});
+    span.textContent=r.text;restyle(span);
     el.append(span);
   });
   line.el=el;line.size=size;line.before=el.textContent;
   el.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
   el.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g,' '))};
-  el.oninput=()=>{clearOut();el.classList.toggle('changed',line.added||el.textContent!==line.before)};
+  el.oninput=()=>{clearOut();el.classList.toggle('changed',line.added||line.formatted||el.textContent!==line.before)};
   holder.append(el);
   // Squeeze or stretch slightly so the box covers the same width as the original words.
   if(line.width){const k=Number(holder.style.getPropertyValue('--k'))||1,w=el.offsetWidth;if(w){const squeeze=Math.max(.8,Math.min(1.25,line.width*k/w));el.style.transform=`scaleX(${squeeze})`;el.style.minWidth=`calc(${line.width/squeeze}px * var(--k))`}}
@@ -1105,8 +1223,8 @@ async function openEditor(){
       holder.onclick=e=>{
         if(!adding||e.target.closest('.eline'))return;
         const r=holder.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*v.width,vy=(e.clientY-r.top)/r.height*v.height;
-        const size=Math.max(6,Math.min(72,Number($('new-size').value)||12)),[x,y]=v.convertToPdfPoint(vx,vy+size*.35*v.scale);
-        const line={page:n,x,y,width:0,added:true,paper:[255,255,255],styles:[{family:'sans',bold:false,italic:false,size,ink:[0,0,0]}],runs:[{style:0,text:'New text'}],left:vx/v.width*100,top:(vy-size*.57*v.scale)/v.height*100};
+        const size=Math.max(6,Math.min(72,Number($('new-size').value)||12)),fam=$('e-font').value,[x,y]=v.convertToPdfPoint(vx,vy+size*.35*v.scale);
+        const line={page:n,x,y,width:0,added:true,paper:[255,255,255],styles:[{family:fam,bold:$('e-b').getAttribute('aria-pressed')==='true',italic:$('e-i').getAttribute('aria-pressed')==='true',size,ink:rgbOfHex($('e-col').value)}],runs:[{style:0,text:'New text'}],left:vx/v.width*100,top:(vy-size*.57*v.scale)/v.height*100};
         editBox(holder,line);lines.push(line);line.el.classList.add('changed','added');
         line.el.focus();getSelection().selectAllChildren(line.el);
         adding=false;$('add-text').setAttribute('aria-pressed','false');clearOut();
@@ -1118,7 +1236,7 @@ async function openEditor(){
 }
 async function saveEdits(){
   if(!edit)throw Error('Wait for the PDF to open.');
-  const changed=edit.lines.filter(l=>l.added?l.el.textContent.trim():l.el.textContent!==l.before);
+  const changed=edit.lines.filter(l=>l.added?l.el.textContent.trim():(l.el.textContent!==l.before||l.formatted));
   if(!changed.length)throw Error('Nothing has changed yet. Click a line and edit it first.');
   const {PDFDocument,StandardFonts,rgb,PDFOperator,PDFNumber,pushGraphicsState,popGraphicsState}=PDFLib;
   const doc=await PDFDocument.load(await edit.file.arrayBuffer()),cache={};
@@ -1128,7 +1246,7 @@ async function saveEdits(){
   for(const line of changed){
     const page=doc.getPage(line.page-1),pieces=[],walker=document.createTreeWalker(line.el,NodeFilter.SHOW_TEXT);
     for(let node;(node=walker.nextNode());){
-      const s=line.styles[node.parentElement.closest('[data-s]')?.dataset.s||0],text=node.data.replace(/ /g,' ').replace(/[\x00-\x1f]/g,'');
+      const sp=node.parentElement.closest('.run'),base=line.styles[0],d=sp?sp.dataset:null,s=d?{family:d.f,bold:d.b==='1',italic:d.i==='1',size:Number(d.z),ink:rgbOfHex(d.c),under:d.u==='1',hi:d.h}:{...base,under:false,hi:''},text=node.data.replace(/ /g,' ').replace(/[\x00-\x1f]/g,'');
       if(!text)continue;
       const font=await fontFor(s);let width,picture=null;
       try{width=font.widthOfTextAtSize(text,s.size)}catch(e){
@@ -1151,12 +1269,14 @@ async function saveEdits(){
     if(total>room){stretch*=room/total;if(stretch<.55)throw Error('A line on page '+line.page+' is too long. Shorten it, or add a new text box underneath.')}
     let x=line.x;
     for(const p of pieces){
+      if(p.s.hi)page.drawRectangle({x,y:line.y-p.s.size*.24,width:p.width*stretch,height:p.s.size*1.15,color:colour(rgbOfHex(p.s.hi))});
       if(p.picture)page.drawImage(p.picture,{x,y:line.y-p.s.size*.4,width:p.width*stretch,height:p.s.size*1.5});
       else{
         page.pushOperators(pushGraphicsState(),PDFOperator.of('Tz',[PDFNumber.of(stretch*100)]));
         page.drawText(p.text,{x,y:line.y,size:p.s.size,font:p.font,color:colour(p.s.ink)});
         page.pushOperators(popGraphicsState());
       }
+      if(p.s.under)page.drawLine({start:{x,y:line.y-p.s.size*.13},end:{x:x+p.width*stretch,y:line.y-p.s.size*.13},thickness:Math.max(.5,p.s.size*.06),color:colour(p.s.ink)});
       x+=p.width*stretch;
     }
   }
