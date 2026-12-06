@@ -8,20 +8,24 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   style.textContent = `
   body{padding-bottom:calc(max(52px,5.9vmin) + 32px)!important}
   #np-flag{position:fixed;right:16px;bottom:16px;width:max(44px,5vmin);height:max(52px,5.9vmin);padding:5px;background:#fff;border-radius:8px;box-shadow:0 2px 8px #0005;z-index:20;pointer-events:none}
-  #feedback{max-width:34rem;margin:40px auto 0;padding:20px;background:#fbfaf4;color:#17262a;border-radius:8px;font:16px/1.5 Figtree,system-ui,sans-serif;text-align:left;width:calc(100% - 32px)}
-  #feedback h2{margin:0 0 4px;font:600 1.3rem Fraunces,Georgia,serif;color:#17262a}
-  #feedback fieldset{border:0;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:14px}
+  #feedback{max-width:46rem;margin:32px auto 0;padding:14px 16px;background:#fbfaf4;color:#17262a;border-radius:8px;font:15px/1.4 Figtree,system-ui,sans-serif;text-align:left;width:calc(100% - 32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 18px;align-items:start}
+  #feedback h2{grid-column:1/-1;margin:0;font:600 1.1rem Fraunces,Georgia,serif;color:#17262a}
+  #feedback .fb-left,#feedback .fb-right{min-width:0}
+  #feedback fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px}
   #feedback input[type=radio]{display:inline-block;width:auto;min-height:0;margin:0 4px 0 0;padding:0;vertical-align:middle}
   #feedback fieldset label{display:inline-block;width:auto;margin:0}
-  #feedback legend{padding:0;margin-bottom:4px}
-  #feedback textarea{display:block;width:100%;min-height:90px;padding:10px;font:inherit;color:#17262a;background:#fff;border:1px solid #889;border-radius:8px;box-sizing:border-box}
-  #feedback button{margin-top:10px;background:#e4572e;color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
+  #feedback legend{padding:0;margin-bottom:2px;font-weight:600}
+  #feedback label.fb-lab{display:block;font-weight:600;margin:0 0 2px}
+  #feedback textarea{display:block;width:100%;min-height:62px;height:62px;padding:8px;font:inherit;color:#17262a;background:#fff;border:1px solid #889;border-radius:8px;box-sizing:border-box;resize:vertical}
+  #feedback input[type=file]{display:block;width:100%;max-width:100%;margin:2px 0 0;font:inherit;font-size:13px;min-height:0;padding:0;background:none;border:0;color:#17262a}
+  #feedback .fb-hint{font-weight:400;color:#4d5f63}
+  #feedback button{margin-top:0;background:#e4572e;color:#fff;border:0;border-radius:99px;padding:.45em 1.2em;font:600 .95rem Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #made-by{display:block;margin:24px auto 0;padding:0 16px;text-align:center;color:#e8f1ef;font:600 15px/1.5 Figtree,system-ui,sans-serif}
-  #feedback .fb-ways{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+  #feedback .fb-ways{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
   #feedback .fb-ways button{display:inline-flex;align-items:center;gap:8px}
   #feedback .fb-ways button.alt{background:#17262a}
   #feedback .fb-ways button:disabled{opacity:.6}
-  #feedback .fb-ways svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #feedback .fb-ways svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #fb-note{font-weight:600}
   :root{--top:max(76px,6vw)}
   html{scroll-padding-top:var(--top)}
@@ -46,30 +50,39 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #find-results a:first-child{font-weight:700}#find-results a:hover{color:#e4572e}
   #shade{position:fixed;inset:0;background:#0008;z-index:30}
   #menu{position:fixed;top:0;left:0;bottom:0;width:min(max(300px,24vw),85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:max(16px,1.2vw)/1.4 Figtree,system-ui,sans-serif}
-  #menu h3{margin:16px 0 4px;font:600 max(13px,1vw) Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
+  #menu h3{margin:18px 0 6px;padding:7px 12px;background:#ffe08a;border-left:5px solid #e4572e;border-radius:6px;font:700 max(14px,1.05vw) Figtree,system-ui,sans-serif;color:#17262a;text-transform:uppercase;letter-spacing:.06em}
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
   #menu a:hover{color:#e4572e}
-  #menu a.main{font-weight:700;background:#ffe08a;border-left:5px solid #e4572e;border-radius:6px;padding:8px 10px;margin:3px 0}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
-  #feedback small{display:block;margin-top:8px;color:#4d5f63}`;
+  #feedback small{display:block;margin-top:6px;color:#4d5f63;font-size:12.5px;line-height:1.35}
+  #feedback .fb-foot{grid-column:1/-1}
+  @media(max-width:620px){#feedback{grid-template-columns:minmax(0,1fr)}}`;
   document.head.append(style);
   document.body.insertAdjacentHTML('beforeend', `
   <svg id="np-flag" viewBox="-4 -7 95 109" role="img" aria-label="Flag of Nepal"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5" stroke-linejoin="miter"/><polygon fill="#fff" points="14.0,33.0 10.2,30.9 14.5,30.3 11.9,26.9 16.1,28.1 14.9,23.9 18.3,26.5 18.9,22.2 21.0,26.0 23.1,22.2 23.7,26.5 27.1,23.9 25.9,28.1 30.1,26.9 27.5,30.3 31.8,30.9 28.0,33.0"/><path fill="#fff" d="M6 28C8 45 34 45 36 28C30 40 12 40 6 28Z"/><polygon fill="#fff" points="22.0,57.0 24.5,62.8 29.5,59.0 28.7,65.3 35.0,64.5 31.2,69.5 37.0,72.0 31.2,74.5 35.0,79.5 28.7,78.7 29.5,85.0 24.5,81.2 22.0,87.0 19.5,81.2 14.5,85.0 15.3,78.7 9.0,79.5 12.8,74.5 7.0,72.0 12.8,69.5 9.0,64.5 15.3,65.3 14.5,59.0 19.5,62.8"/></svg>
   <form id="feedback">
     <h2>Your feedback</h2>
-    <fieldset><legend>How was it?</legend>
-      <label><input type="radio" name="rating" value="Good" required> Good</label>
-      <label><input type="radio" name="rating" value="Okay"> Okay</label>
-      <label><input type="radio" name="rating" value="Not good"> Not good</label></fieldset>
-    <label for="fb-text">What should we improve to give you the best result?</label>
-    <textarea id="fb-text" maxlength="1500"></textarea>
-    <p class="fb-ways">
-      <button name="way" value="gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>Send to Gmail</button>
-      <button name="way" value="github" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-6 4-11 7.5"/></svg>Send on GitHub</button>
-    </p>
-    <small>Gmail needs no account; your message passes through the FormSubmit service. GitHub needs a free account and your feedback there is public. Do not include private details.</small>
-    <small id="fb-note" role="status"></small>
+    <div class="fb-left">
+      <fieldset><legend>How was it?</legend>
+        <label><input type="radio" name="rating" value="Good" required> Good</label>
+        <label><input type="radio" name="rating" value="Okay"> Okay</label>
+        <label><input type="radio" name="rating" value="Not good"> Not good</label></fieldset>
+      <label class="fb-lab" for="fb-shot">Screenshot <span class="fb-hint">(optional)</span></label>
+      <input type="file" id="fb-shot" accept="image/*">
+    </div>
+    <div class="fb-right">
+      <label class="fb-lab" for="fb-text">What problem did you have? What should we improve?</label>
+      <textarea id="fb-text" maxlength="1500"></textarea>
+      <p class="fb-ways">
+        <button name="way" value="gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>Send to Gmail</button>
+        <button name="way" value="github" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-6 4-11 7.5"/></svg>Send on GitHub</button>
+      </p>
+    </div>
+    <div class="fb-foot">
+      <small>Gmail: no account needed (sent through FormSubmit; screenshot up to 5 MB). GitHub: needs a free account, feedback there is public, and you add the screenshot by dragging it into the box. Please include no private details.</small>
+      <small id="fb-note" role="status"></small>
+    </div>
   </form>
   <footer id="made-by">© 2026 Amrit Pandey</footer>`);
   // Three dots then the logo, top left. The dots open every service in a side column.
@@ -88,9 +101,8 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   let installEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
-  const MAIN = ['Edit PDF', 'Merge PDF', 'Split PDF', 'Compress PDF', 'PDF to Word', 'Word to PDF', 'Sign PDF'];
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
-    items.map(t => '<a' + (MAIN.includes(t) ? ' class="main"' : '') + ' href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
+    items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
     '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
@@ -167,18 +179,29 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     if (e.submitter && e.submitter.value === 'github') {
       const body = 'Page: ' + page + '\nRating: ' + rating + '\n\n' + text;
       window.open(FEEDBACK_ISSUES + '?title=' + encodeURIComponent('Feedback: ' + page + ' (' + rating + ')') + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
-      note.textContent = 'GitHub opened in a new tab. Press its Submit button to send your feedback.';
+      note.textContent = 'GitHub opened in a new tab.' + (document.getElementById('fb-shot').files.length ? ' Drag your screenshot into its text box, then' : ' Then') + ' press its Submit button to send your feedback.';
       return;
     }
     const buttons = form.querySelectorAll('button[name=way]');
     buttons.forEach(b => b.disabled = true);
     note.textContent = 'Sending…';
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + FEEDBACK_EMAIL, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({_subject: 'PDF Hunter feedback: ' + rating, page, rating, message: text || '(no message)'})});
-      const answer = await r.json();
-      if (!r.ok || String(answer.success) !== 'true') throw Error();
-      form.reset(); note.textContent = 'Thank you. Your feedback was sent.';
+      const fields = {_subject: 'PDF Hunter feedback: ' + rating, page, rating, message: text || '(no message)'};
+      const shot = document.getElementById('fb-shot').files[0];
+      const post = async withShot => {
+        const fd = new FormData();
+        Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+        if (withShot) fd.append('attachment', shot, shot.name);
+        const r = await fetch('https://formsubmit.co/ajax/' + FEEDBACK_EMAIL, {method: 'POST', headers: {Accept: 'application/json'}, body: fd});
+        const answer = await r.json();
+        if (!r.ok || String(answer.success) !== 'true') throw Error();
+      };
+      let lost = false;
+      if (shot && (shot.size > 5 * 1024 * 1024 || !/^image\//.test(shot.type))) { lost = true; await post(false); }
+      else if (shot) { try { await post(true); } catch (e) { lost = true; await post(false); } }
+      else await post(false);
+      document.getElementById('fb-shot').value = '';
+      form.reset(); note.textContent = lost ? 'Your message was sent, but the screenshot could not be attached. Use "Send on GitHub" to add the picture.' : 'Thank you. Your feedback was sent.';
     } catch (err) {
       note.textContent = 'Could not send it. Please try again later, or email ' + FEEDBACK_EMAIL + '.';
     }
