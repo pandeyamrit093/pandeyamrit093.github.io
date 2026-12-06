@@ -1,0 +1,210 @@
+// Shared by every page: the logo and menu at the top, the Nepal flag, the feedback box and the footer.
+// Feedback reaches this Gmail address through the free FormSubmit service (no account needed by visitors).
+const FEEDBACK_EMAIL = 'crouter90@gmail.com';
+// Visitors who have GitHub can post a public issue on this project instead.
+const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github.io/issues/new';
+(() => {
+  const style = document.createElement('style');
+  style.textContent = `
+  body{padding-bottom:calc(max(52px,5.9vmin) + 32px)!important}
+  #np-flag{position:fixed;right:16px;bottom:16px;width:max(44px,5vmin);height:max(52px,5.9vmin);padding:5px;background:#fff;border-radius:8px;box-shadow:0 2px 8px #0005;z-index:20;pointer-events:none}
+  #feedback{max-width:46rem;margin:32px auto 0;padding:14px 16px;background:#fbfaf4;color:#17262a;border-radius:8px;font:15px/1.4 Figtree,system-ui,sans-serif;text-align:left;width:calc(100% - 32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 18px;align-items:start}
+  #feedback h2{grid-column:1/-1;margin:0;font:600 1.1rem Fraunces,Georgia,serif;color:#17262a}
+  #feedback .fb-left,#feedback .fb-right{min-width:0}
+  #feedback fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px}
+  #feedback input[type=radio]{display:inline-block;width:auto;min-height:0;margin:0 4px 0 0;padding:0;vertical-align:middle}
+  #feedback fieldset label{display:inline-block;width:auto;margin:0}
+  #feedback legend{padding:0;margin-bottom:2px;font-weight:600}
+  #feedback label.fb-lab{display:block;font-weight:600;margin:0 0 2px}
+  #feedback textarea{display:block;width:100%;min-height:62px;height:62px;padding:8px;font:inherit;color:#17262a;background:#fff;border:1px solid #889;border-radius:8px;box-sizing:border-box;resize:vertical}
+  #feedback input[type=file]{display:block;width:100%;max-width:100%;margin:2px 0 0;font:inherit;font-size:13px;min-height:0;padding:0;background:none;border:0;color:#17262a}
+  #feedback .fb-hint{font-weight:400;color:#4d5f63}
+  #feedback button{margin-top:0;background:#e4572e;color:#fff;border:0;border-radius:99px;padding:.45em 1.2em;font:600 .95rem Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
+  #made-by{display:block;margin:24px auto 0;padding:0 16px;text-align:center;color:#e8f1ef;font:600 15px/1.5 Figtree,system-ui,sans-serif}
+  #feedback .fb-ways{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+  #feedback .fb-ways button{display:inline-flex;align-items:center;gap:8px}
+  #feedback .fb-ways button.alt{background:#17262a}
+  #feedback .fb-ways button:disabled{opacity:.6}
+  #feedback .fb-ways svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #fb-note{font-weight:600}
+  :root{--top:max(76px,6vw)}
+  html{scroll-padding-top:var(--top)}
+  body{padding-top:var(--top)!important}
+  #home{min-height:calc(100vh - var(--top))!important}
+  #top{position:fixed;top:0;left:0;right:0;height:var(--top);display:flex;justify-content:flex-start;align-items:center;gap:max(10px,1vw);padding:0 max(10px,1vw);box-sizing:border-box;margin:0;background:#0b2529;box-shadow:0 2px 10px #0006;z-index:25}
+  #brand{display:flex;align-items:center;gap:max(10px,.8vw);color:#fbfaf4;text-decoration:none;font:700 max(30px,2.6vw)/1 Fraunces,Georgia,serif;white-space:nowrap}
+  #brand svg{width:max(52px,4.2vw);height:max(52px,4.2vw)}#brand b{color:#ffc857}
+  #top #dots{background:none;border:0;color:#fbfaf4;font:700 max(42px,3.6vw)/1 system-ui,sans-serif;width:max(48px,4.2vw);height:max(56px,4.8vw);min-height:0;margin:0;padding:0;cursor:pointer;border-radius:8px;flex:none}
+  #top #find{margin:0 0 0 max(8px,.6vw);flex:none;display:flex;align-items:center;gap:8px;background:#ffc857;color:#17262a;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto}
+  #top #install{margin:0 0 0 auto;flex:none;display:flex;align-items:center;gap:8px;background:#e4572e;color:#fff;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto;white-space:nowrap}
+  #top #install i{font-style:normal}
+  #top #install svg{width:max(20px,1.6vw);height:max(20px,1.6vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #install-note{position:fixed;top:calc(var(--top) + 8px);right:10px;left:10px;max-width:24rem;margin-left:auto;background:#fbfaf4;color:#17262a;padding:12px 16px;border-radius:12px;box-shadow:0 4px 18px #0007;font:max(16px,1.1vw)/1.45 Figtree,system-ui,sans-serif;z-index:40}
+  #find svg{width:max(22px,1.7vw);height:max(22px,1.7vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+  @media(max-width:480px){#find span{display:none}#top #install{padding:0 10px;font-size:15px;gap:5px}#top #install i{font-style:normal}#brand{font-size:21px;gap:6px}#brand svg{width:40px;height:40px}#top{gap:6px;padding:0 8px}#top #dots{width:38px;font-size:36px}#top #find{padding:0 12px;margin-left:0}}
+  @media(max-width:400px){#top #install i{display:none}}
+  #finder{position:fixed;top:var(--top);right:0;width:min(max(380px,32vw),100vw);max-height:calc(100vh - var(--top));overflow-y:auto;background:#fbfaf4;padding:12px;box-sizing:border-box;z-index:26;box-shadow:0 8px 20px #0007;border-radius:0 0 0 10px;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;text-align:left}
+  #finder[hidden]{display:none}
+  #finder input{display:block;width:100%;box-sizing:border-box;margin:0;padding:.6em .9em;font:inherit;color:#17262a;background:#fff;border:2px solid #17262a;border-radius:99px}
+  #find-results a{display:block;padding:.55em .4em;color:#17262a;text-decoration:none;font:inherit;border:0;background:none}
+  #find-results a:first-child{font-weight:700}#find-results a:hover{color:#e4572e}
+  #shade{position:fixed;inset:0;background:#0008;z-index:30}
+  #menu{position:fixed;top:0;left:0;bottom:0;width:min(max(300px,24vw),85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:max(16px,1.2vw)/1.4 Figtree,system-ui,sans-serif}
+  #menu h3{margin:18px 0 6px;padding:7px 12px;background:#ffe08a;border-left:5px solid #e4572e;border-radius:6px;font:700 max(14px,1.05vw) Figtree,system-ui,sans-serif;color:#17262a;text-transform:uppercase;letter-spacing:.06em}
+  #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
+  #menu a:hover{color:#e4572e}
+  #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
+  #menu[hidden],#shade[hidden]{display:none}
+  #feedback small{display:block;margin-top:6px;color:#4d5f63;font-size:12.5px;line-height:1.35}
+  #feedback .fb-foot{grid-column:1/-1}
+  @media(max-width:620px){#feedback{grid-template-columns:minmax(0,1fr)}}`;
+  document.head.append(style);
+  document.body.insertAdjacentHTML('beforeend', `
+  <svg id="np-flag" viewBox="-4 -7 95 109" role="img" aria-label="Flag of Nepal"><path d="M0 0L75 47H30L80 97.5H0Z" fill="#dc143c" stroke="#003893" stroke-width="5" stroke-linejoin="miter"/><polygon fill="#fff" points="14.0,33.0 10.2,30.9 14.5,30.3 11.9,26.9 16.1,28.1 14.9,23.9 18.3,26.5 18.9,22.2 21.0,26.0 23.1,22.2 23.7,26.5 27.1,23.9 25.9,28.1 30.1,26.9 27.5,30.3 31.8,30.9 28.0,33.0"/><path fill="#fff" d="M6 28C8 45 34 45 36 28C30 40 12 40 6 28Z"/><polygon fill="#fff" points="22.0,57.0 24.5,62.8 29.5,59.0 28.7,65.3 35.0,64.5 31.2,69.5 37.0,72.0 31.2,74.5 35.0,79.5 28.7,78.7 29.5,85.0 24.5,81.2 22.0,87.0 19.5,81.2 14.5,85.0 15.3,78.7 9.0,79.5 12.8,74.5 7.0,72.0 12.8,69.5 9.0,64.5 15.3,65.3 14.5,59.0 19.5,62.8"/></svg>
+  <form id="feedback">
+    <h2>Your feedback</h2>
+    <div class="fb-left">
+      <fieldset><legend>How was it?</legend>
+        <label><input type="radio" name="rating" value="Good" required> Good</label>
+        <label><input type="radio" name="rating" value="Okay"> Okay</label>
+        <label><input type="radio" name="rating" value="Not good"> Not good</label></fieldset>
+      <label class="fb-lab" for="fb-shot">Screenshot <span class="fb-hint">(optional)</span></label>
+      <input type="file" id="fb-shot" accept="image/*">
+    </div>
+    <div class="fb-right">
+      <label class="fb-lab" for="fb-text">What problem did you have? What should we improve?</label>
+      <textarea id="fb-text" maxlength="1500"></textarea>
+      <p class="fb-ways">
+        <button name="way" value="gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>Send to Gmail</button>
+        <button name="way" value="github" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-6 4-11 7.5"/></svg>Send on GitHub</button>
+      </p>
+    </div>
+    <div class="fb-foot">
+      <small>Gmail: no account needed (sent through FormSubmit; screenshot up to 5 MB). GitHub: needs a free account, feedback there is public, and you add the screenshot by dragging it into the box. Please include no private details.</small>
+      <small id="fb-note" role="status"></small>
+    </div>
+  </form>
+  <footer id="made-by">© 2026 Amrit Pandey</footer>`);
+  // Three dots then the logo, top left. The dots open every service in a side column.
+  const groups = {
+    'Compress': ['Compress PDF', 'Compress image'],
+    'Organise': ['Merge PDF', 'Split PDF', 'Rotate pages', 'Reorder pages', 'Page numbers', 'Repair PDF'],
+    'Convert to PDF': ['Scan to PDF', 'JPG to PDF', 'Word to PDF', 'Excel to PDF', 'PowerPoint to PDF'],
+    'Convert from PDF': ['PDF to JPG', 'PDF to Word', 'PDF to Excel', 'PDF to PowerPoint', 'PDF to Markdown'],
+    'Edit and secure': ['Edit PDF', 'Fill PDF form', 'Sign PDF', 'Protect PDF', 'Unlock PDF']
+  };
+  // App support: lets people install PDF Hunter on their phone.
+  const addHead = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); document.head.appendChild(e); };
+  addHead('link', {rel: 'manifest', href: 'manifest.webmanifest'});
+  addHead('link', {rel: 'apple-touch-icon', href: 'apple-touch-icon.png'});
+  addHead('meta', {name: 'theme-color', content: '#0b2529'});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  let installEvent = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+  const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
+    items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
+    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
+  document.body.insertAdjacentHTML('afterbegin', `
+  <header id="top">
+    <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
+    <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b></span></a>
+    <button type="button" id="install" aria-label="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Install<i> app</i></span></button>
+    <button type="button" id="find" aria-label="Search" aria-expanded="false" aria-controls="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>Search</span></button>
+  </header>
+  <div id="finder" role="search" hidden><input type="search" id="find-text" placeholder="Search tools, e.g. merge, sign, word" aria-label="Search tools and pages" autocomplete="off"><div id="find-results"></div></div>
+  <div id="shade" hidden></div>
+  <nav id="menu" aria-label="All services" hidden><button type="button" id="menu-close" aria-label="Close">&times;</button>${list}</nav>`);
+  const $id = id => document.getElementById(id);
+  const menu = open => {
+    $id('menu').hidden = $id('shade').hidden = !open;
+    $id('dots').setAttribute('aria-expanded', open);
+    (open ? $id('menu-close') : $id('dots')).focus();
+  };
+  $id('dots').onclick = () => menu(true);
+  $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
+  $id('install').onclick = async () => {
+    if (matchMedia('(display-mode: standalone)').matches) return installNote('PDF Hunter is already installed on this phone.');
+    if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
+    installNote(/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? 'On iPhone: tap the Share button, then "Add to Home Screen".'
+      : 'Open your browser menu (the three dots) and tap "Install app" or "Add to Home screen".');
+  };
+  function installNote(text) {
+    let n = $id('install-note');
+    if (!n) { n = document.createElement('div'); n.id = 'install-note'; document.body.appendChild(n); }
+    n.textContent = text; n.hidden = false; clearTimeout(n.t); n.t = setTimeout(() => { n.hidden = true; }, 9000);
+  }
+  // Search button: finds a tool or page by name or by what it does.
+  const words = {'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
+  const all = [...document.querySelectorAll('#menu a')].map(a => ({name: a.textContent, href: a.getAttribute('href'), key: (a.textContent + ' ' + (words[a.textContent] || '')).toLowerCase()}));
+  const add = (name, href) => { const a = document.createElement('a'); a.textContent = name; a.href = href; $id('find-results').append(a); };
+  const show = () => {
+    const typed = $id('find-text').value.trim().toLowerCase();
+    const wanted = typed.split(/\s+/).filter(w => w && !['to', 'a', 'my', 'the'].includes(w));
+    $id('find-results').textContent = '';
+    if (!typed) return;
+    const found = all.filter(x => wanted.every(w => x.key.includes(w)));
+    // Names containing exactly what was typed come first.
+    found.sort((a, b) => b.name.toLowerCase().includes(typed) - a.name.toLowerCase().includes(typed));
+    found.slice(0, 8).forEach(x => add(x.name, x.href));
+    add('Search websites for "' + typed + '" in Link Finder', 'links.html?q=' + encodeURIComponent(typed));
+  };
+  const finder = open => {
+    $id('finder').hidden = !open;
+    $id('find').setAttribute('aria-expanded', open);
+    if (open) { $id('find-text').value = ''; show(); $id('find-text').focus(); }
+  };
+  $id('find').onclick = () => finder($id('finder').hidden);
+  $id('find-text').oninput = show;
+  $id('find-text').onkeydown = e => { const first = $id('find-results').querySelector('a'); if (e.key === 'Enter' && first) first.click(); };
+  $id('find-results').onclick = () => finder(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('finder').hidden) { finder(false); $id('find').focus(); } });
+  addEventListener('pointerdown', e => { if (!$id('finder').hidden && !e.target.closest('#finder,#find')) finder(false); });
+  const form = document.getElementById('feedback'), note = document.getElementById('fb-note');
+  let about = '';
+  // A tool calls this after it finishes, to ask how it went.
+  window.askFeedback = (tool, where) => {
+    about = tool;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'link'; b.textContent = 'How did it go? Give feedback';
+    b.style.cssText = 'display:block;margin-top:10px;color:#9c3012;text-decoration:underline';
+    b.onclick = () => form.scrollIntoView({behavior: 'smooth'});
+    where.append(b);
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const rating = form.rating.value, text = document.getElementById('fb-text').value.trim();
+    const page = document.title + (about ? ' – ' + about : '');
+    if (e.submitter && e.submitter.value === 'github') {
+      const body = 'Page: ' + page + '\nRating: ' + rating + '\n\n' + text;
+      window.open(FEEDBACK_ISSUES + '?title=' + encodeURIComponent('Feedback: ' + page + ' (' + rating + ')') + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+      note.textContent = 'GitHub opened in a new tab.' + (document.getElementById('fb-shot').files.length ? ' Drag your screenshot into its text box, then' : ' Then') + ' press its Submit button to send your feedback.';
+      return;
+    }
+    const buttons = form.querySelectorAll('button[name=way]');
+    buttons.forEach(b => b.disabled = true);
+    note.textContent = 'Sending…';
+    try {
+      const fields = {_subject: 'PDF Hunter feedback: ' + rating, page, rating, message: text || '(no message)'};
+      const shot = document.getElementById('fb-shot').files[0];
+      const post = async withShot => {
+        const fd = new FormData();
+        Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+        if (withShot) fd.append('attachment', shot, shot.name);
+        const r = await fetch('https://formsubmit.co/ajax/' + FEEDBACK_EMAIL, {method: 'POST', headers: {Accept: 'application/json'}, body: fd});
+        const answer = await r.json();
+        if (!r.ok || String(answer.success) !== 'true') throw Error();
+      };
+      let lost = false;
+      if (shot && (shot.size > 5 * 1024 * 1024 || !/^image\//.test(shot.type))) { lost = true; await post(false); }
+      else if (shot) { try { await post(true); } catch (e) { lost = true; await post(false); } }
+      else await post(false);
+      document.getElementById('fb-shot').value = '';
+      form.reset(); note.textContent = lost ? 'Your message was sent, but the screenshot could not be attached. Use "Send on GitHub" to add the picture.' : 'Thank you. Your feedback was sent.';
+    } catch (err) {
+      note.textContent = 'Could not send it. Please try again later, or email ' + FEEDBACK_EMAIL + '.';
+    }
+    buttons.forEach(b => b.disabled = false);
+  };
+})();
