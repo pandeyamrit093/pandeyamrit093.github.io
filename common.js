@@ -53,6 +53,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #menu h3{margin:18px 0 6px;padding:7px 12px;background:#ffe08a;border-left:5px solid #e4572e;border-radius:6px;font:700 max(14px,1.05vw) Figtree,system-ui,sans-serif;color:#17262a;text-transform:uppercase;letter-spacing:.06em}
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
   #menu a:hover{color:#e4572e}
+  #menu #install-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#e4572e;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
   #feedback small{display:block;margin-top:6px;color:#4d5f63;font-size:12.5px;line-height:1.35}
@@ -98,12 +99,12 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addHead('link', {rel: 'manifest', href: 'manifest.webmanifest'});
   addHead('link', {rel: 'apple-touch-icon', href: 'apple-touch-icon.png'});
   addHead('meta', {name: 'theme-color', content: '#0b2529'});
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   let installEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
+    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
@@ -123,13 +124,16 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   $id('dots').onclick = () => menu(true);
   $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
-  $id('install').onclick = async () => {
+  const doInstall = async () => {
     if (matchMedia('(display-mode: standalone)').matches) return installNote('PDF Hunter is already installed on this phone.');
     if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
     installNote(/iphone|ipad|ipod/i.test(navigator.userAgent)
-      ? 'On iPhone: tap the Share button, then "Add to Home Screen".'
+      ? 'On iPhone: open this page in Safari, tap the Share button, then "Add to Home Screen".'
       : 'Open your browser menu (the three dots) and tap "Install app" or "Add to Home screen".');
   };
+  window.installApp = doInstall;
+  $id('install').onclick = doInstall;
+  $id('install-menu').onclick = () => { menu(false); doInstall(); };
   function installNote(text) {
     let n = $id('install-note');
     if (!n) { n = document.createElement('div'); n.id = 'install-note'; document.body.appendChild(n); }

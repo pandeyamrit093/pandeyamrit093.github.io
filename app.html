@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the app - PDF Hunter</title>
+<meta name="description" content="Install PDF Hunter on your phone or computer and use it offline.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5d6978;--line:#dde2e8;--accent:#1d5fd1;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--text:#e9edf2;--muted:#9ca8b7;--line:#2c3541;--accent:#7aa8ff;--on:#0b1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:1.8rem}
+p{margin:0}.muted{color:var(--muted)}
+input{width:100%;margin-top:16px;padding:14px 16px;font-size:1.05rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#status{margin-bottom:10px}
+#results{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.card.best{border:2px solid var(--accent)}
+.card strong{display:block;color:var(--accent);font-size:1.05rem}
+.card small{display:block;margin-top:6px;color:var(--muted)}
+footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
+.nav{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none}
+/* PDF Hunter look */
+:root{--bg:#10333a;--card:#fbfaf4;--text:#e8f1ef;--muted:#b6cbc8;--line:#ffffff30;--accent:#ffc857;--on:#17262a;color-scheme:dark}
+body{font-family:Figtree,system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:Fraunces,Georgia,serif}
+.card{color:#17262a;border:0;border-radius:4px 16px 4px 4px}
+.card strong{color:#9c3012}.card small{color:#4d5f63}.card.best{border:3px solid var(--accent)}
+.logo{color:#9c3012}
+input{background:#fbfaf4;color:#17262a;border-radius:99px;border:0;padding-left:22px}
+input::placeholder{color:#5d6d70}
+button{background:transparent;color:var(--text)}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.nav{font-weight:600}.nav:hover{background:var(--accent);color:var(--on)}
+.chips{margin:16px 0 24px}
+main{margin-top:24px}
+main>img{border:6px solid #ffc857;box-shadow:0 16px 40px #0006}
+main p{max-width:36em;margin-left:auto;margin-right:auto}
+@media(min-width:1000px){
+  body{font-size:max(18px,1.3vw)}
+  main{max-width:90vw}
+  h1{font-size:2.2em}h2{font-size:1.4em}
+  input{font-size:1.1em}button{font-size:.9em}.nav{padding:.4em 1em}
+  #results,.grid{grid-template-columns:repeat(4,1fr);gap:.8em}
+  .card{padding:.9em 1em}.card strong{font-size:1.1em}.card small{font-size:.8em}
+  .logo{width:1.7em;height:1.7em}.logo img{inset:.15em;width:1.4em;height:1.4em}
+  footer{font-size:.85em}
+  main>img{width:13em!important;height:13em!important}
+}
+
+.steps{max-width:36em;margin:12px auto 0;text-align:left}
+.steps h2{margin:24px 0 6px;color:#ffc857}
+.steps li{margin:4px 0}
+.big{display:inline-block;margin-top:18px;padding:.7em 1.6em;border:0;border-radius:99px;background:#e4572e;color:#fff;font:700 1.1rem Figtree,system-ui,sans-serif;cursor:pointer}
+.note{max-width:36em;margin:18px auto 0;padding:12px 16px;background:#ffffff14;border-radius:10px;text-align:left}
+</style>
+</head>
+<body>
+<main style="text-align:center">
+<a class="nav" href="index.html#tools">&larr; PDF tools</a>
+<a class="nav" href="links.html">Link Finder</a>
+<h1 style="margin-top:24px">About the app</h1>
+<p>PDF Hunter can be installed like an app on your phone or computer. It is the same website, saved with its own icon.</p>
+<button type="button" class="big" id="go-install">Install app</button>
+<p id="install-msg" class="muted" style="margin-top:10px" role="status"></p>
+<div class="steps">
+<h2>How to install</h2>
+<ol>
+<li><strong>Android (Chrome):</strong> tap Install app, then Install. Or open the browser menu and tap Install app.</li>
+<li><strong>iPhone (Safari only):</strong> tap the Share button, then Add to Home Screen, then Add. Open this page in Safari, not inside Messenger or another app.</li>
+<li><strong>Computer (Chrome or Edge):</strong> click Install app, or the install icon at the right of the address bar.</li>
+</ol>
+<h2>Working offline</h2>
+<p style="max-width:none;margin:0">After you install and open the app once with internet, the home page and the main PDF tools can work without internet. Tools that use extra parts, such as Word and PowerPoint, work offline only after you have used them once while online. Link Finder and Nepal Links need internet to open other websites.</p>
+<h2>Your files stay with you</h2>
+<p style="max-width:none;margin:0">Your files are changed inside your own browser. They are not uploaded to a server.</p>
+<h2>It does not take much space</h2>
+<p style="max-width:none;margin:0">The app is the website, so there is no big download. You can remove it like any other app.</p>
+</div>
+</main>
+<script src="common.js"></script>
+<script>
+document.getElementById('go-install').onclick=()=>{
+  if(window.installApp)window.installApp();
+  else document.getElementById('install-msg').textContent='Open the browser menu and tap Install app or Add to Home Screen.';
+};
+</script>
+</body>
+</html>
