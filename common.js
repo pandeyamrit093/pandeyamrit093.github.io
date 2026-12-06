@@ -43,6 +43,8 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #menu{position:fixed;top:0;left:0;bottom:0;width:min(max(300px,24vw),85vw);overflow-y:auto;background:#fbfaf4;padding:12px 20px 40px;box-sizing:border-box;z-index:31;display:block;margin:0;text-align:left;font:max(16px,1.2vw)/1.4 Figtree,system-ui,sans-serif}
   #menu h3{margin:16px 0 4px;font:600 max(13px,1vw) Figtree,system-ui,sans-serif;color:#4d5f63;text-transform:uppercase;letter-spacing:.06em}
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
+  #menu #install{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 14px;background:#e4572e;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
+  #menu #install-note{margin:6px 0 0;font:max(15px,1vw)/1.4 Figtree,system-ui,sans-serif;color:#17262a}
   #menu a:hover{color:#e4572e}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
@@ -74,9 +76,17 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     'Convert from PDF': ['PDF to JPG', 'PDF to Word', 'PDF to Excel', 'PDF to PowerPoint', 'PDF to Markdown'],
     'Edit and secure': ['Edit PDF', 'Fill PDF form', 'Sign PDF', 'Protect PDF', 'Unlock PDF']
   };
+  // App support: lets people install PDF Hunter on their phone.
+  const addHead = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); document.head.appendChild(e); };
+  addHead('link', {rel: 'manifest', href: 'manifest.webmanifest'});
+  addHead('link', {rel: 'apple-touch-icon', href: 'icons/apple-touch-icon.png'});
+  addHead('meta', {name: 'theme-color', content: '#0b2529'});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  let installEvent = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
+    '<h3>More</h3><button type="button" id="install">Install app</button><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
@@ -95,6 +105,18 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   $id('dots').onclick = () => menu(true);
   $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
+  $id('install').onclick = async () => {
+    if (matchMedia('(display-mode: standalone)').matches) return installNote('PDF Hunter is already installed on this phone.');
+    if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
+    installNote(/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? 'On iPhone: tap the Share button, then "Add to Home Screen".'
+      : 'Open your browser menu (the three dots) and tap "Install app" or "Add to Home screen".');
+  };
+  function installNote(text) {
+    let n = $id('install-note');
+    if (!n) { n = document.createElement('p'); n.id = 'install-note'; $id('install').after(n); }
+    n.textContent = text;
+  }
   // Search button: finds a tool or page by name or by what it does.
   const words = {'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
   const all = [...document.querySelectorAll('#menu a')].map(a => ({name: a.textContent, href: a.getAttribute('href'), key: (a.textContent + ' ' + (words[a.textContent] || '')).toLowerCase()}));
