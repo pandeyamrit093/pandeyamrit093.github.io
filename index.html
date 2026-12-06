@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
 .icon{display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
-#form-box{max-height:60vh;overflow:auto}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}
+#form-box{max-width:850px;overflow-x:auto}.fin{position:absolute;box-sizing:border-box;margin:0!important;padding:0 3px!important;background:rgba(255,236,140,.6);border:1px solid #e4572e;border-radius:2px;color:#111;font-family:Arial,Helvetica,sans-serif;min-height:0;line-height:1;width:auto}.fin:focus{outline:2px solid #e4572e;background:#fff8d0}textarea.fin{resize:none;line-height:1.15;padding-top:2px!important}.fin.tick{padding:0!important;background:rgba(255,236,140,.6);accent-color:#e4572e}select.fin{padding:0 1px!important;background:#f4e8a8}@media(max-width:700px){#form-box .epage{min-width:620px}}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}
 #etools #add-text{background:var(--cover);color:#fff;border-color:var(--cover)}#etools #add-text[aria-pressed="true"]{background:var(--gold);color:#17262a}
 #editor{max-width:850px}
 #edit-help{margin:0 0 12px;padding-left:1.3em;font-size:.95em}
@@ -1365,29 +1365,75 @@ async function openForm(){
   const file=$('files').files[0],box=$('form-box'),job=++formJob;
   box.textContent='';formDoc=null;formFields=[];
   if(current!=='Fill PDF form'||!file)return;
+  $('msg').textContent='Opening the form…';
   try{
-    const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+    const bytes=await file.arrayBuffer(),doc=await PDFLib.PDFDocument.load(bytes),pdf=await openPDF(file);
     if(job!==formJob)return;
-    for(const field of doc.getForm().getFields()){
-      if(field.isReadOnly())continue;
-      const label=document.createElement('label');label.textContent=field.getName();let input;
-      if(field instanceof PDFLib.PDFTextField){input=document.createElement(field.isMultiline()?'textarea':'input');input.value=field.getText()||'';if(field.getMaxLength())input.maxLength=field.getMaxLength()}
-      else if(field instanceof PDFLib.PDFCheckBox){input=document.createElement('input');input.type='checkbox';input.checked=field.isChecked()}
-      else if(field.getOptions){input=document.createElement('select');for(const o of ['',...field.getOptions()]){const e=document.createElement('option');e.value=e.textContent=o;input.append(e)}const now=field.getSelected();input.value=[now].flat()[0]||''}
-      else continue;
-      label.append(input);box.append(label);formFields.push({field,input,was:input.type==='checkbox'?input.checked:input.value});
+    if(pdf.numPages>30)throw Error('The form filler can open up to 30 pages. Split the PDF first.');
+    const fields=doc.getForm().getFields().filter(f=>!f.isReadOnly());
+    // Which page is each box on? Find it from the page's own list of annotations.
+    const pageOf=new Map();
+    doc.getPages().forEach((pg,n)=>{const a=pg.node.Annots();if(a)for(const ref of a.asArray()){const d=doc.context.lookup(ref);if(d)pageOf.set(d,n)}});
+    const byPage=new Map();
+    for(const field of fields){
+      const kind=field instanceof PDFLib.PDFTextField?'text':field instanceof PDFLib.PDFCheckBox?'check':field instanceof PDFLib.PDFRadioGroup?'radio':field.getOptions?'select':null;
+      if(!kind)continue;
+      const tip=field.acroField.dict.get(PDFLib.PDFName.of('TU'));
+      const rec={field,kind,name:field.getName(),tip:tip&&tip.decodeText?tip.decodeText():'',inputs:[]};
+      field.acroField.getWidgets().forEach(w=>{
+        const n=pageOf.get(w.dict);if(n===undefined)return;
+        let on='';if(kind==='radio'){try{const o=w.getOnValue();on=o?o.decodeText():''}catch(e){}}
+        if(!byPage.has(n))byPage.set(n,[]);byPage.get(n).push({rec,rect:w.getRectangle(),on});
+      });
+      formFields.push(rec);
     }
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n),base=page.getViewport({scale:1}),v=page.getViewport({scale:Math.min(2,1400/base.width)});
+      const holder=document.createElement('div');holder.className='epage';
+      const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+      await page.render({canvas:c,viewport:v}).promise;
+      if(job!==formJob)return;
+      const label=document.createElement('p');label.textContent='Page '+n+' of '+pdf.numPages;
+      holder.append(c);box.append(label,holder);
+      const fit=()=>holder.style.setProperty('--k',holder.clientWidth/base.width);fit();new ResizeObserver(fit).observe(holder);
+      const items=(byPage.get(n-1)||[]).map(it=>{const [x1,y1]=v.convertToViewportPoint(it.rect.x,it.rect.y),[x2,y2]=v.convertToViewportPoint(it.rect.x+it.rect.width,it.rect.y+it.rect.height);return {...it,l:Math.min(x1,x2),t:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)}});
+      items.sort((a,b)=>Math.abs(a.t-b.t)>6?a.t-b.t:a.l-b.l);
+      for(const it of items){
+        const {rec}=it;let input;
+        if(rec.kind==='text'){input=document.createElement(rec.field.isMultiline()?'textarea':'input');input.value=rec.field.getText()||'';if(rec.field.getMaxLength())input.maxLength=rec.field.getMaxLength();if(rec.field.isPassword&&rec.field.isPassword())input.type='password'}
+        else if(rec.kind==='check'){input=document.createElement('input');input.type='checkbox';input.checked=rec.field.isChecked()}
+        else if(rec.kind==='radio'){input=document.createElement('input');input.type='radio';input.name='r'+formFields.indexOf(rec);input.value=it.on;input.checked=!!it.on&&rec.field.getSelected()===it.on}
+        else{input=document.createElement('select');for(const o of ['',...rec.field.getOptions()]){const e=document.createElement('option');e.value=e.textContent=o;input.append(e)}input.value=[rec.field.getSelected()].flat()[0]||''}
+        input.className='fin';input.title=rec.tip||rec.name;input.setAttribute('aria-label',rec.tip||rec.name);
+        const hp=it.h/v.scale,fs=Math.max(6,Math.min(16,hp*.68));
+        input.style.cssText=`left:${it.l/v.width*100}%;top:${it.t/v.height*100}%;width:${it.w/v.width*100}%;height:${it.h/v.height*100}%;font-size:calc(${fs}px * var(--k))`;
+        if(rec.kind==='check'||rec.kind==='radio')input.classList.add('tick');
+        input.onfocus=()=>{$('msg').textContent='Box: '+(rec.tip||rec.name)};
+        input.oninput=input.onchange=()=>{clearOut();if(rec.kind==='text'||rec.kind==='select')rec.inputs.forEach(o=>{if(o!==input)o.value=input.value})};
+        rec.inputs.push(input);holder.append(input);
+      }
+    }
+    for(const rec of formFields)rec.was=formValue(rec);
     formDoc=doc;
-    $('msg').textContent=formFields.length?'Fill in the boxes, then press Create file.':'This PDF has no fillable boxes. Use Edit PDF and "Add new text" instead.';
+    const count=formFields.filter(r=>r.inputs.length).length;
+    $('msg').textContent=count?'Click a box on the page and type. Then press Create file.':'This PDF has no fillable boxes. Use Edit PDF and "+ Add text" instead.';
   }catch(e){if(job===formJob)$('msg').textContent='Could not open the form. '+e.message}
 }
+function formValue(rec){
+  if(rec.kind==='check')return rec.inputs.some(i=>i.checked);
+  if(rec.kind==='radio'){const on=rec.inputs.find(i=>i.checked);return on?on.value:''}
+  return rec.inputs[0]?rec.inputs[0].value:'';
+}
 async function fillForm(file){
-  if(!formDoc||!formFields.length)throw Error('Choose a PDF that has fillable boxes.');
-  for(const {field,input,was} of formFields){
-    const now=input.type==='checkbox'?input.checked:input.value;
-    if(now===was)continue;
-    if(field instanceof PDFLib.PDFTextField)field.setText(now);
-    else if(field instanceof PDFLib.PDFCheckBox)now?field.check():field.uncheck();
+  if(!formDoc||!formFields.some(r=>r.inputs.length))throw Error('Choose a PDF that has fillable boxes.');
+  for(const rec of formFields){
+    if(!rec.inputs.length)continue;
+    const now=formValue(rec);
+    if(now===rec.was)continue;
+    const {field}=rec;
+    if(rec.kind==='text')field.setText(now);
+    else if(rec.kind==='check')now?field.check():field.uncheck();
+    else if(rec.kind==='radio'){if(now)field.select(now)}
     else now?field.select(now):field.clear();
   }
   let data;try{data=await formDoc.save()}catch(e){await openForm();throw Error('Only English letters, numbers and common symbols can be typed into forms.')}
