@@ -8,7 +8,8 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   style.textContent = `
   body{padding-bottom:calc(max(52px,5.9vmin) + 32px)!important}
   #np-flag{position:fixed;right:16px;bottom:16px;width:max(44px,5vmin);height:max(52px,5.9vmin);padding:5px;background:#fff;border-radius:8px;box-shadow:0 2px 8px #0005;z-index:20;pointer-events:none}
-  #feedback{max-width:46rem;margin:32px auto 0;padding:14px 16px;background:#fbfaf4;color:#17262a;border-radius:8px;font:15px/1.4 Figtree,system-ui,sans-serif;text-align:left;width:calc(100% - 32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 18px;align-items:start}
+  #feedback[hidden]{display:none}
+  #feedback{max-width:66rem;margin:32px auto 0;padding:16px 22px;background:#fbfaf4;color:#17262a;border-radius:8px;font:16px/1.4 Figtree,system-ui,sans-serif;text-align:left;width:calc(100% - 32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 28px;align-items:start}
   #feedback h2{grid-column:1/-1;margin:0;font:600 1.1rem Fraunces,Georgia,serif;color:#17262a}
   #feedback .fb-left,#feedback .fb-right{min-width:0}
   #feedback fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -53,6 +54,16 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #menu h3{margin:18px 0 6px;padding:7px 12px;background:#ffe08a;border-left:5px solid #e4572e;border-radius:6px;font:700 max(14px,1.05vw) Figtree,system-ui,sans-serif;color:#17262a;text-transform:uppercase;letter-spacing:.06em}
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
   #menu a:hover{color:#e4572e}
+  #menu #share-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#17262a;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
+  #share{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30rem,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fbfaf4;color:#17262a;border-radius:14px;padding:18px;box-shadow:0 10px 40px #000a;z-index:60;font:16px/1.45 Figtree,system-ui,sans-serif}
+  #share h2{margin:0 0 6px;font:700 1.3rem Fraunces,Georgia,serif}
+  #share .msg{margin:0 0 12px;padding:10px 12px;background:#fff;border:1px solid #cfd6d4;border-radius:10px;font-size:.95rem;overflow-wrap:anywhere}
+  #share .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #share .grid a,#share .grid button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 10px;border:0;border-radius:10px;color:#fff;font:600 1rem Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;margin:0;text-align:center}
+  #share .grid .wide{grid-column:1/-1}
+  #share .x{position:absolute;top:8px;right:10px;width:40px;height:40px;min-height:0;border:0;border-radius:50%;background:#e9ecea;color:#17262a;font-size:1.4rem;cursor:pointer;margin:0;padding:0}
+  #share-note{margin:10px 0 0;font-size:.9rem;min-height:1.3em;color:#9c3012}
+  #share-shade{position:fixed;inset:0;background:#0009;z-index:55}
   #menu #install-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#e4572e;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
   #menu[hidden],#shade[hidden]{display:none}
@@ -104,7 +115,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a>';
+    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
@@ -114,6 +125,15 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   </header>
   <div id="finder" role="search" hidden><input type="search" id="find-text" placeholder="Search tools, e.g. merge, sign, word" aria-label="Search tools and pages" autocomplete="off"><div id="find-results"></div></div>
   <div id="shade" hidden></div>
+  <div id="share-shade" hidden></div>
+  <div id="share" role="dialog" aria-modal="true" aria-labelledby="share-h" hidden>
+    <button type="button" class="x" id="share-close" aria-label="Close">&times;</button>
+    <h2 id="share-h">Share PDF Hunter</h2>
+    <p class="msg" id="share-msg"></p>
+    <div class="grid" id="share-grid"></div>
+    <p id="share-note" role="status"></p>
+  </div>
+
   <nav id="menu" aria-label="All services" hidden><button type="button" id="menu-close" aria-label="Close">&times;</button>${list}</nav>`);
   const $id = id => document.getElementById(id);
   const menu = open => {
@@ -124,6 +144,55 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   $id('dots').onclick = () => menu(true);
   $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
+  // Share box: a ready message and one tap to each app.
+  const SHARE_URL = 'https://pdfhunterr.com/', SHARE_TEXT = 'PDF Hunter: free PDF tools. Your files never leave your device.', SHARE_SUBJECT = 'Try PDF Hunter: free PDF tools';
+  const enc = encodeURIComponent, both = SHARE_TEXT + ' ' + SHARE_URL;
+  const shareNote = t => { $id('share-note').textContent = t; };
+  const SHARE_LINKS = [
+    ['WhatsApp', '#25D366', 'https://wa.me/?text=' + enc(both)],
+    ['Facebook', '#1877F2', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SHARE_URL) + '&quote=' + enc(SHARE_TEXT)],
+    ['Messenger', '#0A7CFF', null],
+    ['X (Twitter)', '#111111', 'https://twitter.com/intent/tweet?text=' + enc(SHARE_TEXT) + '&url=' + enc(SHARE_URL)],
+    ['LinkedIn', '#0A66C2', 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(SHARE_URL)],
+    ['Telegram', '#229ED9', 'https://t.me/share/url?url=' + enc(SHARE_URL) + '&text=' + enc(SHARE_TEXT)],
+    ['Gmail', '#C5221F', 'https://mail.google.com/mail/?view=cm&fs=1&su=' + enc(SHARE_SUBJECT) + '&body=' + enc(both)],
+    ['Outlook', '#0F6CBD', 'https://outlook.live.com/mail/0/deeplink/compose?subject=' + enc(SHARE_SUBJECT) + '&body=' + enc(both)],
+    ['Email', '#4d5f63', 'mailto:?subject=' + enc(SHARE_SUBJECT) + '&body=' + enc(both)]
+  ];
+  const shareBox = open => {
+    $id('share').hidden = $id('share-shade').hidden = !open;
+    if (open) { shareNote(''); $id('share-close').focus(); }
+  };
+  (() => {
+    $id('share-msg').textContent = both;
+    const grid = $id('share-grid');
+    const mk = (tag, label, color, cls) => { const e = document.createElement(tag); e.textContent = label; e.style.background = color; if (cls) e.className = cls; return e; };
+    if (navigator.share) {
+      const b = mk('button', 'Share with my phone apps', '#e4572e', 'wide'); b.type = 'button';
+      b.onclick = () => navigator.share({title: 'PDF Hunter', text: SHARE_TEXT, url: SHARE_URL}).catch(() => {});
+      grid.append(b);
+    }
+    for (const [name, color, href] of SHARE_LINKS) {
+      if (href) { const a = mk('a', name, color); a.href = href; a.target = '_blank'; a.rel = 'noopener'; grid.append(a); }
+      else {
+        const b = mk('button', name, color); b.type = 'button';
+        b.onclick = () => {
+          if (/android|iphone|ipad|ipod/i.test(navigator.userAgent)) location.href = 'fb-messenger://share/?link=' + enc(SHARE_URL);
+          else shareNote('Messenger can be shared from a phone. On a computer, use Facebook or Copy link.');
+        };
+        grid.append(b);
+      }
+    }
+    const copy = mk('button', 'Copy link', '#17262a', 'wide'); copy.type = 'button';
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(both); shareNote('Copied. Now paste it anywhere.'); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($id('share-msg')); getSelection().removeAllRanges(); getSelection().addRange(r); shareNote('Press Ctrl + C (or tap Copy) to copy the selected message.'); }
+    };
+    grid.append(copy);
+    $id('share-menu').onclick = () => { menu(false); shareBox(true); };
+    $id('share-close').onclick = $id('share-shade').onclick = () => shareBox(false);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('share').hidden) shareBox(false); });
+  })();
   const doInstall = async () => {
     if (matchMedia('(display-mode: standalone)').matches) return installNote('PDF Hunter is already installed on this phone.');
     if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
@@ -166,6 +235,13 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('finder').hidden) { finder(false); $id('find').focus(); } });
   addEventListener('pointerdown', e => { if (!$id('finder').hidden && !e.target.closest('#finder,#find')) finder(false); });
   const form = document.getElementById('feedback'), note = document.getElementById('fb-note');
+  // No feedback box on the opening book page: it shows after people go inside.
+  const homeEl = document.getElementById('home');
+  if (homeEl) {
+    const syncFeedback = () => { form.hidden = !homeEl.hidden; };
+    syncFeedback();
+    new MutationObserver(syncFeedback).observe(homeEl, {attributes: true, attributeFilter: ['hidden']});
+  }
   let about = '';
   // A tool calls this after it finishes, to ask how it went.
   window.askFeedback = (tool, where) => {
