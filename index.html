@@ -127,7 +127,7 @@ button{font:inherit;cursor:pointer}
     <div class="book">
     <div class="page">
       <p class="line step" style="--d:2.8s"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
-      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>27 tools. Free. No sign-up.</span></p>
+      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>28 tools. Free. No sign-up.</span></p>
       <p class="line step" style="--d:4.2s"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
       <p class="line step" style="--d:4.9s"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
       <p class="line offline" style="--d:5.6s"><a href="app.html">&#8595; Install the app to work offline</a></p>
@@ -231,6 +231,7 @@ const live={
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
  'Resize image':{accept:'image/*',multi:true,help:'Choose pictures. Make them smaller or bigger by width or percent. The shape stays the same. Nothing is uploaded.'},
  'Convert image':{accept:'image/*',multi:true,help:'Change pictures to JPG, PNG or WebP. Transparent areas turn white when you pick JPG.'},
+ 'Image to text':{accept:'image/*,.pdf',multi:true,help:'Reads the English words in a photo, a screenshot or a scanned PDF. You get the text to copy and a .txt file. The first time it needs the internet to load the word reader. Check the result, because reading is not always perfect.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
 // Each tool gets a small drawing: pages and labels showing what goes in and what comes out.
 const KIND={PNG:'#1c9aa8',PDF:'#d64533',DOC:'#2b66c4',XLS:'#1f8a50',PPT:'#e07b1f',JPG:'#8a4fc0'};
@@ -242,6 +243,7 @@ const ICONS={
  'Compress image':drawPage(25,6,'JPG')+line('M5 20h12M12 15l5 5-5 5M67 20H55M60 15l-5 5 5 5'),
  'Resize image':drawPage(25,6,'JPG')+line('M5 12v10M5 12h10M5 12l9 9M67 34V24M67 34H57M67 34l-9-9'),
  'Convert image':becomes('JPG','PNG'),
+ 'Image to text':drawPage(3,6,'JPG')+line('M30 20h10M36 15l5 5-5 5')+line('M47 12h22M47 20h22M47 28h14'),
  'Merge PDF':drawPage(3,2,'PDF',18,19)+drawPage(3,26,'PDF',18,19)+line('M27 13q10 0 14 10M27 33q10 0 14-10M36 23h7M39 19l4 4-4 4')+drawPage(48,9,'PDF'),
  'Split PDF':drawPage(3,9,'PDF')+line('M29 23q6 0 14-10M29 23q6 0 14 10M38 13h6v6M38 33h6v-6')+drawPage(49,2,'PDF',18,19)+drawPage(49,26,'PDF',18,19),
  'Rotate pages':drawPage(14,10,'PDF')+line('M43 12a13 13 0 1 1-1 21M43 25l-2 8 8 2'),
@@ -263,7 +265,7 @@ const icon=t=>`<svg class="icon" viewBox="0 0 72 46" aria-hidden="true">${ICONS[
  'Fill PDF form':drawPage(10,6,'PDF')+line('M40 12h26v8H40zM40 28h8v8h-8zM53 32h13')+line('M41 32l2 2 5-6','#e4572e')});
 const groups={
  'Compress':['Compress PDF','Compress image'],
- 'Image tools':['Resize image','Convert image'],
+ 'Image tools':['Resize image','Convert image','Image to text'],
  'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages','Delete pages','Page numbers','Repair PDF'],
  'Convert to PDF':['Scan to PDF','JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown'],
@@ -341,6 +343,33 @@ async function resizeConvert(file,resize){
   if(!blob||blob.type!==type)throw Error('This browser cannot save '+fmt.toUpperCase()+'. Pick JPG or PNG.');
   const line=document.createElement('p');line.textContent=file.name+': '+img.width+'x'+img.height+' → '+w+'x'+h+' ('+kb(blob.size)+')';$('out').append(line);
   offer(blob,file.name.replace(/\.[^.]+$/,'')+(resize?'-'+w+'px':'-converted')+'.'+fmt,type);
+}
+// Image to text: reads English words from photos or scanned PDF pages (OCR), then shows the text.
+async function imageToText(files){
+  if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=OCRJS;sc.onload=ok;sc.onerror=()=>no(Error('The word reader could not load. Check your internet and try again.'));document.head.append(sc)});
+  let label='Loading the word reader';
+  const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m&&m.progress!=null)$('msg').textContent=label+' '+Math.round(m.progress*100)+'%'}});
+  const parts=[];
+  try{
+    for(const f of files){
+      const pics=[];
+      if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+        const doc=await openPDF(f);
+        for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i),b=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(3,2200/b.width)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvas:c,viewport:v}).promise;pics.push([f.name+' page '+i,c])}
+      }else{
+        let img;try{img=await createImageBitmap(f)}catch(e){throw Error(f.name+' is not a picture this browser can read.')}
+        const k=Math.min(2,2600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);pics.push([f.name,c]);
+      }
+      for(const [name,c] of pics){label='Reading '+name;const {data}=await w.recognize(c);parts.push((files.length>1||pics.length>1?'--- '+name+' ---\n':'')+(data.text||'').trim())}
+    }
+  }finally{w.terminate().catch(()=>{})}
+  const text=parts.join('\n\n').trim();
+  if(!text)throw Error('No words were found. Try a clearer, straighter photo.');
+  const box=document.createElement('textarea');box.readOnly=true;box.value=text;box.rows=10;box.style.cssText='display:block;width:100%;margin:10px 0;font:inherit;padding:8px;border-radius:8px';box.setAttribute('aria-label','Text found');
+  const cp=document.createElement('button');cp.type='button';cp.textContent='Copy text';cp.onclick=async()=>{try{await navigator.clipboard.writeText(text);cp.textContent='Copied'}catch(e){box.select();cp.textContent='Press copy on your phone'}};
+  $('out').append(box,cp);
+  offer(text+'\n','pdf-hunter-text.txt','text/plain');
 }
 async function compressPDF(file,q){
   const doc=await openPDF(file);
@@ -1754,6 +1783,7 @@ $('run').onclick=async()=>{
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
     else if(current==='Edit PDF')await saveEdits();
     else if(current==='Sign PDF')await sign(f[0]);
+    else if(current==='Image to text')await imageToText(f);
     else if(current==='Resize image'||current==='Convert image'){
       for(const file of f)await resizeConvert(file,current==='Resize image');
     }else if(current==='Compress image'){
