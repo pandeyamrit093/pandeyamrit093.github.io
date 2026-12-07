@@ -120,10 +120,10 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   const groups = {
     'Compress': ['Compress PDF', 'Compress image'],
     'Image tools': ['Resize image', 'Convert image'],
-    'Organise': ['Merge PDF', 'Split PDF', 'Rotate pages', 'Reorder pages', 'Page numbers', 'Repair PDF'],
+    'Organise': ['Merge PDF', 'Split PDF', 'Rotate pages', 'Reorder pages', 'Delete pages', 'Page numbers', 'Repair PDF'],
     'Convert to PDF': ['Scan to PDF', 'JPG to PDF', 'Word to PDF', 'Excel to PDF', 'PowerPoint to PDF'],
     'Convert from PDF': ['PDF to JPG', 'PDF to Word', 'PDF to Excel', 'PDF to PowerPoint', 'PDF to Markdown'],
-    'Edit and secure': ['Edit PDF', 'Fill PDF form', 'Sign PDF', 'Protect PDF', 'Unlock PDF']
+    'Edit and secure': ['Edit PDF', 'Fill PDF form', 'Sign PDF', 'Watermark PDF', 'Protect PDF', 'Unlock PDF']
   };
   // App support: lets people install PDF Hunter on their phone.
   const addHead = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); document.head.appendChild(e); };
@@ -252,7 +252,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     n.textContent = text; n.hidden = false; clearTimeout(n.t); n.t = setTimeout(() => { n.hidden = true; }, 9000);
   }
   // Search button: finds a tool or page by name or by what it does.
-  const words = {'Resize image': 'photo picture smaller bigger width height pixels', 'Convert image': 'photo picture jpg png webp change format', 'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
+  const words = {'Delete pages': 'remove erase cut pages', 'Watermark PDF': 'stamp draft confidential text mark', 'Resize image': 'photo picture smaller bigger width height pixels', 'Convert image': 'photo picture jpg png webp change format', 'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
   const all = [...document.querySelectorAll('#menu a')].map(a => ({name: a.textContent, href: a.getAttribute('href'), key: (a.textContent + ' ' + (words[a.textContent] || '')).toLowerCase()}));
   const add = (name, href) => { const a = document.createElement('a'); a.textContent = name; a.href = href; $id('find-results').append(a); };
   const show = () => {

@@ -127,7 +127,7 @@ button{font:inherit;cursor:pointer}
     <div class="book">
     <div class="page">
       <p class="line step" style="--d:2.8s"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
-      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>25 tools. Free. No sign-up.</span></p>
+      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>27 tools. Free. No sign-up.</span></p>
       <p class="line step" style="--d:4.2s"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
       <p class="line step" style="--d:4.9s"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
       <p class="line offline" style="--d:5.6s"><a href="app.html">&#8595; Install the app to work offline</a></p>
@@ -151,6 +151,7 @@ button{font:inherit;cursor:pointer}
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
     <div id="img-row" hidden><label id="rs-row">Size <select id="rs-mode"><option value="w">Width in pixels</option><option value="p">Percent of original</option></select> <input type="number" id="rs-val" value="1200" min="1" max="10000"></label> <label id="fmt-row">Save as <select id="img-fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label> <label id="sharp-row">Sharpness <select id="pdf-scale"><option value="1.4">Small file</option><option value="2" selected>Normal</option><option value="3">Very sharp</option></select></label></div>
+    <div id="wm-row" hidden><input type="text" id="wm-text" maxlength="40" placeholder="Word, e.g. DRAFT" aria-label="Watermark word" value="DRAFT"> <label>Size <select id="wm-size"><option value="0.12">Small</option><option value="0.18" selected>Medium</option><option value="0.26">Large</option></select></label> <label>Strength <select id="wm-op"><option value="0.15">Light</option><option value="0.3" selected>Medium</option><option value="0.55">Strong</option></select></label> <label>Colour <select id="wm-col"><option value="0.45,0.45,0.45">Grey</option><option value="0.85,0.15,0.1">Red</option><option value="0.1,0.3,0.8">Blue</option></select></label></div>
     <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
     <div id="num-row" hidden><label>Place <select id="num-spot"><option value="0.5,0">Bottom centre</option><option value="1,0">Bottom right</option><option value="0,0">Bottom left</option><option value="0.5,1">Top centre</option><option value="1,1">Top right</option></select></label><label>Start at <input type="number" id="num-start" value="1" min="0"></label></div>
     <div id="scan-row" hidden><p><button type="button" id="scan-cam" class="primary">&#128247; Open camera</button> <span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-undo">Remove last photo</button> <button type="button" id="scan-clear">Remove all photos</button></p><input type="file" id="scan-native" accept="image/*" capture="environment" hidden><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label> <label><input type="checkbox" id="scan-crop" checked> Find the page and cut the table away (auto-crop)</label></div>
@@ -205,6 +206,8 @@ async function openPDF(file){
 }
 const live={
  'Page numbers':{accept:'.pdf',help:'Write a number on every page.'},
+ 'Delete pages':{accept:'.pdf',help:'Choose a PDF and type the pages you want to remove, for example 2,4-5. The other pages stay.'},
+ 'Watermark PDF':{accept:'.pdf',help:'Writes a word such as DRAFT or CONFIDENTIAL across every page. Use English letters and numbers.'},
  'Scan to PDF':{accept:'image/*',multi:true,help:'Press Open camera and take a photo of each page, or choose photos from your phone. Add them in page order.'},
  'Unlock PDF':{accept:'.pdf',help:'Remove the password from your own PDF. You must know the password. Pages become pictures, so text can no longer be selected.'},
  'Repair PDF':{accept:'.pdf',help:'Tries to rebuild a damaged PDF. Badly damaged files cannot be recovered. Check every page.'},
@@ -250,6 +253,8 @@ const ICONS={
  'Protect PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="currentColor"/>'+line('M45 22v-5a6 6 0 0 1 12 0v5')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>'};
 const icon=t=>`<svg class="icon" viewBox="0 0 72 46" aria-hidden="true">${ICONS[t]}</svg>`;
  Object.assign(ICONS,{
+ 'Delete pages':drawPage(25,6,'PDF')+line('M8 14l10 10M18 14L8 24','#d64533',3.5)+line('M55 14l10 10M65 14L55 24','#d64533',3.5),
+ 'Watermark PDF':drawPage(25,6,'PDF')+line('M20 36l30-20','#e4572e',3)+line('M5 14h10M5 22h10M57 14h10M57 22h10','currentColor',2),
  'Page numbers':drawPage(25,6,'PDF')+line('M8 14v14M5 17l3-3M55 15q8-4 8 2t-9 11h10'),
  'Scan to PDF':line('M4 14V7h8M30 14V7h-8M4 32v7h8M30 32v7h-8M8 23h18')+line('M34 23h8M39 19l4 4-4 4')+drawPage(48,9,'PDF'),
  'Unlock PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="currentColor"/>'+line('M45 22v-5a6 6 0 0 1 12-2')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>',
@@ -259,10 +264,10 @@ const icon=t=>`<svg class="icon" viewBox="0 0 72 46" aria-hidden="true">${ICONS[
 const groups={
  'Compress':['Compress PDF','Compress image'],
  'Image tools':['Resize image','Convert image'],
- 'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages','Page numbers','Repair PDF'],
+ 'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages','Delete pages','Page numbers','Repair PDF'],
  'Convert to PDF':['Scan to PDF','JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown'],
- 'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Protect PDF','Unlock PDF']};
+ 'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Watermark PDF','Protect PDF','Unlock PDF']};
 for(const [g,items] of Object.entries(groups)){
   const h=document.createElement('h2');h.textContent=g;
   const grid=document.createElement('div');grid.className='grid';
@@ -279,13 +284,13 @@ function pick(t){
   current=t;clearOut();const c=live[t];
   $('name').textContent=t;$('name').insertAdjacentHTML('afterbegin',icon(t));$('help').textContent=c.help;
   $('files').value='';$('files').accept=c.accept;$('files').multiple=!!c.multi;
-  $('range').value='';$('range').hidden=t!=='Split PDF'&&t!=='Reorder pages';
-  $('range').placeholder=t==='Reorder pages'?'New order, e.g. 3,1,2':'Pages, e.g. 1-3,5';
+  $('range').value='';$('range').hidden=t!=='Split PDF'&&t!=='Reorder pages'&&t!=='Delete pages';
+  $('range').placeholder=t==='Reorder pages'?'New order, e.g. 3,1,2':t==='Delete pages'?'Pages to remove, e.g. 2,4-5':'Pages, e.g. 1-3,5';
   $('range').setAttribute('aria-label',$('range').placeholder);
   $('turn-row').hidden=t!=='Rotate pages';
   $('pass-row').hidden=t!=='Protect PDF'&&t!=='Unlock PDF';$('pass2').hidden=t==='Unlock PDF';$('pass').value=$('pass2').value='';
   $('num-row').hidden=t!=='Page numbers';$('scan-row').hidden=t!=='Scan to PDF';$('form-box').hidden=t!=='Fill PDF form';shots=[];showShots();openForm();
-  $('level-row').hidden=!t.startsWith('Compress');
+  $('level-row').hidden=!t.startsWith('Compress');$('wm-row').hidden=t!=='Watermark PDF';
   {const R=t==='Resize image',C=t==='Convert image',P=t==='PDF to JPG';$('img-row').hidden=!(R||C||P);$('rs-row').hidden=!R;$('sharp-row').hidden=!P;$('fmt-row').hidden=!(R||C||P);
    const f=$('img-fmt');f.options[2].hidden=P;if(P&&f.value==='webp')f.value='jpg';if(R&&!f.dataset.touched)f.value='jpg'}
   $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('run').textContent=t==='Edit PDF'?'Save edited PDF':'Create file';
@@ -1465,6 +1470,29 @@ async function addNumbers(file){
   });
   offer(await doc.save(),'pdf-hunter-numbered.pdf','application/pdf');
 }
+async function deletePages(file){
+  const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),total=doc.getPageCount();
+  if(!$('range').value.trim())throw Error('Type the pages to remove, for example 2,4-5.');
+  const gone=[...new Set(pages($('range').value,total))].sort((a,b)=>b-a);
+  if(gone.length>=total)throw Error('That removes every page. Keep at least one.');
+  gone.forEach(i=>doc.removePage(i));
+  offer(await doc.save(),'pdf-hunter-pages-removed.pdf','application/pdf');
+}
+// Watermark: one word, turned 45 degrees, centred on every page (also on turned pages).
+async function watermark(file){
+  const text=$('wm-text').value.trim();if(!text)throw Error('Type the word to write on the pages.');
+  const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),font=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  try{font.widthOfTextAtSize(text,10)}catch(e){throw Error('Use English letters and numbers only.')}
+  const [r,g,b]=$('wm-col').value.split(',').map(Number),op=+$('wm-op').value,rel=+$('wm-size').value;
+  doc.getPages().forEach(page=>{
+    const box=page.getCropBox(),turn=((page.getRotation().angle%360)+360)%360,sw=turn%180?box.height:box.width,sh=turn%180?box.width:box.height;
+    let size=Math.min(sw,sh)*rel*1.6;const maxW=Math.min(sw,sh)*1.15;
+    if(font.widthOfTextAtSize(text,size)>maxW)size=size*maxW/font.widthOfTextAtSize(text,size);
+    const w=font.widthOfTextAtSize(text,size),h=size*.7,a=(45+turn)*Math.PI/180,cx=box.x+box.width/2,cy=box.y+box.height/2;
+    page.drawText(text,{x:cx-(w/2)*Math.cos(a)+(h/2)*Math.sin(a),y:cy-(w/2)*Math.sin(a)-(h/2)*Math.cos(a),size,font,color:PDFLib.rgb(r,g,b),opacity:op,rotate:PDFLib.degrees(45+turn)});
+  });
+  offer(await doc.save(),'pdf-hunter-watermark.pdf','application/pdf');
+}
 // Turn each page into a picture in a new PDF (used to unlock, and to rescue damaged files).
 async function redraw(pdf){
   if(pdf.numPages>100)throw Error('The limit is 100 pages.');
@@ -1711,6 +1739,8 @@ $('run').onclick=async()=>{
   try{
     if(current==='PDF to Word')await toWord(f[0]);
     else if(current==='Page numbers')await addNumbers(f[0]);
+    else if(current==='Delete pages')await deletePages(f[0]);
+    else if(current==='Watermark PDF')await watermark(f[0]);
     else if(current==='Scan to PDF')await scanToPDF();
     else if(current==='Unlock PDF')await unlockPDF(f[0]);
     else if(current==='Repair PDF')await repairPDF(f[0]);
