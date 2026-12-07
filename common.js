@@ -314,3 +314,13 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     buttons.forEach(b => b.disabled = false);
   };
 })();
+
+// Visit counter (GoatCounter): counts page visits only, uses no cookies, never sees your files.
+(function () {
+  if (!/(^|\.)pdfhunterr\.com$/.test(location.hostname)) return;
+  const g = document.createElement('script');
+  g.async = true;
+  g.dataset.goatcounter = 'https://pdfhunterr.goatcounter.com/count';
+  g.src = 'https://gc.zgo.at/count.js';
+  document.head.appendChild(g);
+})();
