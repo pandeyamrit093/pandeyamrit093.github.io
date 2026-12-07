@@ -1,5 +1,5 @@
 // PDF Hunter app: keeps the pages and the PDF tools available without internet.
-const CACHE = 'pdf-hunter-v6';
+const CACHE = 'pdf-hunter-v7';
 const FILES = ['./', 'index.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js'];
 // Code libraries the tools need. The main ones are saved when the app is installed.
 const LIBS = [
