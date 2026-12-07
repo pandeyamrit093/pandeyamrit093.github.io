@@ -2,6 +2,8 @@
 // Feedback reaches this Gmail address through the free FormSubmit service (no account needed by visitors).
 const FEEDBACK_EMAIL = 'crouter90@gmail.com';
 // Visitors who have GitHub can post a public issue on this project instead.
+// Put your Ko-fi or Buy Me a Coffee link between the quotes to show a Support button. Leave it empty to hide it.
+const DONATE_URL = '';
 const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github.io/issues/new';
 (() => {
   const style = document.createElement('style');
@@ -21,6 +23,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #feedback input[type=file]{display:block;width:100%;max-width:100%;margin:2px 0 0;font:inherit;font-size:13px;min-height:0;padding:0;background:none;border:0;color:#17262a}
   #feedback .fb-hint{font-weight:400;color:#4d5f63}
   #feedback button{margin-top:0;background:#e4572e;color:#fff;border:0;border-radius:99px;padding:.45em 1.2em;font:600 .95rem Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
+  #made-by a{color:#ffc857}
   #made-by{display:block;margin:24px auto 0;padding:0 16px;text-align:center;color:#e8f1ef;font:600 15px/1.5 Figtree,system-ui,sans-serif}
   #feedback .fb-ways{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
   #feedback .fb-ways button{display:inline-flex;align-items:center;gap:8px}
@@ -99,7 +102,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
       <small id="fb-note" role="status"></small>
     </div>
   </form>
-  <footer id="made-by">© 2026 Amrit Pandey</footer>`);
+  <footer id="made-by">© 2026 Amrit Pandey &middot; <a href="privacy.html">Privacy</a>${DONATE_URL ? ' &middot; <a href="' + DONATE_URL + '" target="_blank" rel="noopener">Support PDF HunterR</a>' : ''}</footer>`);
   // Three dots then the logo, top left. The dots open every service in a side column.
   const groups = {
     'Compress': ['Compress PDF', 'Compress image'],
@@ -118,7 +121,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
+    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><a href="privacy.html">Privacy</a>' + (DONATE_URL ? '<a href="' + DONATE_URL + '" target="_blank" rel="noopener">Support PDF HunterR</a>' : '') + '<button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
