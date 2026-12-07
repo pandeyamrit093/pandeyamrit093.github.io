@@ -72,6 +72,19 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #share-shade{position:fixed;inset:0;background:#0009;z-index:55}
   #menu #install-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#e4572e;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
+
+  /* Dark mode: darker cards, menus and panels. Documents (PDF pages, signature pad) stay white. */
+  html[data-theme=dark]{--bg:#070d0f;--paper:#172226;--ink:#e8f1ef;--light:#d4e0dd}
+  html[data-theme=dark] #top{background:#05090a}
+  html[data-theme=dark] #finder,html[data-theme=dark] #menu,html[data-theme=dark] #share,html[data-theme=dark] .ih-box,html[data-theme=dark] #install-note{background:#172226;color:#e8f1ef}
+  html[data-theme=dark] #menu a,html[data-theme=dark] #find-results a,html[data-theme=dark] #menu #menu-close{color:#e8f1ef}
+  html[data-theme=dark] #menu h3{background:#2a3a3f;color:#ffc857;border-left-color:#e4572e}
+  html[data-theme=dark] #finder input,html[data-theme=dark] #share .msg{background:#0d1518;color:#e8f1ef;border-color:#5b7077}
+  html[data-theme=dark] #share .x{background:#2a3a3f;color:#e8f1ef}
+  html[data-theme=dark] #share-note{color:#ff9a7a}
+  html[data-theme=dark] #feedback small{color:#a9bbb8}
+  html[data-theme=dark] #menu #share-menu{background:#2a3a3f}
+  #theme-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#ffc857;color:#17262a;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #menu[hidden],#shade[hidden]{display:none}
   #feedback small{display:block;margin-top:6px;color:#4d5f63;font-size:12.5px;line-height:1.35}
   #feedback .fb-foot{grid-column:1/-1}
@@ -106,6 +119,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   // Three dots then the logo, top left. The dots open every service in a side column.
   const groups = {
     'Compress': ['Compress PDF', 'Compress image'],
+    'Image tools': ['Resize image', 'Convert image'],
     'Organise': ['Merge PDF', 'Split PDF', 'Rotate pages', 'Reorder pages', 'Page numbers', 'Repair PDF'],
     'Convert to PDF': ['Scan to PDF', 'JPG to PDF', 'Word to PDF', 'Excel to PDF', 'PowerPoint to PDF'],
     'Convert from PDF': ['PDF to JPG', 'PDF to Word', 'PDF to Excel', 'PDF to PowerPoint', 'PDF to Markdown'],
@@ -121,7 +135,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><a href="privacy.html">Privacy</a>' + (DONATE_URL ? '<a href="' + DONATE_URL + '" target="_blank" rel="noopener">Support PDF HunterR</a>' : '') + '<button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
+    '<h3>More</h3><button type="button" id="theme-menu"></button><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="apps.html">App Downloads</a><a href="about.html">About me</a><a href="privacy.html">Privacy</a>' + (DONATE_URL ? '<a href="' + DONATE_URL + '" target="_blank" rel="noopener">Support PDF HunterR</a>' : '') + '<button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
@@ -238,7 +252,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     n.textContent = text; n.hidden = false; clearTimeout(n.t); n.t = setTimeout(() => { n.hidden = true; }, 9000);
   }
   // Search button: finds a tool or page by name or by what it does.
-  const words = {'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
+  const words = {'Resize image': 'photo picture smaller bigger width height pixels', 'Convert image': 'photo picture jpg png webp change format', 'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
   const all = [...document.querySelectorAll('#menu a')].map(a => ({name: a.textContent, href: a.getAttribute('href'), key: (a.textContent + ' ' + (words[a.textContent] || '')).toLowerCase()}));
   const add = (name, href) => { const a = document.createElement('a'); a.textContent = name; a.href = href; $id('find-results').append(a); };
   const show = () => {
@@ -319,6 +333,20 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
 })();
 
 // Visit counter (GoatCounter): counts page visits only, uses no cookies, never sees your files.
+
+// Dark mode: remembered on this device only.
+(function () {
+  const get = () => { try { return localStorage.getItem('pdfh-theme'); } catch (e) { return null; } };
+  const set = v => { try { localStorage.setItem('pdfh-theme', v); } catch (e) {} };
+  const apply = v => {
+    document.documentElement.setAttribute('data-theme', v);
+    const b = document.getElementById('theme-menu'); if (b) b.textContent = v === 'dark' ? '☀ Back to normal look' : '☾ Dark mode';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = v === 'dark' ? '#05090a' : '#0b2529';
+  };
+  apply(get() === 'dark' ? 'dark' : 'light');
+  const b = document.getElementById('theme-menu');
+  if (b) b.onclick = () => { const v = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; set(v); apply(v); };
+})();
 (function () {
   if (!/(^|\.)pdfhunterr\.com$/.test(location.hostname)) return;
   const g = document.createElement('script');

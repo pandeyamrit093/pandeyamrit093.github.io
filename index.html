@@ -66,7 +66,7 @@ button{font:inherit;cursor:pointer}
 #tools{max-width:960px;margin:auto;padding:32px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
-.icon{display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
+.icon{color:var(--ink);display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
 #form-box{max-width:850px;overflow-x:auto}.fin{position:absolute;box-sizing:border-box;margin:0!important;padding:0 3px!important;background:rgba(255,236,140,.6);border:1px solid #e4572e;border-radius:2px;color:#111;font-family:Arial,Helvetica,sans-serif;min-height:0;line-height:1;width:auto}.fin:focus{outline:2px solid #e4572e;background:#fff8d0}textarea.fin{resize:none;line-height:1.15;padding-top:2px!important}.fin.tick{padding:0!important;background:rgba(255,236,140,.6);accent-color:#e4572e}select.fin{padding:0 1px!important;background:#f4e8a8}@media(max-width:700px){#form-box .epage{min-width:620px}}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}#scan-undo,#scan-cam{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em;margin:2px 0}#scan-cam{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700;padding:.5em 1.2em}#cam{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column}#cam[hidden]{display:none}#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}#cam .bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:12px;background:#111;flex-wrap:wrap}#cam button{border:0;border-radius:99px;padding:.7em 1.4em;font-size:17px;font-weight:700;background:#fff;color:#111}#cam #cam-snap{background:#0f766e;color:#fff}#cam #cam-note{color:#fff;text-align:center;padding:6px;font-size:15px}
 #etools #add-text{background:var(--cover);color:#fff;border-color:var(--cover)}#etools #add-text[aria-pressed="true"]{background:var(--gold);color:#17262a}
 #editor{max-width:850px}
@@ -127,7 +127,7 @@ button{font:inherit;cursor:pointer}
     <div class="book">
     <div class="page">
       <p class="line step" style="--d:2.8s"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
-      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>23 tools. Free. No sign-up.</span></p>
+      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>25 tools. Free. No sign-up.</span></p>
       <p class="line step" style="--d:4.2s"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
       <p class="line step" style="--d:4.9s"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
       <p class="line offline" style="--d:5.6s"><a href="app.html">&#8595; Install the app to work offline</a></p>
@@ -150,6 +150,7 @@ button{font:inherit;cursor:pointer}
     <input type="text" id="range" placeholder="Pages, e.g. 1-3,5" aria-label="Pages to keep">
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
+    <div id="img-row" hidden><label id="rs-row">Size <select id="rs-mode"><option value="w">Width in pixels</option><option value="p">Percent of original</option></select> <input type="number" id="rs-val" value="1200" min="1" max="10000"></label> <label id="fmt-row">Save as <select id="img-fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label> <label id="sharp-row">Sharpness <select id="pdf-scale"><option value="1.4">Small file</option><option value="2" selected>Normal</option><option value="3">Very sharp</option></select></label></div>
     <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
     <div id="num-row" hidden><label>Place <select id="num-spot"><option value="0.5,0">Bottom centre</option><option value="1,0">Bottom right</option><option value="0,0">Bottom left</option><option value="0.5,1">Top centre</option><option value="1,1">Top right</option></select></label><label>Start at <input type="number" id="num-start" value="1" min="0"></label></div>
     <div id="scan-row" hidden><p><button type="button" id="scan-cam" class="primary">&#128247; Open camera</button> <span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-undo">Remove last photo</button> <button type="button" id="scan-clear">Remove all photos</button></p><input type="file" id="scan-native" accept="image/*" capture="environment" hidden><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label> <label><input type="checkbox" id="scan-crop" checked> Find the page and cut the table away (auto-crop)</label></div>
@@ -212,7 +213,7 @@ const live={
  'Merge PDF':{accept:'.pdf',multi:true,help:'Choose two or more PDFs. They join in the order listed by your file picker.'},
  'Split PDF':{accept:'.pdf',help:'Choose a PDF and type the pages you want to keep.'},
  'JPG to PDF':{accept:'.jpg,.jpeg,.png',multi:true,help:'Choose JPG or PNG images. Each becomes one page.'},
- 'PDF to JPG':{accept:'.pdf',help:'Choose a PDF. You get one JPG for each page.'},
+ 'PDF to JPG':{accept:'.pdf',help:'Choose a PDF. You get one picture for each page. Pick JPG or PNG, and how sharp.'},
  'Rotate pages':{accept:'.pdf',help:'Choose a PDF and how far to turn it. Every page is rotated.'},
  'Reorder pages':{accept:'.pdf',help:'Choose a PDF and type every page number in the new order, for example 3,1,2.'},
  'Word to PDF':{accept:'.docx',help:'Best for simple .docx files: text, headings, lists, tables and pictures. Layout may differ from Word, headers and footers are left out, and text in the PDF cannot be selected. Check the result before using it.'},
@@ -225,15 +226,19 @@ const live={
  'Edit PDF':{accept:'.pdf',help:'Click a line to change it: delete, type or select words. Each line is edited on its own and text does not move to the next line. A similar font is used. Old words are covered, not erased from the file, so do not use this to hide private information.'},
  'Sign PDF':{accept:'.pdf',help:'Choose a PDF, then draw your signature or pick a picture of it. Drag it to the right place on the page. This is not a certified digital signature.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
+ 'Resize image':{accept:'image/*',multi:true,help:'Choose pictures. Make them smaller or bigger by width or percent. The shape stays the same. Nothing is uploaded.'},
+ 'Convert image':{accept:'image/*',multi:true,help:'Change pictures to JPG, PNG or WebP. Transparent areas turn white when you pick JPG.'},
  'Compress PDF':{accept:'.pdf',help:'Best for scanned PDFs. Pages become pictures, so text can no longer be selected, searched or clicked.'}};
 // Each tool gets a small drawing: pages and labels showing what goes in and what comes out.
-const KIND={PDF:'#d64533',DOC:'#2b66c4',XLS:'#1f8a50',PPT:'#e07b1f',JPG:'#8a4fc0'};
+const KIND={PNG:'#1c9aa8',PDF:'#d64533',DOC:'#2b66c4',XLS:'#1f8a50',PPT:'#e07b1f',JPG:'#8a4fc0'};
 const drawPage=(x,y,k,w=22,h=28)=>`<path d="M${x} ${y}h${w-7}l7 7v${h-7}h-${w}z" fill="#fff" stroke="${KIND[k]}" stroke-width="2"/><rect x="${x-2}" y="${y+h-14}" width="${w+4}" height="11" rx="2" fill="${KIND[k]}"/><text x="${x+w/2}" y="${y+h-5.5}" font-size="8.5" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff">${k}</text>`;
-const line=(d,c='#17262a',w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const line=(d,c='currentColor',w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const becomes=(a,b)=>drawPage(3,6,a)+line('M30 20h10M36 15l5 5-5 5')+drawPage(47,6,b);
 const ICONS={
  'Compress PDF':drawPage(25,6,'PDF')+line('M5 20h12M12 15l5 5-5 5M67 20H55M60 15l-5 5 5 5'),
  'Compress image':drawPage(25,6,'JPG')+line('M5 20h12M12 15l5 5-5 5M67 20H55M60 15l-5 5 5 5'),
+ 'Resize image':drawPage(25,6,'JPG')+line('M5 12v10M5 12h10M5 12l9 9M67 34V24M67 34H57M67 34l-9-9'),
+ 'Convert image':becomes('JPG','PNG'),
  'Merge PDF':drawPage(3,2,'PDF',18,19)+drawPage(3,26,'PDF',18,19)+line('M27 13q10 0 14 10M27 33q10 0 14-10M36 23h7M39 19l4 4-4 4')+drawPage(48,9,'PDF'),
  'Split PDF':drawPage(3,9,'PDF')+line('M29 23q6 0 14-10M29 23q6 0 14 10M38 13h6v6M38 33h6v-6')+drawPage(49,2,'PDF',18,19)+drawPage(49,26,'PDF',18,19),
  'Rotate pages':drawPage(14,10,'PDF')+line('M43 12a13 13 0 1 1-1 21M43 25l-2 8 8 2'),
@@ -242,17 +247,18 @@ const ICONS={
  'PDF to JPG':becomes('PDF','JPG'),'PDF to Word':becomes('PDF','DOC'),'PDF to Excel':becomes('PDF','XLS'),'PDF to PowerPoint':becomes('PDF','PPT'),
  'Edit PDF':drawPage(18,6,'PDF')+line('M44 33l2-8 15-15 6 6-15 15-8 2M57 14l6 6'),
  'Sign PDF':drawPage(8,6,'PDF')+line('M34 32q8-20 11-12t-3 12q8-12 12-7t4 4q4 0 9-5')+line('M34 38h33','#e4572e',1.5),
- 'Protect PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="#17262a"/>'+line('M45 22v-5a6 6 0 0 1 12 0v5')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>'};
+ 'Protect PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="currentColor"/>'+line('M45 22v-5a6 6 0 0 1 12 0v5')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>'};
 const icon=t=>`<svg class="icon" viewBox="0 0 72 46" aria-hidden="true">${ICONS[t]}</svg>`;
  Object.assign(ICONS,{
  'Page numbers':drawPage(25,6,'PDF')+line('M8 14v14M5 17l3-3M55 15q8-4 8 2t-9 11h10'),
  'Scan to PDF':line('M4 14V7h8M30 14V7h-8M4 32v7h8M30 32v7h-8M8 23h18')+line('M34 23h8M39 19l4 4-4 4')+drawPage(48,9,'PDF'),
- 'Unlock PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="#17262a"/>'+line('M45 22v-5a6 6 0 0 1 12-2')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>',
- 'Repair PDF':drawPage(14,6,'PDF')+line('M43 38l14-14M57 24a7 7 0 0 0 8-9l-5 5-5-5 5-5a7 7 0 0 0-9 8','#17262a',3.5),
- 'PDF to Markdown':drawPage(3,6,'PDF')+line('M30 20h10M36 15l5 5-5 5')+'<rect x="46" y="9" width="24" height="22" rx="3" fill="#17262a"/><text x="58" y="25" font-size="14" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff">#</text>',
+ 'Unlock PDF':drawPage(14,6,'PDF')+'<rect x="40" y="22" width="22" height="17" rx="3" fill="currentColor"/>'+line('M45 22v-5a6 6 0 0 1 12-2')+'<circle cx="51" cy="30" r="2.5" fill="#ffc857"/>',
+ 'Repair PDF':drawPage(14,6,'PDF')+line('M43 38l14-14M57 24a7 7 0 0 0 8-9l-5 5-5-5 5-5a7 7 0 0 0-9 8','currentColor',3.5),
+ 'PDF to Markdown':drawPage(3,6,'PDF')+line('M30 20h10M36 15l5 5-5 5')+'<rect x="46" y="9" width="24" height="22" rx="3" fill="#3b5158"/><text x="58" y="25" font-size="14" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff">#</text>',
  'Fill PDF form':drawPage(10,6,'PDF')+line('M40 12h26v8H40zM40 28h8v8h-8zM53 32h13')+line('M41 32l2 2 5-6','#e4572e')});
 const groups={
  'Compress':['Compress PDF','Compress image'],
+ 'Image tools':['Resize image','Convert image'],
  'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages','Page numbers','Repair PDF'],
  'Convert to PDF':['Scan to PDF','JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown'],
@@ -280,6 +286,8 @@ function pick(t){
   $('pass-row').hidden=t!=='Protect PDF'&&t!=='Unlock PDF';$('pass2').hidden=t==='Unlock PDF';$('pass').value=$('pass2').value='';
   $('num-row').hidden=t!=='Page numbers';$('scan-row').hidden=t!=='Scan to PDF';$('form-box').hidden=t!=='Fill PDF form';shots=[];showShots();openForm();
   $('level-row').hidden=!t.startsWith('Compress');
+  {const R=t==='Resize image',C=t==='Convert image',P=t==='PDF to JPG';$('img-row').hidden=!(R||C||P);$('rs-row').hidden=!R;$('sharp-row').hidden=!P;$('fmt-row').hidden=!(R||C||P);
+   const f=$('img-fmt');f.options[2].hidden=P;if(P&&f.value==='webp')f.value='jpg';if(R&&!f.dataset.touched)f.value='jpg'}
   $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('run').textContent=t==='Edit PDF'?'Save edited PDF':'Create file';
   $('pad-box').hidden=t!=='Sign PDF';$('page').value=1;$('sigfile').value='';resetSign();openEditor();
   $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
@@ -313,6 +321,21 @@ async function compressImage(file,q){
   c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
   const blob=await jpg(c,q);offerSmaller(blob,blob.size,file,'jpg','image/jpeg');
+}
+async function resizeConvert(file,resize){
+  let img;try{img=await createImageBitmap(file)}catch(e){throw Error(file.name+' is not a picture this browser can read.')}
+  let w=img.width,h=img.height;
+  if(resize){
+    const val=+$('rs-val').value;if(!(val>0))throw Error('Type a size bigger than 0.');
+    const k=$('rs-mode').value==='p'?val/100:val/img.width;w=Math.max(1,Math.round(img.width*k));h=Math.max(1,Math.round(img.height*k));
+    if(w*h>64e6)throw Error('That size is too big for a phone. Try a smaller one.');
+  }
+  const fmt=$('img-fmt').value,type={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[fmt],c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';if(fmt==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(img,0,0,w,h);
+  const blob=await new Promise(r=>c.toBlob(r,type,.92));
+  if(!blob||blob.type!==type)throw Error('This browser cannot save '+fmt.toUpperCase()+'. Pick JPG or PNG.');
+  const line=document.createElement('p');line.textContent=file.name+': '+img.width+'x'+img.height+' → '+w+'x'+h+' ('+kb(blob.size)+')';$('out').append(line);
+  offer(blob,file.name.replace(/\.[^.]+$/,'')+(resize?'-'+w+'px':'-converted')+'.'+fmt,type);
 }
 async function compressPDF(file,q){
   const doc=await openPDF(file);
@@ -1701,17 +1724,20 @@ $('run').onclick=async()=>{
     else if(current==='PDF to PowerPoint')await toSlides(f[0]);
     else if(current==='Edit PDF')await saveEdits();
     else if(current==='Sign PDF')await sign(f[0]);
-    else if(current==='Compress image'){
+    else if(current==='Resize image'||current==='Convert image'){
+      for(const file of f)await resizeConvert(file,current==='Resize image');
+    }else if(current==='Compress image'){
       for(const file of f)await compressImage(file,+$('level').value);
     }else if(current==='Compress PDF'){
       await compressPDF(f[0],+$('level').value);
     }else if(current==='PDF to JPG'){
       const doc=await openPDF(f[0]);
       for(let i=1;i<=doc.numPages;i++){
-        const p=await doc.getPage(i),v=p.getViewport({scale:2}),c=document.createElement('canvas');
+        const p=await doc.getPage(i),v=p.getViewport({scale:+$('pdf-scale').value}),c=document.createElement('canvas');
         c.width=v.width;c.height=v.height;
         await p.render({canvas:c,viewport:v}).promise;
-        offer(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),'page-'+i+'.jpg','image/jpeg');
+        const png=$('img-fmt').value==='png';
+        offer(await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.92)),'page-'+i+(png?'.png':'.jpg'),png?'image/png':'image/jpeg');
       }
     }else{
       const {PDFDocument}=PDFLib,out=await PDFDocument.create();
