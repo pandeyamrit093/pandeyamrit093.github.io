@@ -3,7 +3,7 @@
 const FEEDBACK_EMAIL = 'crouter90@gmail.com';
 // Visitors who have GitHub can post a public issue on this project instead.
 // Put your Ko-fi or Buy Me a Coffee link between the quotes to show a Support button. Leave it empty to hide it.
-const DONATE_URL = '';
+const DONATE_URL = 'https://ko-fi.com/pdfhunterr';
 const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github.io/issues/new';
 (() => {
   const style = document.createElement('style');
