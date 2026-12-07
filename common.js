@@ -35,14 +35,16 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #top{position:fixed;top:0;left:0;right:0;height:var(--top);display:flex;justify-content:flex-start;align-items:center;gap:max(10px,1vw);padding:0 max(10px,1vw);box-sizing:border-box;margin:0;background:#0b2529;box-shadow:0 2px 10px #0006;z-index:25}
   #brand{display:flex;align-items:center;gap:max(10px,.8vw);color:#fbfaf4;text-decoration:none;font:700 max(30px,2.6vw)/1 Fraunces,Georgia,serif;white-space:nowrap}
   #brand svg{width:max(52px,4.2vw);height:max(52px,4.2vw)}#brand b{color:#ffc857}
+  .rr{display:inline-grid;place-items:center;width:1.02em;height:1.02em;margin-left:.14em;vertical-align:.04em;background:#e4572e;color:#fff;font:800 .78em/1 Fraunces,Georgia,serif;font-style:normal;border-radius:.24em;transform:rotate(-7deg);box-shadow:0 .08em .3em #0007,inset 0 -.08em 0 #0003;-webkit-text-fill-color:#fff}
   #top #dots{background:none;border:0;color:#fbfaf4;font:700 max(42px,3.6vw)/1 system-ui,sans-serif;width:max(48px,4.2vw);height:max(56px,4.8vw);min-height:0;margin:0;padding:0;cursor:pointer;border-radius:8px;flex:none}
   #top #find{margin:0 0 0 max(8px,.6vw);flex:none;display:flex;align-items:center;gap:8px;background:#ffc857;color:#17262a;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto}
   #top #install{margin:0 0 0 auto;flex:none;display:flex;align-items:center;gap:8px;background:#e4572e;color:#fff;border:0;border-radius:99px;height:max(46px,3.6vw);min-height:0;padding:0 max(13px,1.2vw);font:600 max(16px,1.2vw)/1 Figtree,system-ui,sans-serif;cursor:pointer;width:auto;white-space:nowrap}
   #top #install i{font-style:normal}
   #top #install svg{width:max(20px,1.6vw);height:max(20px,1.6vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #install-help{position:fixed;inset:0;background:#0009;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}#install-help[hidden]{display:none}.ih-box{background:#fbfaf4;color:#17262a;border-radius:14px;padding:22px;width:clamp(320px,34vw,620px);max-width:100%;max-height:100%;overflow-y:auto;box-shadow:0 10px 40px #000a;font:max(16px,1.05vw)/1.5 Figtree,system-ui,sans-serif}.ih-box h2{margin:0 0 10px;font:700 max(21px,1.5vw)/1.2 Fraunces,Georgia,serif}.ih-box ol{margin:0 0 10px;padding-left:1.3em}.ih-box li{margin:0 0 7px}.ih-link{margin:0 0 12px;font-size:.9em;color:#4b5f63;word-break:break-all}.ih-row{display:flex;gap:10px}.ih-row button{flex:1;min-height:48px;border:0;border-radius:10px;font:700 1em Figtree,system-ui,sans-serif;background:#e4572e;color:#fff;cursor:pointer}#ih-close{background:#0b2529}
   #install-note{position:fixed;top:calc(var(--top) + 8px);right:10px;left:10px;max-width:24rem;margin-left:auto;background:#fbfaf4;color:#17262a;padding:12px 16px;border-radius:12px;box-shadow:0 4px 18px #0007;font:max(16px,1.1vw)/1.45 Figtree,system-ui,sans-serif;z-index:40}
   #find svg{width:max(22px,1.7vw);height:max(22px,1.7vw);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
-  @media(max-width:480px){#find span{display:none}#top #install{padding:0 10px;font-size:15px;gap:5px}#top #install i{font-style:normal}#brand{font-size:21px;gap:6px}#brand svg{width:40px;height:40px}#top{gap:6px;padding:0 8px}#top #dots{width:38px;font-size:36px}#top #find{padding:0 12px;margin-left:0}}
+  @media(max-width:480px){#find span{display:none}#top #install{padding:0 10px;font-size:15px;gap:5px}#top #install i{font-style:normal}#brand{font-size:20px;gap:5px}#brand svg{width:40px;height:40px}#top{gap:6px;padding:0 8px}#top #dots{width:38px;font-size:36px}#top #find{padding:0 12px;margin-left:0}}
   @media(max-width:400px){#top #install i{display:none}}
   #finder{position:fixed;top:var(--top);right:0;width:min(max(380px,32vw),100vw);max-height:calc(100vh - var(--top));overflow-y:auto;background:#fbfaf4;padding:12px;box-sizing:border-box;z-index:26;box-shadow:0 8px 20px #0007;border-radius:0 0 0 10px;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;text-align:left}
   #finder[hidden]{display:none}
@@ -55,14 +57,14 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   #menu a{display:block;padding:8px 0;color:#17262a;text-decoration:none;font:max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;background:none;border:0}
   #menu a:hover{color:#e4572e}
   #menu #share-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#17262a;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
-  #share{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30rem,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fbfaf4;color:#17262a;border-radius:14px;padding:18px;box-shadow:0 10px 40px #000a;z-index:60;font:16px/1.45 Figtree,system-ui,sans-serif}
-  #share h2{margin:0 0 6px;font:700 1.3rem Fraunces,Georgia,serif}
-  #share .msg{margin:0 0 12px;padding:10px 12px;background:#fff;border:1px solid #cfd6d4;border-radius:10px;font-size:.95rem;overflow-wrap:anywhere}
-  #share .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #share .grid a,#share .grid button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 10px;border:0;border-radius:10px;color:#fff;font:600 1rem Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;margin:0;text-align:center}
+  #share{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(340px,36vw,680px);max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-y:auto;background:#fbfaf4;color:#17262a;border-radius:14px;padding:22px;box-shadow:0 10px 40px #000a;z-index:60;font:max(16px,1.05vw)/1.45 Figtree,system-ui,sans-serif;zoom:1}
+  #share h2{margin:0 0 8px;font:700 max(22px,1.6vw) Fraunces,Georgia,serif}
+  #share .msg{margin:0 0 14px;padding:12px 14px;background:#fff;border:1px solid #cfd6d4;border-radius:10px;font-size:max(15px,1vw);overflow-wrap:anywhere}
+  #share .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #share .grid a,#share .grid button{display:flex;align-items:center;justify-content:center;min-height:max(50px,3.2vw);padding:10px 12px;border:0;border-radius:12px;color:#fff;font:600 max(16px,1.1vw) Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;margin:0;text-align:center}
   #share .grid .wide{grid-column:1/-1}
   #share .x{position:absolute;top:8px;right:10px;width:40px;height:40px;min-height:0;border:0;border-radius:50%;background:#e9ecea;color:#17262a;font-size:1.4rem;cursor:pointer;margin:0;padding:0}
-  #share-note{margin:10px 0 0;font-size:.9rem;min-height:1.3em;color:#9c3012}
+  #share-note{margin:12px 0 0;font-size:max(14px,.95vw);min-height:1.3em;color:#9c3012}
   #share-shade{position:fixed;inset:0;background:#0009;z-index:55}
   #menu #install-menu{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#e4572e;color:#fff;border:0;border-radius:99px;font:600 max(17px,1.2vw)/1.4 Figtree,system-ui,sans-serif;cursor:pointer;min-height:0}
   #menu #menu-close{display:block;margin:0 0 0 auto;background:none;border:0;font-size:30px;line-height:1;color:#17262a;cursor:pointer;width:44px;height:44px;min-height:0;padding:0}
@@ -119,7 +121,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
-    <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b></span></a>
+    <a id="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><span>PDF <b>Hunter</b><i class="rr" aria-label="capital R">R</i></span></a>
     <button type="button" id="install" aria-label="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Install<i> app</i></span></button>
     <button type="button" id="find" aria-label="Search" aria-expanded="false" aria-controls="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>Search</span></button>
   </header>
@@ -128,7 +130,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   <div id="share-shade" hidden></div>
   <div id="share" role="dialog" aria-modal="true" aria-labelledby="share-h" hidden>
     <button type="button" class="x" id="share-close" aria-label="Close">&times;</button>
-    <h2 id="share-h">Share PDF Hunter</h2>
+    <h2 id="share-h">Share PDF HunterR</h2>
     <p class="msg" id="share-msg"></p>
     <div class="grid" id="share-grid"></div>
     <p id="share-note" role="status"></p>
@@ -145,7 +147,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   $id('menu-close').onclick = $id('shade').onclick = () => menu(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$id('menu').hidden) menu(false); });
   // Share box: a ready message and one tap to each app.
-  const SHARE_URL = 'https://pdfhunterr.com/', SHARE_TEXT = 'PDF Hunter: free PDF tools. Your files never leave your device.', SHARE_SUBJECT = 'Try PDF Hunter: free PDF tools';
+  const SHARE_URL = 'https://pdfhunterr.com/', SHARE_TEXT = 'PDF HunterR (with a capital R): free PDF tools. Your files never leave your device.', SHARE_SUBJECT = 'Try PDF HunterR: free PDF tools';
   const enc = encodeURIComponent, both = SHARE_TEXT + ' ' + SHARE_URL;
   const shareNote = t => { $id('share-note').textContent = t; };
   const SHARE_LINKS = [
@@ -169,7 +171,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     const mk = (tag, label, color, cls) => { const e = document.createElement(tag); e.textContent = label; e.style.background = color; if (cls) e.className = cls; return e; };
     if (navigator.share) {
       const b = mk('button', 'Share with my phone apps', '#e4572e', 'wide'); b.type = 'button';
-      b.onclick = () => navigator.share({title: 'PDF Hunter', text: SHARE_TEXT, url: SHARE_URL}).catch(() => {});
+      b.onclick = () => navigator.share({title: 'PDF HunterR', text: SHARE_TEXT, url: SHARE_URL}).catch(() => {});
       grid.append(b);
     }
     for (const [name, color, href] of SHARE_LINKS) {
@@ -196,13 +198,36 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   const doInstall = async () => {
     if (matchMedia('(display-mode: standalone)').matches) return installNote('PDF Hunter is already installed on this phone.');
     if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
-    installNote(/iphone|ipad|ipod/i.test(navigator.userAgent)
-      ? 'On iPhone: open this page in Safari, tap the Share button, then "Add to Home Screen".'
-      : 'Open your browser menu (the three dots) and tap "Install app" or "Add to Home screen".');
+    installHelp();
   };
   window.installApp = doInstall;
   $id('install').onclick = doInstall;
   $id('install-menu').onclick = () => { menu(false); doInstall(); };
+  function installHelp() {
+    const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), android = /android/i.test(ua);
+    const inApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|WhatsApp|Snapchat|TikTok|Twitter|LinkedInApp|; wv\)/i.test(ua);
+    let title = 'Install PDF HunterR', steps;
+    if (inApp) {
+      title = 'Open in your real browser first';
+      steps = ['You are inside another app (like Messenger or Facebook). Installing does not work here.', 'Tap the three dots or the "..." button at the top or bottom.', 'Tap "Open in browser" (or "Open in Chrome" / "Open in Safari").', 'Then press Install app again.'];
+    } else if (ios) {
+      steps = ['Use Safari (the blue compass). Chrome or Messenger will not work on some iPhones.', 'Tap the Share button (a square with an arrow going up).', 'Scroll down and tap "Add to Home Screen".', 'Tap "Add". The PDF HunterR icon is now on your screen.'];
+    } else if (android) {
+      steps = ['Open this page in Chrome.', 'Tap the three dots (top right).', 'Tap "Install app". If you only see "Add to Home screen", tap that instead.', 'Tap "Install". The PDF HunterR icon is now on your screen.', 'Still nothing? Close Chrome fully, open pdfhunterr.com again, wait 5 seconds, and try again.'];
+    } else {
+      steps = ['Use Chrome or Edge.', 'Look at the right end of the address bar for a small install icon (a screen with a down arrow) and click it.', 'Or open the three dots menu and click "Install PDF HunterR" (or "Save and share" then "Install page as app").', 'Safari on Mac: File menu, then "Add to Dock".'];
+    }
+    let h = $id('install-help');
+    if (!h) { h = document.createElement('div'); h.id = 'install-help'; document.body.appendChild(h); }
+    h.innerHTML = '<div class="ih-box" role="dialog" aria-modal="true" aria-label="How to install"><h2></h2><ol></ol><p class="ih-link"></p><div class="ih-row"><button type="button" id="ih-copy">Copy link</button><button type="button" id="ih-close">Close</button></div></div>';
+    h.querySelector('h2').textContent = title;
+    steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; h.querySelector('ol').append(li); });
+    h.querySelector('.ih-link').textContent = 'Link: https://pdfhunterr.com/';
+    h.hidden = false;
+    $id('ih-close').onclick = () => { h.hidden = true; };
+    h.onclick = e => { if (e.target === h) h.hidden = true; };
+    $id('ih-copy').onclick = async () => { try { await navigator.clipboard.writeText('https://pdfhunterr.com/'); $id('ih-copy').textContent = 'Link copied'; } catch (e) { $id('ih-copy').textContent = 'Copy it by hand'; } };
+  }
   function installNote(text) {
     let n = $id('install-note');
     if (!n) { n = document.createElement('div'); n.id = 'install-note'; document.body.appendChild(n); }

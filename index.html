@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF Hunter</title>
+<title>PDF HunterR</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
 <style>
 /* Layout: centred opening book, then a grouped grid of tools */
@@ -24,6 +24,16 @@ button{font:inherit;cursor:pointer}
 .front{background:var(--cover);border-radius:0 8px 8px 0;font:800 clamp(1.2rem,5vw,2.4rem) Fraunces,Georgia,serif;color:#fff}
 .back{background:var(--paper);color:var(--ink);transform:rotateY(180deg);border-radius:8px 0 0 8px;border-right:2px solid #0002}
 .word.line{font-size:clamp(1.7rem,8vw,3.4rem);font-weight:800;line-height:1;margin:0}
+.face.back{background:#0b2529;color:#fff;border-right:2px solid #0006}
+.blogo{width:34%;height:auto;margin-bottom:6%}
+.word.line b{color:#ffc857}
+.word.line{color:#fff;display:block}
+.page .line.step{display:flex;align-items:center;gap:.7em;margin:.5em 0;font-weight:500}
+.step .n{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--cover);color:#fff;font:800 .95em/1 Fraunces,Georgia,serif;box-shadow:0 .15em .4em #0004}
+.step:nth-of-type(2) .n{background:#e08a1e}.step:nth-of-type(3) .n{background:#2f8f83}.step:nth-of-type(4) .n{background:#0b2529}
+.page .line.offline{margin-top:.9em}
+.line.offline a{display:inline-block;background:var(--cover);color:#fff;font-weight:700;padding:.45em 1em;border-radius:99px;text-decoration:none;box-shadow:0 .2em .5em #0004}
+
 .line{clip-path:inset(0 100% 0 0);animation:write .8s steps(18) forwards;animation-delay:var(--d);margin:.35em 0;font-size:clamp(.75rem,2.6vw,1.05rem)}
 #go{background:var(--gold);color:var(--ink);border:0;border-radius:99px;padding:.8em 2.6em;font-weight:600;font-size:1.2rem;opacity:0;visibility:hidden;animation:show .5s 6.2s forwards}
 /* Large screens: the book and its writing scale with the window; phones keep their layout. */
@@ -101,15 +111,15 @@ button{font:inherit;cursor:pointer}
   <svg id="mess" aria-hidden="true"></svg>
     <div class="book">
     <div class="page">
-      <p class="line" style="--d:2.8s">Your files <b>never leave your device.</b></p>
-      <p class="line" style="--d:3.5s">23 tools. Free. No sign-up.</p>
-      <p class="line" style="--d:4.2s">Merge. Edit. Sign. Convert. Compress.</p>
-      <p class="line" style="--d:4.9s"><strong>Hunt down every PDF problem.</strong></p>
-      <p class="line" style="--d:5.6s"><a href="app.html" style="color:#9c3012;font-weight:700">Install the app to work offline.</a></p>
+      <p class="line step" style="--d:2.8s"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
+      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>23 tools. Free. No sign-up.</span></p>
+      <p class="line step" style="--d:4.2s"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
+      <p class="line step" style="--d:4.9s"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
+      <p class="line offline" style="--d:5.6s"><a href="app.html">&#8595; Install the app to work offline</a></p>
     </div>
     <div class="flip">
       <div class="face front">PDF</div>
-      <div class="face back"><h1 class="word line" style="--d:1.9s">PDF<br>Hunter</h1></div>
+      <div class="face back"><svg class="blogo" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><h1 class="word line" style="--d:1.9s">PDF<br><b>Hunter</b><i class="rr" aria-label="capital R">R</i></h1></div>
     </div>
   </div>
   <button id="go">Let's Go</button>
@@ -1186,13 +1196,36 @@ function editBox(holder,line){
   // Squeeze or stretch slightly so the box covers the same width as the original words.
   if(line.width){const k=Number(holder.style.getPropertyValue('--k'))||1,w=el.offsetWidth;if(w){const squeeze=Math.max(.8,Math.min(1.25,line.width*k/w));el.style.transform=`scaleX(${squeeze})`;el.style.minWidth=`calc(${line.width/squeeze}px * var(--k))`}}
 }
+// Scanned pages (a JPG inside a PDF) have no real text, so the words are read from the picture (OCR).
+const OCRJS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let ocrWorker=null,ocrLabel='';
+async function ocrPage(page,base,v,job){
+  if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=OCRJS;sc.onload=ok;sc.onerror=()=>no(Error('The word reader could not load. Check your internet and try again.'));document.head.append(sc)});
+  if(!ocrWorker)ocrWorker=await Tesseract.createWorker('eng',1,{logger:m=>{if(job===editJob&&m&&m.progress!=null)$('msg').textContent=ocrLabel+' '+Math.round(m.progress*100)+'%'}});
+  const big=page.getViewport({scale:Math.min(3,2200/base.width)}),c=document.createElement('canvas');c.width=big.width;c.height=big.height;
+  await page.render({canvas:c,viewport:big}).promise;
+  const {data}=await ocrWorker.recognize(c,{},{blocks:true});
+  let lines=data.lines;
+  if(!lines)lines=(data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
+  const k=v.width/big.width,out=[];
+  for(const l of lines){
+    const text=(l.text||'').replace(/\s+/g,' ').trim();
+    if(!text||(l.confidence!=null&&l.confidence<35))continue;
+    const b=l.bbox,x0=b.x0*k,y0=b.y0*k,x1=b.x1*k,y1=b.y1*k,h=y1-y0;
+    if(h<5||x1-x0<5)continue;
+    let base_y=y1-h*.2;const bl=l.baseline;
+    if(bl&&bl.has_baseline!==false&&bl.y1!=null){const yy=((bl.y0+bl.y1)/2)*k;if(yy>y0+h*.5&&yy<=y1)base_y=yy}
+    out.push({text,x0,y0,x1,y1,base:base_y});
+  }
+  return out;
+}
 async function openEditor(){
   const file=$('files').files[0],job=++editJob,box=$('editor');
   edit=null;box.textContent='';adding=false;$('add-text').setAttribute('aria-pressed','false');
   if(current!=='Edit PDF'||!file)return;
   $('msg').textContent='Opening the PDF…';
   try{
-    const pdf=await openPDF(file),lines=[],holders=[];let found=0;
+    const pdf=await openPDF(file),lines=[],holders=[];let found=0,read=0,ocrError='';
     if(pdf.numPages>30)throw Error('The editor can open up to 30 pages. Split the PDF first.');
     for(let n=1;n<=pdf.numPages;n++){
       const page=await pdf.getPage(n),base=page.getViewport({scale:1}),v=page.getViewport({scale:Math.min(2,1400/base.width)});
@@ -1207,6 +1240,17 @@ async function openEditor(){
       if(page.rotate%360){label.textContent+=' (rotated page: it cannot be edited)';continue}
       holders.push({holder,n,v,base});
       const g=c.getContext('2d',{willReadFrequently:true});
+      if(!content.items.some(t=>t.str&&t.str.trim())){
+        ocrLabel='Page '+n+' is a picture. Reading its words…';$('msg').textContent=ocrLabel+' (the first time can take a minute)';
+        let got=[];
+        try{got=await ocrPage(page,base,v,job)}catch(e){ocrError=e.message}
+        if(job!==editJob)return;
+        for(const r of got){
+          const wv=r.x1-r.x0,hv=r.y1-r.y0,size=Math.max(6,Math.min(48,hv/v.scale*.8)),col=colours(g,r.x0,r.y0,wv,hv),[px,py]=v.convertToPdfPoint(r.x0,r.base);
+          const line={page:n,x:px,y:py,width:wv/v.scale,styles:[{family:'sans',bold:false,italic:false,size,ink:col.ink}],runs:[{style:0,text:r.text}],paper:col.paper,left:r.x0/v.width*100,top:(r.base-size*.92*v.scale)/v.height*100};
+          editBox(holder,line);lines.push(line);found++;read++;
+        }
+      }
       for(const raw of linesOf(content.items)){
         const styles=[],runs=[];let paper;
         for(const p of raw.parts){
@@ -1234,8 +1278,9 @@ async function openEditor(){
       };
     }
     edit={file,lines};
-    $('msg').textContent=found?'Click any line to change it.':'No text was found. This may be a scanned PDF. You can still add new text.';
+    $('msg').textContent=found?'Click any line to change it.'+(read?' Some words were read from a picture, so check them for small mistakes.':''):(ocrError?ocrError+' You can still add new text.':'No text was found. You can still add new text.');
   }catch(e){if(job===editJob)$('msg').textContent='Could not open the PDF. '+e.message}
+  finally{if(ocrWorker){const w=ocrWorker;ocrWorker=null;w.terminate().catch(()=>{})}}
 }
 async function saveEdits(){
   if(!edit)throw Error('Wait for the PDF to open.');

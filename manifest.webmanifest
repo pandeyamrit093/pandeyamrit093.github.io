@@ -1,7 +1,8 @@
 {
-  "name": "PDF Hunter",
-  "short_name": "PDF Hunter",
+  "name": "PDF HunterR",
+  "short_name": "PDF HunterR",
   "description": "Free PDF and file tools: merge, split, compress, convert, edit and sign.",
+  "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
