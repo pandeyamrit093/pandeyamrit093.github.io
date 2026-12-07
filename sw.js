@@ -1,5 +1,5 @@
 // PDF Hunter app: keeps the pages and the PDF tools available without internet.
-const CACHE = 'pdf-hunter-v4';
+const CACHE = 'pdf-hunter-v6';
 const FILES = ['./', 'index.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js'];
 // Code libraries the tools need. The main ones are saved when the app is installed.
 const LIBS = [
@@ -29,7 +29,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // Own pages: newest copy when online, saved copy when offline.
-  e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); } return r; })
-    .catch(() => caches.match(req, {ignoreSearch: true}).then(hit => hit || caches.match('index.html'))));
+  // Own pages: newest copy when online, saved copy when offline. Always answer with something, never with nothing.
+  e.respondWith((async () => {
+    try {
+      const r = await fetch(req);
+      if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)).catch(() => {}); }
+      return r;
+    } catch (err) {
+      const hit = (await caches.match(req, {ignoreSearch: true})) || (req.mode === 'navigate' && ((await caches.match('index.html')) || (await caches.match('./'))));
+      return hit || new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:20px system-ui;padding:24px"><h2>No internet</h2><p>PDF HunterR could not load. Check your internet and <a href="">try again</a>.</p>', {status: 503, headers: {'content-type': 'text/html'}});
+    }
+  })());
 });

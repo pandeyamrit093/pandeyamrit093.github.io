@@ -67,7 +67,7 @@ button{font:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tool{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:4px 16px 4px 4px;padding:18px;font-weight:600}
 .icon{display:block;width:72px;height:46px;margin-bottom:10px}#name .icon{display:inline-block;vertical-align:middle;margin:0 12px 0 0}
-#form-box{max-width:850px;overflow-x:auto}.fin{position:absolute;box-sizing:border-box;margin:0!important;padding:0 3px!important;background:rgba(255,236,140,.6);border:1px solid #e4572e;border-radius:2px;color:#111;font-family:Arial,Helvetica,sans-serif;min-height:0;line-height:1;width:auto}.fin:focus{outline:2px solid #e4572e;background:#fff8d0}textarea.fin{resize:none;line-height:1.15;padding-top:2px!important}.fin.tick{padding:0!important;background:rgba(255,236,140,.6);accent-color:#e4572e}select.fin{padding:0 1px!important;background:#f4e8a8}@media(max-width:700px){#form-box .epage{min-width:620px}}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}
+#form-box{max-width:850px;overflow-x:auto}.fin{position:absolute;box-sizing:border-box;margin:0!important;padding:0 3px!important;background:rgba(255,236,140,.6);border:1px solid #e4572e;border-radius:2px;color:#111;font-family:Arial,Helvetica,sans-serif;min-height:0;line-height:1;width:auto}.fin:focus{outline:2px solid #e4572e;background:#fff8d0}textarea.fin{resize:none;line-height:1.15;padding-top:2px!important}.fin.tick{padding:0!important;background:rgba(255,236,140,.6);accent-color:#e4572e}select.fin{padding:0 1px!important;background:#f4e8a8}@media(max-width:700px){#form-box .epage{min-width:620px}}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}#scan-undo,#scan-cam{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em;margin:2px 0}#scan-cam{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700;padding:.5em 1.2em}#cam{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column}#cam[hidden]{display:none}#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}#cam .bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:12px;background:#111;flex-wrap:wrap}#cam button{border:0;border-radius:99px;padding:.7em 1.4em;font-size:17px;font-weight:700;background:#fff;color:#111}#cam #cam-snap{background:#0f766e;color:#fff}#cam #cam-note{color:#fff;text-align:center;padding:6px;font-size:15px}
 #etools #add-text{background:var(--cover);color:#fff;border-color:var(--cover)}#etools #add-text[aria-pressed="true"]{background:var(--gold);color:#17262a}
 #editor{max-width:850px}
 #edit-help{margin:0 0 12px;padding-left:1.3em;font-size:.95em}
@@ -152,8 +152,9 @@ button{font:inherit;cursor:pointer}
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
     <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
     <div id="num-row" hidden><label>Place <select id="num-spot"><option value="0.5,0">Bottom centre</option><option value="1,0">Bottom right</option><option value="0,0">Bottom left</option><option value="0.5,1">Top centre</option><option value="1,1">Top right</option></select></label><label>Start at <input type="number" id="num-start" value="1" min="0"></label></div>
-    <div id="scan-row" hidden><p><span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-clear">Remove all photos</button></p><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label></div>
+    <div id="scan-row" hidden><p><button type="button" id="scan-cam" class="primary">&#128247; Open camera</button> <span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-undo">Remove last photo</button> <button type="button" id="scan-clear">Remove all photos</button></p><input type="file" id="scan-native" accept="image/*" capture="environment" hidden><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label></div>
     <div id="form-box" hidden></div>
+    <div id="cam" hidden role="dialog" aria-label="Camera"><div id="cam-note">Put the page flat, in good light. Press Take photo.</div><video id="cam-video" playsinline muted autoplay></video><div class="bar"><button type="button" id="cam-cancel">Close</button><button type="button" id="cam-snap">Take photo</button><button type="button" id="cam-done">Done</button></div></div>
     <div id="edit-box" hidden>
       <ol id="edit-help"><li>Click on a line of the PDF.</li><li>Select the words you want to change. Press <b>Backspace</b> to delete them, or just type.</li><li>Use the tools to change the font, size, bold, italic, underline, colour or highlight.</li><li>Press <b>+ Add text</b>, then click on the page where the new words should go.</li></ol>
       <div id="etools" role="toolbar" aria-label="Text tools">
@@ -203,7 +204,7 @@ async function openPDF(file){
 }
 const live={
  'Page numbers':{accept:'.pdf',help:'Write a number on every page.'},
- 'Scan to PDF':{accept:'image/*',multi:true,help:'Take a photo of each page, or choose photos. Add them one at a time or together, in page order.'},
+ 'Scan to PDF':{accept:'image/*',multi:true,help:'Press Open camera and take a photo of each page, or choose photos from your phone. Add them in page order.'},
  'Unlock PDF':{accept:'.pdf',help:'Remove the password from your own PDF. You must know the password. Pages become pictures, so text can no longer be selected.'},
  'Repair PDF':{accept:'.pdf',help:'Tries to rebuild a damaged PDF. Badly damaged files cannot be recovered. Check every page.'},
  'PDF to Markdown':{accept:'.pdf',help:'Saves the text as a Markdown file, with larger text as headings. Tables and pictures are not kept.'},
@@ -1488,6 +1489,34 @@ async function toMarkdown(file){
 let shots=[];
 const showShots=()=>$('scan-count').textContent=shots.length?shots.length+' photo'+(shots.length>1?'s':'')+' added':'No photos yet';
 $('scan-clear').onclick=()=>{shots=[];$('files').value='';clearOut();showShots()};
+// Camera scan: live camera, many pages in a row. Falls back to the phone camera app if the browser blocks the live camera.
+let camStream=null;
+const camStop=()=>{if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam-video').srcObject=null;$('cam').hidden=true};
+function camNative(){$('scan-native').value='';$('scan-native').click()}
+$('scan-native').onchange=()=>{const f=[...$('scan-native').files];if(!f.length)return;shots.push(...f);clearOut();showShots();$('msg').textContent='Photo added. Press Open camera for the next page, or Make PDF.'};
+$('scan-cam').onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camNative();return}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false});
+    const v=$('cam-video');v.srcObject=camStream;$('cam').hidden=false;try{await v.play()}catch(e){}
+    $('cam-note').textContent=shots.length?shots.length+' photo'+(shots.length>1?'s':'')+' taken. Next page, then Take photo.':'Put the page flat, in good light. Press Take photo.';
+  }catch(e){camStop();$('msg').textContent='The live camera did not start. Opening your phone camera instead.';camNative()}
+};
+$('cam-cancel').onclick=camStop;
+$('cam-done').onclick=()=>{camStop();clearOut();showShots();$('msg').textContent=shots.length?'Press Make PDF when all pages are added.':''};
+$('cam-snap').onclick=()=>{
+  const v=$('cam-video');if(!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  c.toBlob(b=>{
+    if(!b)return;
+    shots.push(new File([b],'camera-'+(shots.length+1)+'.jpg',{type:'image/jpeg'}));showShots();
+    $('cam-note').textContent=shots.length+' photo'+(shots.length>1?'s':'')+' taken. Next page, then Take photo. Press Done at the end.';
+    v.style.opacity='.3';setTimeout(()=>v.style.opacity='',120);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+  },'image/jpeg',.92);
+};
+$('scan-undo').onclick=()=>{shots.pop();clearOut();showShots()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cam').hidden)camStop()});
+
 async function scanToPDF(){
   const out=await PDFLib.PDFDocument.create();
   for(const f of shots){
