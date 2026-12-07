@@ -127,7 +127,7 @@ button{font:inherit;cursor:pointer}
     <div class="book">
     <div class="page">
       <p class="line step" style="--d:2.8s"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
-      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>34 tools. Free. No sign-up.</span></p>
+      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>35 tools. Free. No sign-up.</span></p>
       <p class="line step" style="--d:4.2s"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
       <p class="line step" style="--d:4.9s"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
       <p class="line offline" style="--d:5.6s"><a href="app.html">&#8595; Install the app to work offline</a></p>
@@ -156,6 +156,7 @@ button{font:inherit;cursor:pointer}
     <div id="ri-row" hidden><label>Turn <select id="ri-turn"><option value="0">Do not turn</option><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label> <label>Flip <select id="ri-flip"><option value="none">No flip</option><option value="h">Left to right</option><option value="v">Top to bottom</option></select></label></div>
     <div id="bw-row" hidden><label>Look <select id="bw-mode"><option value="gray">Grey (like a black and white photo)</option><option value="bw">Black and white (like a photocopy)</option></select></label></div>
     <div id="ap-row" hidden><label>Place <select id="ap-pos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option><option value="c">Centre</option></select></label> <label>Size <select id="ap-size"><option value="0.12">Small</option><option value="0.2" selected>Medium</option><option value="0.35">Large</option><option value="0.6">Very large</option></select></label> <label>Pages <select id="ap-pages"><option value="all">Every page</option><option value="first">First page only</option></select></label></div>
+    <div id="rd-row" hidden><p style="margin:0 0 6px"><b>Hide these:</b></p><label><input type="checkbox" id="rd-mail" checked> Email addresses</label><br><label><input type="checkbox" id="rd-phone" checked> Phone numbers</label><br><label><input type="checkbox" id="rd-num" checked> Long numbers (9 digits or more: IDs, cards, accounts)</label><br><label>Also these words <input type="text" id="rd-words" placeholder="Names or words, separated by commas" style="width:min(100%,24em)"></label></div>
     <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
     <div id="num-row" hidden><label>Place <select id="num-spot"><option value="0.5,0">Bottom centre</option><option value="1,0">Bottom right</option><option value="0,0">Bottom left</option><option value="0.5,1">Top centre</option><option value="1,1">Top right</option></select></label><label>Start at <input type="number" id="num-start" value="1" min="0"></label></div>
     <div id="scan-row" hidden><p><button type="button" id="scan-cam" class="primary">&#128247; Open camera</button> <span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-undo">Remove last photo</button> <button type="button" id="scan-clear">Remove all photos</button></p><input type="file" id="scan-native" accept="image/*" capture="environment" hidden><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label> <label><input type="checkbox" id="scan-crop" checked> Find the page and cut the table away (auto-crop)</label></div>
@@ -212,6 +213,7 @@ const live={
  'Page numbers':{accept:'.pdf',help:'Write a number on every page.'},
  'Black and white PDF':{accept:'.pdf',help:'Makes every page grey, or pure black and white like a photocopy. Pages become pictures, so text can no longer be selected. Good for saving ink.'},
  'Add picture to PDF':{accept:'.pdf,image/*',multi:true,help:'Choose one PDF and one picture (a logo, stamp or photo) together. Pick where it goes and how big.'},
+ 'Redact PDF':{accept:'.pdf',help:'Finds private details (emails, phone numbers, long ID or card numbers, or words you type) and covers them with black boxes for good. Pages with black boxes become pictures, so the hidden words cannot be copied back. Check every page after. Scanned pages cannot be searched.'},
  'Crop PDF':{accept:'.pdf',help:'Cuts the empty edges off every page. Type how many percent to cut from each side. The words and pictures inside are not changed.'},
  'Remove PDF info':{accept:'.pdf',help:'Clears hidden details inside the PDF: title, author, subject, keywords, the program that made it, and dates. The pages are not changed.'},
  'PDF to text':{accept:'.pdf',help:'Saves the words of the PDF in a plain .txt file. Scanned pages have no text to copy. Use Image to text for those.'},
@@ -267,6 +269,7 @@ const icon=t=>`<svg class="icon" viewBox="0 0 72 46" aria-hidden="true">${ICONS[
  Object.assign(ICONS,{
  'Black and white PDF':drawPage(25,6,'PDF')+'<circle cx="12" cy="23" r="7" fill="currentColor"/><path d="M12 16a7 7 0 0 1 0 14z" fill="#fff" stroke="currentColor" stroke-width="2"/>'+line('M60 18h8M60 24h8M60 30h8'),
  'Add picture to PDF':drawPage(14,6,'PDF')+'<rect x="42" y="18" width="24" height="18" rx="3" fill="#8a4fc0"/><circle cx="49" cy="25" r="3" fill="#ffc857"/>'+line('M44 34l8-7 5 4 5-4','#fff',2),
+ 'Redact PDF':drawPage(25,6,'PDF')+'<rect x="28" y="14" width="18" height="4" fill="currentColor"/><rect x="28" y="21" width="14" height="4" fill="currentColor"/>'+line('M8 14l8 8M16 14l-8 8M56 25l8 8M64 25l-8 8','#d64533',3),
  'Crop PDF':drawPage(25,6,'PDF')+line('M16 12v22h10M50 12v22H40M12 16h10M54 16H44','#e4572e',3),
  'Remove PDF info':drawPage(14,6,'PDF')+line('M44 14h22M44 22h22M44 30h22')+line('M40 36l28-26','#d64533',3.5),
  'PDF to text':drawPage(3,6,'PDF')+line('M30 20h10M36 15l5 5-5 5')+line('M47 12h22M47 20h22M47 28h14'),
@@ -285,7 +288,7 @@ const groups={
  'Organise':['Merge PDF','Split PDF','Rotate pages','Reorder pages','Delete pages','Crop PDF','Page numbers','Repair PDF'],
  'Convert to PDF':['Scan to PDF','JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown','PDF to text'],
- 'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Add picture to PDF','Watermark PDF','Remove PDF info','Protect PDF','Unlock PDF']};
+ 'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Redact PDF','Add picture to PDF','Watermark PDF','Remove PDF info','Protect PDF','Unlock PDF']};
 for(const [g,items] of Object.entries(groups)){
   const h=document.createElement('h2');h.textContent=g;
   const grid=document.createElement('div');grid.className='grid';
@@ -308,7 +311,7 @@ function pick(t){
   $('turn-row').hidden=t!=='Rotate pages';
   $('pass-row').hidden=t!=='Protect PDF'&&t!=='Unlock PDF';$('pass2').hidden=t==='Unlock PDF';$('pass').value=$('pass2').value='';
   $('num-row').hidden=t!=='Page numbers';$('scan-row').hidden=t!=='Scan to PDF';$('form-box').hidden=t!=='Fill PDF form';shots=[];showShots();openForm();
-  $('level-row').hidden=!t.startsWith('Compress');$('wm-row').hidden=t!=='Watermark PDF';$('crop-row').hidden=t!=='Crop PDF';$('bw-row').hidden=t!=='Black and white PDF';$('ap-row').hidden=t!=='Add picture to PDF';$('ri-row').hidden=t!=='Rotate image';
+  $('level-row').hidden=!t.startsWith('Compress');$('wm-row').hidden=t!=='Watermark PDF';$('crop-row').hidden=t!=='Crop PDF';$('rd-row').hidden=t!=='Redact PDF';$('bw-row').hidden=t!=='Black and white PDF';$('ap-row').hidden=t!=='Add picture to PDF';$('ri-row').hidden=t!=='Rotate image';
   {const R=t==='Resize image',C=t==='Convert image',P=t==='PDF to JPG';$('img-row').hidden=!(R||C||P);$('rs-row').hidden=!R;$('sharp-row').hidden=!P;$('fmt-row').hidden=!(R||C||P);
    const f=$('img-fmt');f.options[2].hidden=P;if(P&&f.value==='webp')f.value='jpg';if(R&&!f.dataset.touched)f.value='jpg'}
   $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('run').textContent=t==='Edit PDF'?'Save edited PDF':'Create file';
@@ -1591,6 +1594,72 @@ async function addPicture(files){
   });
   offer(await doc.save(),'pdf-hunter-with-picture.pdf','application/pdf');
 }
+// Redact PDF: finds private text, then rebuilds those pages as pictures with black boxes burned in.
+async function redactPDF(file){
+  const esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),kinds=[];
+  if($('rd-mail').checked)kinds.push(['email',/[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi]);
+  if($('rd-phone').checked)kinds.push(['phone',/\+?\(?\d[\d\s().-]{6,}\d/g,m=>{const n=m.replace(/\D/g,'').length;return n>=8&&n<=15&&/[\s().+-]/.test(m)}]);
+  if($('rd-num').checked)kinds.push(['number',/\d(?:[ -]?\d){8,18}/g]);
+  const words=$('rd-words').value.split(',').map(w=>w.trim()).filter(Boolean);
+  if(words.length)kinds.push(['word',new RegExp(words.map(esc).join('|'),'gi')]);
+  if(!kinds.length)throw Error('Tick at least one thing to hide, or type a word.');
+  const pdf=await openPDF(file),src=await PDFLib.PDFDocument.load(await file.arrayBuffer()),out=await PDFLib.PDFDocument.create();
+  const count={},hitPages=[],thumbs=[],mctx=document.createElement('canvas').getContext('2d');let noText=0;
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i),base=page.getViewport({scale:1}),sc=Math.min(2.2,2200/base.width),vp=page.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    await page.render({canvas:c,viewport:vp}).promise;
+    const items=(await page.getTextContent()).items.filter(t=>t.str&&t.transform);
+    if(!items.some(t=>t.str.trim()))noText++;
+    // Group pieces into lines, remember which piece each letter came from.
+    const rows=[];
+    for(const t of items.slice().sort((a,b)=>b.transform[5]-a.transform[5])){
+      const row=rows.find(r=>Math.abs(r.y-t.transform[5])<(Math.abs(t.transform[3])||8)*.35);
+      if(row)row.items.push(t);else rows.push({y:t.transform[5],items:[t]});
+    }
+    const boxes=[];
+    for(const row of rows){
+      let text='';const map=[];
+      let end=null;
+      for(const t of row.items.sort((a,b)=>a.transform[4]-b.transform[4])){
+        const size=Math.abs(t.transform[3])||8;
+        if(end!==null&&t.transform[4]-end>size*.18&&!/\s$/.test(text)){text+=' ';map.push(null)}
+        for(let k=0;k<t.str.length;k++)map.push([t,k]);text+=t.str;end=t.transform[4]+t.width;
+      }
+      const mark=[];
+      for(const [name,re,ok] of kinds){
+        re.lastIndex=0;let m;
+        while((m=re.exec(text))){if(!m[0]){re.lastIndex++;continue}if(ok&&!ok(m[0]))continue;const a0=m.index,b0=m.index+m[0].length;if(!mark.some(z=>a0<z[1]&&b0>z[0]))count[name]=(count[name]||0)+1;mark.push([a0,b0])}
+      }
+      for(const [a,b] of mark){
+        const per=new Map();
+        for(let k=a;k<b;k++){const e=map[k];if(!e)continue;const r=per.get(e[0])||[e[1],e[1]];r[0]=Math.min(r[0],e[1]);r[1]=Math.max(r[1],e[1]);per.set(e[0],r)}
+        for(const [t,[k0,k1]] of per){
+          // Letters differ in width. Measure them, and also divide evenly, then cover both guesses so no letter peeks out.
+          const hh=Math.abs(t.transform[3])||8,w=t.width;let fam='';try{fam=page.commonObjs.get(t.fontName).loadedName||''}catch(e){}
+          mctx.font='100px '+(fam?'"'+fam+'",':'')+'Arial,Helvetica,sans-serif';
+          const tot=mctx.measureText(t.str).width||1,f0=mctx.measureText(t.str.slice(0,k0)).width/tot,f1=mctx.measureText(t.str.slice(0,k1+1)).width/tot;
+          const n=t.str.length,u0=Math.min(f0,k0/n),u1=Math.max(f1,(k1+1)/n),x=t.transform[4]+w*u0,ww=w*(u1-u0),y=t.transform[5];
+          const [px,py]=vp.convertToViewportPoint(x,y),[qx,qy]=vp.convertToViewportPoint(x+ww,y+hh);
+          boxes.push([Math.min(px,qx)-sc*3.5-6,Math.min(py,qy)-3,Math.abs(qx-px)+sc*6+10,Math.abs(qy-py)*1.25+6]);
+        }
+      }
+    }
+    if(!boxes.length){const [cp]=await out.copyPages(src,[i-1]);out.addPage(cp);continue}
+    g.fillStyle='#000';for(const [x,y,w,h] of boxes)g.fillRect(x,y,w,h);
+    const img=await out.embedJpg(await (await jpg(c,.9)).arrayBuffer());
+    out.addPage([base.width,base.height]).drawImage(img,{x:0,y:0,width:base.width,height:base.height});
+    hitPages.push(i);
+    const th=document.createElement('canvas');th.width=Math.min(360,c.width);th.height=Math.round(c.height*th.width/c.width);th.getContext('2d').drawImage(c,0,0,th.width,th.height);thumbs.push(th);
+  }
+  const total=Object.values(count).reduce((a,b)=>a+b,0),label={email:'email',phone:'phone number',number:'long number',word:'word'};
+  const note=document.createElement('p');
+  if(!total){note.textContent='Nothing found to hide.'+(noText===pdf.numPages?' This PDF has no text to search. It looks scanned.':' Try typing the words you want to hide.');$('out').append(note);return}
+  note.textContent='Hidden: '+Object.entries(count).map(([k,v])=>v+' '+label[k]+(v>1?'s':'')).join(', ')+' on page'+(hitPages.length>1?'s ':' ')+hitPages.join(', ')+'.'+(noText?' '+noText+' page(s) have no searchable text and were not checked.':'')+' Look at every page before you share it.';
+  $('out').append(note);
+  for(const th of thumbs){th.style.cssText='display:inline-block;max-width:48%;margin:4px;border:1px solid #889;background:#fff';$('out').append(th)}
+  offer(await out.save(),'pdf-hunter-redacted.pdf','application/pdf');
+}
 // Remove PDF info: empties the hidden details (Info and XMP) without touching the pages.
 async function removeInfo(file){
   const {PDFName}=PDFLib,doc=await PDFLib.PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false});
@@ -1866,6 +1935,7 @@ $('run').onclick=async()=>{
     else if(current==='Page numbers')await addNumbers(f[0]);
     else if(current==='Delete pages')await deletePages(f[0]);
     else if(current==='Crop PDF')await cropPDF(f[0]);
+    else if(current==='Redact PDF')await redactPDF(f[0]);
     else if(current==='Black and white PDF')await bwPDF(f[0]);
     else if(current==='Add picture to PDF')await addPicture(f);
     else if(current==='Remove PDF info')await removeInfo(f[0]);
