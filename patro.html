@@ -9,7 +9,7 @@
 <link rel="manifest" href="patro.webmanifest">
 <link rel="icon" href="patro-icon-192.png">
 <link rel="apple-touch-icon" href="patro-icon-192.png">
-<meta name="theme-color" content="#003893">
+<meta name="theme-color" content="#dc143c">
 <style>
 :root{--bg:#f5f6fa;--card:#fff;--ink:#14213d;--muted:#5b6679;--line:#dde1ea;--red:#c8102e;--blue:#003893;--soft:#e8eefc;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#172038;--ink:#eaeefb;--muted:#9aa6c2;--line:#2a3556;--red:#ff6b81;--blue:#7fa5ff;--soft:#1f2c52;--on:#0e1424}}
@@ -67,10 +67,32 @@ nav.tabs button{flex:1;border:0;background:none;padding:10px 2px 8px;font-size:.
 nav.tabs button svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button.on{color:var(--blue);font-weight:700}
 #inst{display:none}
+/* Nepal flag look: crimson red + blue border + white */
+:root{--flagred:#dc143c;--flagblue:#003893}
+header{background:var(--flagred);border-bottom:5px solid var(--flagblue);padding-top:calc(12px + env(safe-area-inset-top,0px))}
+header svg{width:26px;height:34px;flex:none;filter:drop-shadow(0 1px 2px #0005)}
+header h1{letter-spacing:.3px}
+#lang{border-color:#fff;font-weight:600}
+.card{border-top:3px solid var(--flagblue)}
+.btn.pri,.seg button.on{background:var(--flagblue);border-color:var(--flagblue);color:#fff}
+.nav b{color:var(--flagred)}
+.d.today{outline:3px solid var(--flagblue);background:#00389312}
+.d.sel{background:#dc143c1c}
+.d.hol{background:#dc143c1a;border-color:var(--flagred)}
+nav.tabs{border-top:4px solid var(--flagblue)}
+nav.tabs button.on{color:var(--flagred)}
+.res{background:#dc143c12;border-left:5px solid var(--flagred)}
+h2{color:var(--flagblue)}
+@media (prefers-color-scheme:dark){
+:root{--flagblue:#2f5fd0}
+.nav b{color:#ff6b81}h2{color:#9bb8ff}nav.tabs button.on{color:#ff6b81}
+.btn.pri,.seg button.on{background:#2f5fd0;color:#fff}
+.res{background:#dc143c2a}
+}
 </style>
 </head>
 <body>
-<header><img src="patro-icon-192.png" alt=""><h1>Patro Plus</h1><button id="inst" class="btn" type="button" style="min-height:34px;padding:4px 10px;font-size:.8rem" data-i="install">Install</button><button id="lang" type="button">नेपाली</button></header>
+<header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3.4 5.2 L18 13.4 H8.2 L18.4 28.6 H3.4 Z" fill="#fff" opacity="0"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg><h1>Patro Plus</h1><button id="inst" class="btn" type="button" style="min-height:34px;padding:4px 10px;font-size:.8rem" data-i="install">Install</button><button id="lang" type="button">नेपाली</button></header>
 <main>
 <section id="s-cal" class="on">
  <div class="card">
