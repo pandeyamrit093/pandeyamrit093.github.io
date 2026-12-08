@@ -63,7 +63,7 @@ td:last-child{text-align:right;font-weight:600}
 .seg button{flex:1;border:0;background:var(--card);padding:10px;cursor:pointer}
 .seg button.on{background:var(--blue);color:#fff}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0)}
-nav.tabs button{flex:1;border:0;background:none;padding:10px 2px 8px;font-size:.72rem;color:var(--muted);cursor:pointer}
+nav.tabs button{flex:1;border:0;background:none;padding:10px 2px 8px;font-size:.68rem;color:var(--muted);cursor:pointer}
 nav.tabs button svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button.on{color:var(--blue);font-weight:700}
 #inst{display:none}
@@ -101,6 +101,7 @@ h2{color:var(--flagblue)}
   <div id="info"></div>
   <div class="row" style="margin-top:10px"><button class="btn" id="tdy" data-i="today"></button></div>
  </div>
+ <div class="card"><h2 data-i="upT"></h2><ul class="hl" id="up"></ul></div>
  <div class="card"><h2 data-i="hols"></h2><ul class="hl" id="hl"></ul><p class="note" id="hnote"></p></div>
 </section>
 <section id="s-conv">
@@ -130,12 +131,25 @@ h2{color:var(--flagblue)}
   <p class="note" data-i="roomnote"></p>
  </div>
 </section>
+<section id="s-more">
+ <div class="card"><h2 data-i="numT"></h2>
+  <label data-i="numL"></label><input id="nw" type="text" inputmode="numeric" placeholder="1250000">
+  <div class="res" id="nwo"></div></div>
+ <div class="card"><h2 data-i="emiT"></h2>
+  <div class="row"><div><label data-i="loan"></label><input id="el" type="number" inputmode="decimal" value="1000000" step="any"></div><div><label data-i="rate"></label><input id="er" type="number" inputmode="decimal" value="11" step="any"></div><div><label data-i="years"></label><input id="ey" type="number" inputmode="decimal" value="10" step="any"></div></div>
+  <table id="eo"></table><p class="note" data-i="emiNote"></p></div>
+ <div class="card"><h2 data-i="vatT"></h2>
+  <div class="seg"><button id="v1" class="on" data-i="excl"></button><button id="v2" data-i="incl"></button></div>
+  <label data-i="amount"></label><input id="va" type="number" inputmode="decimal" value="1000" step="any">
+  <table id="vo"></table><p class="note" data-i="vatNote"></p></div>
+</section>
 </main>
 <nav class="tabs">
  <button data-t="cal" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="tCal"></span></button>
  <button data-t="conv"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span data-i="tConv"></span></button>
  <button data-t="land"><svg viewBox="0 0 24 24"><path d="M3 18l5-12 6 7 3-4 4 9z"/></svg><span data-i="tLand"></span></button>
  <button data-t="room"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-i="tRoom"></span></button>
+ <button data-t="more"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span data-i="tMore"></span></button>
 </nav>
 <script>
 const BS={2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],2020:[31,31,31,32,31,31,29,30,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],2062:[31,31,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30]};
@@ -217,11 +231,33 @@ function room(){const f=ru===1?1:3.280839895,l=(+$('rl').value||0)*f,w=(+$('rw')
   $('rr').innerHTML=[[t('floor'),fmt(fl)+' '+t('sqft')+' ('+fmt(fl/10.763910417)+' '+t('sqm')+')'],[t('wall'),fmt(wall)+' '+t('sqft')],[t('paintL'),fmt(Math.ceil(paint*10)/10)+' '+t('litre')],[t('tiles'),nd(tiles)+' '+t('pcs')],[t('carpet'),fmt(carpet)+' '+t('sqft')]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')}
 $('u1').onclick=()=>{ru=1;$('u1').classList.add('on');$('u2').classList.remove('on');room()};$('u2').onclick=()=>{ru=2;$('u2').classList.add('on');$('u1').classList.remove('on');room()};
 ['rl','rw','rh','rt','rwst','ro','rc'].forEach(i=>$(i).oninput=room);
+// more tools
+Object.assign(T.en,{tMore:'More',upT:'Coming holidays',numT:'Number to words',numL:'Type a number (English words)',emiT:'Loan and EMI',loan:'Loan (Rs)',rate:'Interest % a year',years:'Years',emi:'Monthly EMI',tint:'Total interest',tpay:'Total to pay',emiNote:'Estimate. Your bank may charge extra fees.',vatT:'VAT (13%)',excl:'Price without VAT',incl:'Price with VAT',base:'Price before VAT',vat:'VAT 13%',total:'Total price',vatNote:'Nepal VAT is 13%. Check with your seller.',today2:'Today',tmr:'Tomorrow',inN:'In {n} days',noUp:'No more holidays in the list.'});
+Object.assign(T.ne,{tMore:'थप',upT:'आउँदै गरेका बिदा',numT:'अङ्कलाई शब्दमा',numL:'अङ्क लेख्नुहोस् (अङ्ग्रेजी शब्द)',emiT:'ऋण र किस्ता (EMI)',loan:'ऋण (रु)',rate:'वार्षिक ब्याज %',years:'वर्ष',emi:'मासिक किस्ता',tint:'जम्मा ब्याज',tpay:'जम्मा तिर्नुपर्ने',emiNote:'अनुमान मात्र हो। बैंकले अरू शुल्क लिन सक्छ।',vatT:'भ्याट (१३%)',excl:'भ्याट बिनाको मूल्य',incl:'भ्याट सहितको मूल्य',base:'भ्याट अघिको मूल्य',vat:'भ्याट १३%',total:'जम्मा मूल्य',vatNote:'नेपालमा भ्याट १३% हो। बिक्रेतासँग जाँच गर्नुहोस्।',today2:'आज',tmr:'भोलि',inN:'{n} दिनमा',noUp:'सूचीमा अरू बिदा छैन।'});
+const O1=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],O2=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const w99=n=>n<20?O1[n]:O2[n/10|0]+(n%10?'-'+O1[n%10]:'');
+const w999=n=>(n>=100?O1[n/100|0]+' hundred'+(n%100?' ':''):'')+(n%100?w99(n%100):'');
+function words(n){if(n===0)return'zero';const s=[];for(const[v,nm]of[[1e7,'crore'],[1e5,'lakh'],[1e3,'thousand']]){if(n>=v){const q=Math.floor(n/v);s.push((q<1000?w999(q):words(q))+' '+nm);n%=v}}if(n>0)s.push(w999(n));return s.join(' ')}
+const rs=n=>nd(Math.round(n).toLocaleString('en-IN'));
+function num(){const d=$('nw').value.replace(/\D/g,'').slice(0,13);if(!d){$('nwo').textContent='';return}const n=+d;$('nwo').innerHTML='<b>'+nd(n.toLocaleString('en-IN'))+'</b><br>'+words(n)}
+function emi(){const P=+$('el').value||0,r=(+$('er').value||0)/1200,n=Math.round((+$('ey').value||0)*12);if(P<=0||n<=0){$('eo').innerHTML='';return}
+  const e=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n,tot=e*n;
+  $('eo').innerHTML=[[t('emi'),'Rs '+rs(e)],[t('tint'),'Rs '+rs(tot-P)],[t('tpay'),'Rs '+rs(tot)]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')}
+let vm=1;
+function vat(){const a=+$('va').value||0,b=vm===1?a:a/1.13,v=b*0.13;
+  $('vo').innerHTML=[[t('base'),'Rs '+nd(b.toFixed(2))],[t('vat'),'Rs '+nd(v.toFixed(2))],[t('total'),'Rs '+nd((b+v).toFixed(2))]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')}
+$('v1').onclick=()=>{vm=1;$('v1').classList.add('on');$('v2').classList.remove('on');vat()};$('v2').onclick=()=>{vm=2;$('v2').classList.add('on');$('v1').classList.remove('on');vat()};
+['nw'].forEach(i=>$(i).oninput=num);['el','er','ey'].forEach(i=>$(i).oninput=emi);$('va').oninput=vat;
+function upcoming(){const x=new Date(),t0=Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()),out=[];
+  Object.keys(HOL).forEach(y=>HOL[y].forEach(h=>{const dt=bs2ad(+y,h[0],h[1]),dd=Math.round((dt-t0)/DAY);if(dd>=0)out.push([dd,h,dt,+y])}));
+  out.sort((a,b)=>a[0]-b[0]);
+  $('up').innerHTML=out.length?out.slice(0,3).map(o=>'<li><span class="n">'+(o[0]===0?t('today2'):o[0]===1?t('tmr'):t('inN').replace('{n}',nd(o[0])))+'</span><span>'+(L==='ne'?o[1][3]:o[1][2])+'<div class="ad">'+adLabel(o[2])+' · '+mn(o[1][0])+' '+nd(o[1][1])+'</div></span></li>').join(''):'<li>'+t('noUp')+'</li>'}
+function more(){num();emi();vat();upcoming()}
 // tabs and language
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('s-'+b.dataset.t).classList.add('on');window.scrollTo(0,0)});
 function applyLang(){document.documentElement.lang=L==='ne'?'ne':'en';$('lang').textContent=L==='ne'?'English':'नेपाली';
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-  fillMonths();fillUnits();renderCal();conv();land();room()}
+  fillMonths();fillUnits();renderCal();conv();land();room();more()}
 $('lang').onclick=()=>{L=L==='ne'?'en':'ne';try{localStorage.setItem('patro-lang',L)}catch(e){}applyLang()};
 $('cy').value=tb.y;$('cm').value=tb.m;$('cd').value=tb.d;
 applyLang();
