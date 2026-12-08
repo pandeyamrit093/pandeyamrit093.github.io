@@ -17,7 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;padding-bottom:78px}
 header{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 header img{width:34px;height:34px;border-radius:8px}
-header h1{font-size:1.15rem;margin:0;flex:1}
+header h1{font-size:1.15rem;margin:0;flex:1;line-height:1.2}header h1 small{display:block;font-size:.72rem;font-weight:400;opacity:.92}canvas{width:100%;height:auto;border-radius:10px;touch-action:manipulation;background:#000;margin-top:8px}
 header a.back{color:#cfe0ff;font-size:.8rem;text-decoration:none}
 #lang{border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem}
 main{max-width:640px;margin:0 auto;padding:14px 14px 20px}
@@ -92,7 +92,7 @@ h2{color:var(--flagblue)}
 </style>
 </head>
 <body>
-<header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3.4 5.2 L18 13.4 H8.2 L18.4 28.6 H3.4 Z" fill="#fff" opacity="0"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg><h1>Patro Plus</h1><button id="inst" class="btn" type="button" style="min-height:34px;padding:4px 10px;font-size:.8rem" data-i="install">Install</button><button id="lang" type="button">नेपाली</button></header>
+<header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3.4 5.2 L18 13.4 H8.2 L18.4 28.6 H3.4 Z" fill="#fff" opacity="0"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg><h1>Patro Plus<small id="hd"></small></h1><button id="inst" class="btn" type="button" style="min-height:34px;padding:4px 10px;font-size:.8rem" data-i="install">Install</button><button id="lang" type="button">नेपाली</button></header>
 <main>
 <section id="s-cal" class="on">
  <div class="card">
@@ -132,6 +132,7 @@ h2{color:var(--flagblue)}
  </div>
 </section>
 <section id="s-more">
+ <div class="card"><h2 data-i="timeT"></h2><table id="tm"></table></div>
  <div class="card"><h2 data-i="numT"></h2>
   <label data-i="numL"></label><input id="nw" type="text" inputmode="numeric" placeholder="1250000">
   <div class="res" id="nwo"></div></div>
@@ -142,6 +143,28 @@ h2{color:var(--flagblue)}
   <div class="seg"><button id="v1" class="on" data-i="excl"></button><button id="v2" data-i="incl"></button></div>
   <label data-i="amount"></label><input id="va" type="number" inputmode="decimal" value="1000" step="any">
   <table id="vo"></table><p class="note" data-i="vatNote"></p></div>
+ <div class="card"><h2 data-i="ageT"></h2>
+  <div class="seg"><button id="a1" class="on">BS</button><button id="a2">AD</button></div>
+  <label data-i="born"></label><div class="row"><div><input id="ay" type="number" inputmode="numeric" placeholder="Year"></div><div><input id="am" type="number" inputmode="numeric" placeholder="Month"></div><div><input id="ad" type="number" inputmode="numeric" placeholder="Day"></div></div>
+  <table id="ao"></table></div>
+ <div class="card"><h2 data-i="btwT"></h2>
+  <div class="seg"><button id="b1" class="on">BS</button><button id="b2">AD</button></div>
+  <label data-i="from"></label><div class="row"><div><input id="fy" type="number" inputmode="numeric" placeholder="Year"></div><div><input id="fm" type="number" inputmode="numeric" placeholder="Month"></div><div><input id="fd" type="number" inputmode="numeric" placeholder="Day"></div></div><label data-i="to"></label><div class="row"><div><input id="gy" type="number" inputmode="numeric" placeholder="Year"></div><div><input id="gm" type="number" inputmode="numeric" placeholder="Month"></div><div><input id="gd" type="number" inputmode="numeric" placeholder="Day"></div></div>
+  <table id="bo"></table></div>
+ <div class="card"><h2 data-i="plotT"></h2>
+  <div class="row"><div><label data-i="len"></label><input id="pl" type="number" inputmode="decimal" value="40" step="any"></div><div><label data-i="wid"></label><input id="pw" type="number" inputmode="decimal" value="60" step="any"></div><div><label data-i="unit"></label><select id="pu"><option value="1">ft</option><option value="3.280839895">m</option></select></div></div>
+  <table id="po"></table></div>
+ <div class="card"><h2 data-i="digT"></h2><input id="dg" type="text" inputmode="numeric" placeholder="123 / १२३"><div class="res" id="dgo"></div></div>
+ <div class="card"><h2 data-i="paceT"></h2>
+  <div class="row"><div><label data-i="uwhat"></label><select id="ps"><option value="70" data-i="ps"></option><option value="26" data-i="pf"></option><option value="20" data-i="ph"></option><option value="45" data-i="pa"></option></select></div><div><label data-i="ulen"></label><input id="pc" type="number" inputmode="decimal" value="70" step="any"></div><div><label data-i="ucount"></label><input id="pn" type="number" inputmode="decimal" value="5" step="any"></div></div>
+  <div class="res" id="pr"></div><p class="note" data-i="paceNote"></p></div>
+ <div class="card"><h2 data-i="photoT"></h2>
+  <label data-i="refL"></label><select id="rf"><option value="85.6" data-i="rCard"></option><option value="297" data-i="rA4l"></option><option value="210" data-i="rA4s"></option></select>
+  <label data-i="pickP"></label><input id="pf" type="file" accept="image/*" capture="environment">
+  <p class="note" id="pmsg"></p><canvas id="pcv" width="10" height="10" style="display:none"></canvas>
+  <div class="res" id="pres" style="display:none"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="prst" type="button" data-i="again"></button></div>
+  <p class="note" data-i="photoNote"></p></div>
 </section>
 </main>
 <nav class="tabs">
@@ -253,13 +276,57 @@ function upcoming(){const x=new Date(),t0=Date.UTC(x.getFullYear(),x.getMonth(),
   out.sort((a,b)=>a[0]-b[0]);
   $('up').innerHTML=out.length?out.slice(0,3).map(o=>'<li><span class="n">'+(o[0]===0?t('today2'):o[0]===1?t('tmr'):t('inN').replace('{n}',nd(o[0])))+'</span><span>'+(L==='ne'?o[1][3]:o[1][2])+'<div class="ad">'+adLabel(o[2])+' · '+mn(o[1][0])+' '+nd(o[1][1])+'</div></span></li>').join(''):'<li>'+t('noUp')+'</li>'}
 function more(){num();emi();vat();upcoming()}
+// more tools 2
+Object.assign(T.en,{timeT:'Nepal and New Zealand time',npl:'Nepal',nzl:'New Zealand',ageT:'Age calculator',born:'Date of birth (year, month, day)',ageR:'Age',yrs:'years',mos:'months',dys:'days',totd:'Total days',btwT:'Days between two dates',from:'From',to:'To',wks:'Weeks',days2:'Days',plotT:'Plot area',plotNote:'',digT:'Digits converter',paceT:'Measure with steps or hand',uwhat:'Use my',ps:'Walking step',pf:'Foot (heel to toe)',ph:'Hand span',pa:'Forearm (elbow to finger)',ulen:'One unit (cm)',ucount:'How many',paceNote:'Measure your own step or hand once against a known length, then type it. Good for a rough size only.',photoT:'Measure from a photo',refL:'Object of known size (put it flat on the wall or floor you measure)',rCard:'Bank card (long side 85.6 mm)',rA4l:'A4 paper (long side 297 mm)',rA4s:'A4 paper (short side 210 mm)',pickP:'Take or choose a photo',again:'Start again',photoNote:'Take the photo straight on, not from an angle. The object and the thing you measure must be on the same flat surface. Accuracy is about 3 to 5%. Not for buying materials.',s1:'Tap one end of the known object',s2:'Tap the other end of the known object',s3:'Tap one end of what you want to measure',s4:'Tap the other end',sD:'Done. Result below.',bad2:'Check the date.',of:'of'});Object.assign(T.ne,{timeT:'नेपाल र न्युजिल्यान्ड समय',npl:'नेपाल',nzl:'न्युजिल्यान्ड',ageT:'उमेर गणना',born:'जन्म मिति (साल, महिना, गते)',ageR:'उमेर',yrs:'वर्ष',mos:'महिना',dys:'दिन',totd:'जम्मा दिन',btwT:'दुई मितिबीच दिन',from:'देखि',to:'सम्म',wks:'हप्ता',days2:'दिन',plotT:'जग्गाको क्षेत्रफल',plotNote:'',digT:'अङ्क परिवर्तक',paceT:'पाइला वा हातले नाप',uwhat:'मेरो',ps:'हिँडाइको पाइला',pf:'पाइताला',ph:'बित्ता',pa:'हात (कुहिनो देखि औँला)',ulen:'एक एकाइ (से.मि.)',ucount:'कति पटक',paceNote:'आफ्नो पाइला वा हात एक पटक थाहा भएको लम्बाइसँग नापेर लेख्नुहोस्। मोटामोटी नापका लागि मात्र।',photoT:'फोटोबाट नाप',refL:'थाहा भएको साइजको वस्तु (नाप्ने भित्ता वा भुइँमा सुताएर राख्नुहोस्)',rCard:'बैंक कार्ड (लम्बाइ ८५.६ मि.मि.)',rA4l:'A4 कागज (लामो तर्फ २९७ मि.मि.)',rA4s:'A4 कागज (छोटो तर्फ २१० मि.मि.)',pickP:'फोटो खिच्नुहोस् वा छान्नुहोस्',again:'फेरि सुरु',photoNote:'फोटो सिधा अगाडिबाट खिच्नुहोस्, तिरछो होइन। वस्तु र नाप्ने चीज एउटै सतहमा हुनुपर्छ। शुद्धता करिब ३ देखि ५% हो। सामान किन्न नभ्याउनुहोस्।',s1:'थाहा भएको वस्तुको एक छेउमा थिच्नुहोस्',s2:'वस्तुको अर्को छेउमा थिच्नुहोस्',s3:'नाप्ने चीजको एक छेउमा थिच्नुहोस्',s4:'अर्को छेउमा थिच्नुहोस्',sD:'भयो। नतिजा तल छ।',bad2:'मिति जाँच गर्नुहोस्।',of:'को'});
+const TZ=[['npl','Asia/Kathmandu'],['nzl','Pacific/Auckland']];
+function clock(){$('tm').innerHTML=TZ.map(z=>{const n=new Date();return'<tr><td>'+t(z[0])+'</td><td>'+n.toLocaleTimeString('en-US',{timeZone:z[1],hour:'numeric',minute:'2-digit'})+'<br><small style="font-weight:400;color:var(--muted)">'+n.toLocaleDateString('en-GB',{timeZone:z[1],weekday:'short',day:'numeric',month:'short'})+'</small></td></tr>'}).join('')}
+setInterval(()=>{if($('s-more').classList.contains('on'))clock()},1000);
+function header(){const x=new Date();$('hd').textContent=nd(tb.d)+' '+mn(tb.m)+' '+nd(tb.y)+' · '+(L==='ne'?WDfn:WDf)[x.getDay()]}
+function dAD(p,m){const y=+$(p+'y').value,mo=+$(p+'m').value,d=+$(p+'d').value;if(!y||!mo||!d)return null;
+  if(m===1){if(y<YMIN||y>YMAX||mo<1||mo>12||d<1||d>BS[y][mo-1])return null;return bs2ad(y,mo,d)}
+  const dt=new Date(Date.UTC(y,mo-1,d));return dt.getUTCMonth()===mo-1&&d>=1?dt:null}
+const todayU=()=>{const x=new Date();return new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()))};
+function tdv(p,m){const x=new Date();if(m===1){$(p+'y').value=tb.y;$(p+'m').value=tb.m;$(p+'d').value=tb.d}else{$(p+'y').value=x.getFullYear();$(p+'m').value=x.getMonth()+1;$(p+'d').value=x.getDate()}}
+let am2=1,bm2=1;
+function age(){const b=dAD('a',am2),o=$('ao'),n=todayU();if(!b){o.innerHTML='';return}if(b>n){o.innerHTML='<tr><td>'+t('bad2')+'</td><td></td></tr>';return}
+  let y=n.getUTCFullYear()-b.getUTCFullYear(),m=n.getUTCMonth()-b.getUTCMonth(),d=n.getUTCDate()-b.getUTCDate();
+  if(d<0){m--;d+=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),0)).getUTCDate()}if(m<0){y--;m+=12}
+  o.innerHTML='<tr><td>'+t('ageR')+'</td><td>'+nd(y)+' '+t('yrs')+' '+nd(m)+' '+t('mos')+' '+nd(d)+' '+t('dys')+'</td></tr><tr><td>'+t('totd')+'</td><td>'+nd(Math.round((n-b)/DAY).toLocaleString('en-IN'))+'</td></tr>'}
+function btw(){const a=dAD('f',bm2),b=dAD('g',bm2),o=$('bo');if(!a||!b){o.innerHTML='';return}const dd=Math.round((b-a)/DAY);
+  o.innerHTML='<tr><td>'+t('days2')+'</td><td>'+nd(dd.toLocaleString('en-IN'))+'</td></tr><tr><td>'+t('wks')+'</td><td>'+nd((Math.abs(dd)/7).toFixed(1))+'</td></tr>'}
+function sg(a,b,fn,v){$(a+'1').onclick=()=>{fn(1)};$(a+'2').onclick=()=>{fn(2)}}
+function setA(m){am2=m;$('a1').classList.toggle('on',m===1);$('a2').classList.toggle('on',m===2);['y','m','d'].forEach(k=>$('a'+k).value='');age()}
+function setB(m){bm2=m;$('b1').classList.toggle('on',m===1);$('b2').classList.toggle('on',m===2);tdv('f',m);tdv('g',m);btw()}
+sg('a',0,setA);sg('b',0,setB);['ay','am','ad'].forEach(i=>$(i).oninput=age);['fy','fm','fd','gy','gm','gd'].forEach(i=>$(i).oninput=btw);
+function plot(){const l=(+$('pl').value||0)*+$('pu').value/1,w=(+$('pw').value||0)*+$('pu').value;let a=l*w;const a0=a;
+  // convert metres to feet when unit is m (value 3.28...)
+  const r=Math.floor(a/5476);a-=r*5476;const aa=Math.floor(a/342.25);a-=aa*342.25;const p=Math.floor(a/85.5625);a-=p*85.5625;const d=a/21.390625;
+  const b=Math.floor(a0/72900),k=Math.floor((a0-b*72900)/3645),dh=(a0-b*72900-k*3645)/182.25;
+  $('po').innerHTML=[[t('sqft'),fmt(a0)],[t('sqm'),fmt(a0/10.763910417)],[t('ropani'),nd(r)+'-'+nd(aa)+'-'+nd(p)+'-'+nd(d.toFixed(2))+' ('+t('ropani')+'-'+t('aana')+'-'+t('paisa')+'-'+t('dam')+')'],[t('bigha'),nd(b)+'-'+nd(k)+'-'+nd(dh.toFixed(2))+' ('+t('bigha')+'-'+t('kattha')+'-'+t('dhur')+')']].map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')}
+['pl','pw','pu'].forEach(i=>$(i).oninput=plot);
+function digits(){const s=$('dg').value;if(!s){$('dgo').textContent='';return}$('dgo').innerHTML='<b>'+s.replace(/\d/g,d=>'०१२३४५६७८९'[d])+'</b><br>'+s.replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d))}
+$('dg').oninput=digits;
+function lenR(cm){const f=cm/30.48,ft=Math.floor(f);return nd(cm.toFixed(1))+' cm · '+nd((cm/100).toFixed(2))+' m · '+nd(ft)+' ft '+nd(((f-ft)*12).toFixed(1))+' in'}
+function pace(){const u=+$('pc').value||0,n=+$('pn').value||0;$('pr').innerHTML='<b>'+lenR(u*n)+'</b>'}
+$('ps').onchange=()=>{$('pc').value=$('ps').value;pace()};['pc','pn'].forEach(i=>$(i).oninput=pace);
+let img=null,pts=[];const cv=$('pcv'),cx=cv.getContext('2d');
+function draw(){if(!img)return;cx.drawImage(img,0,0,cv.width,cv.height);const s=cv.width/400;
+  pts.forEach((p,i)=>{cx.fillStyle=i<2?'#ffc857':'#dc143c';cx.strokeStyle='#fff';cx.lineWidth=2*s;cx.beginPath();cx.arc(p[0],p[1],7*s,0,7);cx.fill();cx.stroke()});
+  [[0,1,'#ffc857'],[2,3,'#dc143c']].forEach(l=>{if(pts[l[1]]){cx.strokeStyle=l[2];cx.lineWidth=3*s;cx.beginPath();cx.moveTo(pts[l[0]][0],pts[l[0]][1]);cx.lineTo(pts[l[1]][0],pts[l[1]][1]);cx.stroke()}});
+  $('pmsg').textContent=t(pts.length<4?'s'+(pts.length+1):'sD');
+  if(pts.length===4){const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]),mm=(+$('rf').value)*d(2,3)/d(0,1);$('pres').style.display='block';$('pres').innerHTML='<b>'+lenR(mm/10)+'</b>'}else $('pres').style.display='none'}
+$('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const m=Math.min(1,1400/Math.max(im.width,im.height));cv.width=Math.round(im.width*m);cv.height=Math.round(im.height*m);img=im;pts=[];cv.style.display='block';draw()};im.src=URL.createObjectURL(f)};
+cv.onclick=e=>{if(!img||pts.length>=4)return;const r=cv.getBoundingClientRect();pts.push([(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]);draw()};
+$('prst').onclick=()=>{pts=[];draw()};$('rf').onchange=draw;
+function more2(){header();clock();age();btw();plot();digits();pace();if(!img)$('pmsg').textContent=''}
 // tabs and language
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('s-'+b.dataset.t).classList.add('on');window.scrollTo(0,0)});
 function applyLang(){document.documentElement.lang=L==='ne'?'ne':'en';$('lang').textContent=L==='ne'?'English':'नेपाली';
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-  fillMonths();fillUnits();renderCal();conv();land();room();more()}
+  fillMonths();fillUnits();renderCal();conv();land();room();more();more2()}
 $('lang').onclick=()=>{L=L==='ne'?'en':'ne';try{localStorage.setItem('patro-lang',L)}catch(e){}applyLang()};
 $('cy').value=tb.y;$('cm').value=tb.m;$('cd').value=tb.d;
+tdv('f',1);tdv('g',1);
 applyLang();
 // install
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').style.display='inline-block'});
