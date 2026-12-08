@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF HunterR</title>
-<meta name="description" content="Merge, split, compress, edit, sign and convert PDFs. Free, no sign-up, and your files never leave your device.">
+<title>PDF HunterR: Free Online PDF Tools - Edit, Merge, Compress, Sign and Convert PDF</title>
+<meta name="description" content="Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.">
+<link rel="canonical" href="https://pdfhunterr.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PDF HunterR">
-<meta property="og:title" content="PDF HunterR: free PDF tools">
-<meta property="og:description" content="Merge, split, compress, edit, sign and convert PDFs. Free, no sign-up, and your files never leave your device.">
+<meta property="og:title" content="PDF HunterR: Free Online PDF Tools">
+<meta property="og:description" content="Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.">
 <meta property="og:url" content="https://pdfhunterr.com/">
 <meta property="og:image" content="https://pdfhunterr.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PDF HunterR: free PDF tools">
+<meta property="og:image:alt" content="PDF HunterR: Free Online PDF Tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PDF HunterR: free PDF tools">
-<meta name="twitter:description" content="Merge, split, compress, edit, sign and convert PDFs. Free, no sign-up, and your files never leave your device.">
+<meta name="twitter:title" content="PDF HunterR: Free Online PDF Tools">
+<meta name="twitter:description" content="Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.">
 <meta name="twitter:image" content="https://pdfhunterr.com/og-image.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
 <style>
@@ -120,9 +121,11 @@ button{font:inherit;cursor:pointer}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script&family=Sacramento&family=Caveat&display=swap">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PDF HunterR", "url": "https://pdfhunterr.com/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "description": "Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amrit Pandey"}, "featureList": ["Compress PDF", "Compress image", "Black and white PDF", "Resize image", "Convert image", "Rotate image", "Image to text", "Merge PDF", "Split PDF", "Rotate pages", "Reorder pages", "Delete pages", "Crop PDF", "Page numbers", "Repair PDF", "Scan to PDF", "JPG to PDF", "Word to PDF", "Excel to PDF", "PowerPoint to PDF", "PDF to JPG", "PDF to Word", "PDF to Excel", "PDF to PowerPoint", "PDF to Markdown", "PDF to text", "Edit PDF", "Fill PDF form", "Sign PDF", "Redact PDF", "Add picture to PDF", "Watermark PDF", "Remove PDF info", "Protect PDF", "Unlock PDF"]}</script>
 </head>
 <body>
 <main id="home">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">PDF HunterR: free online PDF tools</h1>
   <svg id="mess" aria-hidden="true"></svg>
     <div class="book">
     <div class="page">
@@ -159,7 +162,7 @@ button{font:inherit;cursor:pointer}
     <div id="rd-row" hidden><p style="margin:0 0 6px"><b>Hide these:</b></p><label><input type="checkbox" id="rd-mail" checked> Email addresses</label><br><label><input type="checkbox" id="rd-phone" checked> Phone numbers</label><br><label><input type="checkbox" id="rd-num" checked> Long numbers (9 digits or more: IDs, cards, accounts)</label><br><label>Also these words <input type="text" id="rd-words" placeholder="Names or words, separated by commas" style="width:min(100%,24em)"></label></div>
     <div id="pass-row" hidden><input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="new-password"><input type="password" id="pass2" placeholder="Type the password again" aria-label="Type the password again" autocomplete="new-password"></div>
     <div id="num-row" hidden><label>Place <select id="num-spot"><option value="0.5,0">Bottom centre</option><option value="1,0">Bottom right</option><option value="0,0">Bottom left</option><option value="0.5,1">Top centre</option><option value="1,1">Top right</option></select></label><label>Start at <input type="number" id="num-start" value="1" min="0"></label></div>
-    <div id="scan-row" hidden><p><button type="button" id="scan-cam" class="primary">&#128247; Open camera</button> <span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-undo">Remove last photo</button> <button type="button" id="scan-clear">Remove all photos</button></p><input type="file" id="scan-native" accept="image/*" capture="environment" hidden><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label> <label><input type="checkbox" id="scan-crop" checked> Find the page and cut the table away (auto-crop)</label></div>
+    <div id="scan-row" hidden><p><button type="button" id="scan-cam" class="primary">&#128247; Open camera</button> <button type="button" id="scan-open" class="primary">&#9986; Open scanner</button> <span id="scan-count" role="status">No photos yet</span> <button type="button" id="scan-undo">Remove last photo</button> <button type="button" id="scan-clear">Remove all photos</button></p><input type="file" id="scan-native" accept="image/*" capture="environment" hidden><label><input type="checkbox" id="scan-clean" checked> Clean up like a scan (white paper)</label> <label><input type="checkbox" id="scan-crop" checked> Find the page and cut the table away (auto-crop)</label></div>
     <div id="form-box" hidden></div>
     <div id="cam" hidden role="dialog" aria-label="Camera"><div id="cam-note">Put the page flat, in good light. Press Take photo.</div><video id="cam-video" playsinline muted autoplay></video><div class="bar"><button type="button" id="cam-cancel">Close</button><button type="button" id="cam-snap">Take photo</button><button type="button" id="cam-done">Done</button></div></div>
     <div id="edit-box" hidden>
@@ -197,6 +200,16 @@ button{font:inherit;cursor:pointer}
   </div>
   <div id="list"></div>
   </div>
+</section>
+<section id="seo" style="max-width:960px;margin:0 auto;padding:32px 16px 8px;color:var(--light);font-size:.95rem;line-height:1.6">
+<h2 style="font-size:1.3rem">Free online PDF tools: edit, merge, compress, sign and convert</h2>
+<p>PDF HunterR is a free PDF editor and converter that works in your browser. You can edit PDF text, merge and split PDF files, compress PDF and images, sign PDF, fill forms, add page numbers or a watermark, hide private details, and turn Word, Excel, PowerPoint and JPG into PDF. Scan documents with your phone camera. There is no sign-up, and your files never leave your device. It is made in New Zealand by Amrit Pandey.</p>
+<h3 style="margin:14px 0 4px;font-size:1.05rem">Compress</h3><p style="margin:0"><a href="index.html?tool=Compress+PDF#tools" style="color:var(--gold)">Compress PDF</a> &middot; <a href="index.html?tool=Compress+image#tools" style="color:var(--gold)">Compress image</a> &middot; <a href="index.html?tool=Black+and+white+PDF#tools" style="color:var(--gold)">Black and white PDF</a></p>
+<h3 style="margin:14px 0 4px;font-size:1.05rem">Image tools</h3><p style="margin:0"><a href="index.html?tool=Resize+image#tools" style="color:var(--gold)">Resize image</a> &middot; <a href="index.html?tool=Convert+image#tools" style="color:var(--gold)">Convert image</a> &middot; <a href="index.html?tool=Rotate+image#tools" style="color:var(--gold)">Rotate image</a> &middot; <a href="index.html?tool=Image+to+text#tools" style="color:var(--gold)">Image to text</a></p>
+<h3 style="margin:14px 0 4px;font-size:1.05rem">Organise</h3><p style="margin:0"><a href="index.html?tool=Merge+PDF#tools" style="color:var(--gold)">Merge PDF</a> &middot; <a href="index.html?tool=Split+PDF#tools" style="color:var(--gold)">Split PDF</a> &middot; <a href="index.html?tool=Rotate+pages#tools" style="color:var(--gold)">Rotate pages</a> &middot; <a href="index.html?tool=Reorder+pages#tools" style="color:var(--gold)">Reorder pages</a> &middot; <a href="index.html?tool=Delete+pages#tools" style="color:var(--gold)">Delete pages</a> &middot; <a href="index.html?tool=Crop+PDF#tools" style="color:var(--gold)">Crop PDF</a> &middot; <a href="index.html?tool=Page+numbers#tools" style="color:var(--gold)">Page numbers</a> &middot; <a href="index.html?tool=Repair+PDF#tools" style="color:var(--gold)">Repair PDF</a></p>
+<h3 style="margin:14px 0 4px;font-size:1.05rem">Convert to PDF</h3><p style="margin:0"><a href="index.html?tool=Scan+to+PDF#tools" style="color:var(--gold)">Scan to PDF</a> &middot; <a href="index.html?tool=JPG+to+PDF#tools" style="color:var(--gold)">JPG to PDF</a> &middot; <a href="index.html?tool=Word+to+PDF#tools" style="color:var(--gold)">Word to PDF</a> &middot; <a href="index.html?tool=Excel+to+PDF#tools" style="color:var(--gold)">Excel to PDF</a> &middot; <a href="index.html?tool=PowerPoint+to+PDF#tools" style="color:var(--gold)">PowerPoint to PDF</a></p>
+<h3 style="margin:14px 0 4px;font-size:1.05rem">Convert from PDF</h3><p style="margin:0"><a href="index.html?tool=PDF+to+JPG#tools" style="color:var(--gold)">PDF to JPG</a> &middot; <a href="index.html?tool=PDF+to+Word#tools" style="color:var(--gold)">PDF to Word</a> &middot; <a href="index.html?tool=PDF+to+Excel#tools" style="color:var(--gold)">PDF to Excel</a> &middot; <a href="index.html?tool=PDF+to+PowerPoint#tools" style="color:var(--gold)">PDF to PowerPoint</a> &middot; <a href="index.html?tool=PDF+to+Markdown#tools" style="color:var(--gold)">PDF to Markdown</a> &middot; <a href="index.html?tool=PDF+to+text#tools" style="color:var(--gold)">PDF to text</a></p>
+<h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 </section>
 <script src="common.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -456,7 +469,7 @@ async function preview(){
 function resetSign(){previewDoc=null;pos={x:.55,y:.75};$('size').value=30;wipe();preview()}
 $('files').onchange=()=>{
   previewDoc=null;clearOut();preview();openEditor();openForm();
-  if(current==='Scan to PDF'){shots.push(...$('files').files);showShots()}
+  if(current==='Scan to PDF'){const first=shots.length;shots.push(...$('files').files);showShots();if(shots.length>first)openWS(first)}
 };
 $('add-text').onclick=()=>{adding=!adding;$('add-text').setAttribute('aria-pressed',adding);$('msg').textContent=adding?'Now click on the page where the new text should go.':''};
 $('page').onchange=preview;
@@ -1738,7 +1751,7 @@ $('scan-clear').onclick=()=>{shots=[];$('files').value='';clearOut();showShots()
 let camStream=null;
 const camStop=()=>{if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam-video').srcObject=null;$('cam').hidden=true};
 function camNative(){$('scan-native').value='';$('scan-native').click()}
-$('scan-native').onchange=()=>{const f=[...$('scan-native').files];if(!f.length)return;shots.push(...f);clearOut();showShots();$('msg').textContent='Photo added. Press Open camera for the next page, or Make PDF.'};
+$('scan-native').onchange=()=>{const f=[...$('scan-native').files];if(!f.length)return;if(retakeIdx!=null){shots[retakeIdx]=f[0];const i=retakeIdx;retakeIdx=null;clearOut();openWS(i);return}const first=shots.length;shots.push(...f);clearOut();showShots();openWS(first);$('msg').textContent='Photo added. Press Open camera for the next page, or Make PDF.'};
 $('scan-cam').onclick=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camNative();return}
   try{
@@ -1747,50 +1760,218 @@ $('scan-cam').onclick=async()=>{
     $('cam-note').textContent=shots.length?shots.length+' photo'+(shots.length>1?'s':'')+' taken. Next page, then Take photo.':'Put the page flat, in good light. Press Take photo.';
   }catch(e){camStop();$('msg').textContent='The live camera did not start. Opening your phone camera instead.';camNative()}
 };
-$('cam-cancel').onclick=camStop;
-$('cam-done').onclick=()=>{camStop();clearOut();showShots();$('msg').textContent=shots.length?'Press Make PDF when all pages are added.':''};
+$('cam-cancel').onclick=()=>{camStop();retakeIdx=null;if(shots.length)wsShow()};
+$('cam-done').onclick=()=>{camStop();clearOut();showShots();if(shots.length)openWS(shots.length-1)};
 $('cam-snap').onclick=()=>{
   const v=$('cam-video');if(!v.videoWidth)return;
   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
   c.toBlob(b=>{
     if(!b)return;
-    shots.push(new File([b],'camera-'+(shots.length+1)+'.jpg',{type:'image/jpeg'}));showShots();
+    const nf=new File([b],'camera-'+Date.now()+'.jpg',{type:'image/jpeg'});
+    if(retakeIdx!=null){shots[retakeIdx]=nf;const i=retakeIdx;retakeIdx=null;camStop();clearOut();openWS(i);return}
+    shots.push(nf);showShots();
     $('cam-note').textContent=shots.length+' photo'+(shots.length>1?'s':'')+' taken. Next page, then Take photo. Press Done at the end.';
     v.style.opacity='.3';setTimeout(()=>v.style.opacity='',120);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
   },'image/jpeg',.92);
 };
+$('scan-open').onclick=()=>{if(shots.length)openWS(0);else $('scan-cam').click()};
 $('scan-undo').onclick=()=>{shots.pop();clearOut();showShots()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cam').hidden)camStop()});
+// ===== Professional scanner: crop with draggable corners, filters, page strip, retake, reorder =====
+const meta=f=>f._m||(f._m={rot:0,quad:null,look:$('scan-clean').checked?'clean':'color'});
+async function workOf(f){
+  const m=meta(f);if(f._w&&f._wr===m.rot)return f._w;
+  const img=await createImageBitmap(f),k=Math.min(1,1800/Math.max(img.width,img.height)),sw=Math.round(img.width*k),sh=Math.round(img.height*k),c=document.createElement('canvas');
+  c.width=m.rot%180?sh:sw;c.height=m.rot%180?sw:sh;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(m.rot*Math.PI/180);g.drawImage(img,-sw/2,-sh/2,sw,sh);
+  f._w=c;f._wr=m.rot;f._aq=null;return c;
+}
+const insetQuad=(c,p=.06)=>[[c.width*p,c.height*p],[c.width*(1-p),c.height*p],[c.width*(1-p),c.height*(1-p)],[c.width*p,c.height*(1-p)]];
+function autoQuad(f,c){if(!f._aq)f._aq=findPage(c)||insetQuad(c);return f._aq.map(p=>p.slice())}
+function applyLook(c,look){
+  const g=c.getContext('2d',{willReadFrequently:true});
+  if(look==='clean'||look==='bw'){removePaper(g,c.width,c.height);g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}
+  if(look==='gray'||look==='bw'){
+    const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+    for(let i=0;i<d.length;i+=4){let y=.299*d[i]+.587*d[i+1]+.114*d[i+2];if(look==='bw')y=y>170?255:y<110?0:(y-110)*255/60;d[i]=d[i+1]=d[i+2]=y}
+    g.putImageData(im,0,0);
+  }
+}
+async function renderShot(f,maxSide){
+  const c0=await workOf(f),m=meta(f),q=m.quad||($('scan-crop').checked?autoQuad(f,c0):null);
+  let c=q?warpPage(c0,q):c0;
+  const big=Math.max(c.width,c.height);
+  if(maxSide&&big>maxSide){const k=maxSide/big,n=document.createElement('canvas');n.width=Math.round(c.width*k);n.height=Math.round(c.height*k);n.getContext('2d').drawImage(c,0,0,n.width,n.height);c=n}
+  else if(c===c0){const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);c=n}
+  applyLook(c,m.look);return c;
+}
+(function(){
+  const st=document.createElement('style');st.textContent=`
+#scan-ws{position:fixed;inset:0;z-index:99998;background:#101315;color:#fff;display:flex;flex-direction:column;font-family:Figtree,system-ui,sans-serif;touch-action:manipulation}
+#scan-ws[hidden]{display:none}
+#scan-ws button{font:inherit;color:#fff;background:none;border:0;cursor:pointer;min-height:0}
+#scan-ws .top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#000;font-size:18px;font-weight:700}
+#scan-ws .top button{font-size:22px;padding:2px 10px}
+#ws-stage{flex:1;min-height:120px;position:relative;background:#3a3d3f;overflow:hidden;touch-action:none}
+#ws-cv{position:absolute;display:block}
+#ws-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ws-h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;display:flex;align-items:center;justify-content:center}
+.ws-h i{display:block;width:22px;height:22px;border:3px solid #3b8cff;border-radius:50%;background:rgba(255,255,255,.35)}
+.ws-h.e i{width:30px;height:12px;border-radius:5px}
+#ws-mid{display:flex;justify-content:center;padding:8px;background:#3a3d3f}
+#ws-mid button{background:#e9ecef;color:#222;border-radius:8px;padding:10px 16px;font-weight:600}
+#ws-nav{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#3a3d3f}
+#ws-nav button{background:#000;border-radius:99px;width:46px;height:46px;font-size:24px}
+#ws-nav button:disabled{opacity:.35}
+#ws-page{background:#000;border-radius:99px;padding:12px 22px;font-weight:600}
+#ws-thumbs{display:flex;gap:10px;overflow-x:auto;padding:8px 10px;background:#000;min-height:104px}
+#ws-thumbs div{flex:0 0 auto;position:relative;width:76px;height:88px;border:3px solid transparent;border-radius:4px;background:#222;display:flex;align-items:center;justify-content:center}
+#ws-thumbs div.on{border-color:#3b8cff}
+#ws-thumbs canvas{max-width:100%;max-height:100%}
+#ws-thumbs span{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);border-radius:5px;padding:0 7px;font-size:15px}
+#ws-tools,#ws-filters{display:flex;background:#000;overflow-x:auto}
+#ws-tools button,#ws-filters button{flex:1 0 auto;min-width:64px;padding:8px 6px;font-size:13px;opacity:.75;border-radius:8px}
+#ws-tools button b,#ws-filters button b{display:block;font-size:22px;font-weight:400}
+#ws-tools button.on,#ws-filters button.on{opacity:1;background:#1a73e8}
+#ws-filters[hidden]{display:none}
+#ws-filters label{flex:1 0 100%;font-size:13px;padding:2px 12px 6px}
+#ws-bottom{display:flex;gap:12px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#000}
+#ws-bottom button{border-radius:99px;padding:12px 26px;font-size:18px;font-weight:700;border:2px solid #fff}
+#ws-bottom #ws-save{background:#1a73e8;border-color:#1a73e8}`;
+  document.head.append(st);
+  const ws=document.createElement('div');ws.id='scan-ws';ws.hidden=true;ws.setAttribute('role','dialog');ws.setAttribute('aria-label','Scanner');
+  ws.innerHTML=`<div class="top"><button id="ws-close" aria-label="Close scanner">&#10005;</button><span id="ws-title">Scan</span><span style="width:46px"></span></div>
+<div id="ws-stage"><canvas id="ws-cv"></canvas><svg id="ws-svg"></svg></div>
+<div id="ws-mid"><button id="ws-auto">&#10024; Auto-detect</button></div>
+<div id="ws-nav"><button id="ws-prev" aria-label="Previous page">&#8249;</button><span id="ws-page">Page 1 of 1</span><button id="ws-nextp" aria-label="Next page">&#8250;</button></div>
+<div id="ws-thumbs"></div>
+<div id="ws-filters" hidden><button data-look="color"><b>&#127912;</b>Original</button><button data-look="clean"><b>&#10024;</b>Clean paper</button><button data-look="gray"><b>&#9681;</b>Grey</button><button data-look="bw"><b>&#9632;</b>Black &amp; white</button><label><input type="checkbox" id="ws-all" checked> Use this look on all pages</label></div>
+<div id="ws-tools"><button id="ws-retake"><b>&#128247;</b>Retake</button><button id="ws-crop" class="on"><b>&#9986;</b>Crop</button><button id="ws-rot"><b>&#10227;</b>Rotate</button><button id="ws-filt"><b>&#127763;</b>Filters</button><button id="ws-left"><b>&#8672;</b>Move left</button><button id="ws-right"><b>&#8674;</b>Move right</button><button id="ws-del"><b>&#128465;</b>Delete</button></div>
+<div id="ws-bottom"><button id="ws-add">Next page</button><button id="ws-save">Save PDF</button></div>`;
+  document.body.append(ws);
+  const q=id=>ws.querySelector('#'+id),stage=q('ws-stage'),cv=q('ws-cv'),svg=q('ws-svg');
+  let cur=0,mode='crop',work=null,quad=null,geo={s:1,ox:0,oy:0},drag=null,busy=0,hs=[];
+  for(let i=0;i<8;i++){const h=document.createElement('div');h.className='ws-h'+(i>3?' e':'');h.innerHTML='<i></i>';h.dataset.i=i;stage.append(h);hs.push(h)}
+  const edgeRot=i=>i===5||i===7?90:0;
+  hs[5].firstChild.style.transform='rotate(90deg)';hs[7].firstChild.style.transform='rotate(90deg)';
+  const f=()=>shots[cur];
+  function layout(){
+    const src=mode==='crop'?work:cv;if(!src||!src.width)return;
+    const r=stage.getBoundingClientRect(),W=r.width-20,H=r.height-20,s=Math.min(W/src.width,H/src.height);
+    geo={s,ox:(r.width-src.width*s)/2,oy:(r.height-src.height*s)/2};
+    cv.style.width=src.width*s+'px';cv.style.height=src.height*s+'px';cv.style.left=geo.ox+'px';cv.style.top=geo.oy+'px';
+    paintHandles();
+  }
+  const P=p=>[geo.ox+p[0]*geo.s,geo.oy+p[1]*geo.s];
+  function paintHandles(){
+    const show=mode==='crop'&&quad&&work;hs.forEach(h=>h.style.display=show?'flex':'none');svg.innerHTML='';if(!show)return;
+    const pts=quad.map(P),r=stage.getBoundingClientRect();
+    const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const all=[...pts,mid(pts[0],pts[1]),mid(pts[1],pts[2]),mid(pts[2],pts[3]),mid(pts[3],pts[0])];
+    all.forEach((p,i)=>{hs[i].style.left=p[0]+'px';hs[i].style.top=p[1]+'px'});
+    svg.innerHTML='<path fill="rgba(0,0,0,.45)" fill-rule="evenodd" d="M'+(geo.ox)+','+(geo.oy)+'h'+(work.width*geo.s)+'v'+(work.height*geo.s)+'h-'+(work.width*geo.s)+'zM'+pts.map(p=>p.join(',')).join('L')+'z"/><polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#3b8cff" stroke-width="3"/>';
+  }
+  async function show(){
+    const t=++busy,file=f();if(!file)return;
+    const c0=await workOf(file);if(t!==busy)return;work=c0;
+    if(!meta(file).quad&&$('scan-crop').checked)quad=autoQuad(file,c0);else quad=(meta(file).quad||insetQuad(c0,0)).map(p=>p.slice());
+    if(mode==='crop'){cv.width=c0.width;cv.height=c0.height;cv.getContext('2d').drawImage(c0,0,0)}
+    else{const r=await renderShot(file,1400);if(t!==busy)return;cv.width=r.width;cv.height=r.height;cv.getContext('2d').drawImage(r,0,0)}
+    q('ws-page').textContent='Page '+(cur+1)+' of '+shots.length;q('ws-title').textContent=shots.length+' page'+(shots.length>1?'s':'');
+    q('ws-prev').disabled=cur===0;q('ws-nextp').disabled=cur>=shots.length-1;
+    q('ws-crop').classList.toggle('on',mode==='crop');q('ws-crop').innerHTML=mode==='crop'?'<b>&#128065;</b>Preview':'<b>&#9986;</b>Crop';
+    q('ws-auto').style.visibility=mode==='crop'?'visible':'hidden';
+    ws.querySelectorAll('#ws-filters [data-look]').forEach(b=>b.classList.toggle('on',b.dataset.look===meta(file).look));
+    layout();thumbs();
+  }
+  async function thumbs(){
+    const box=q('ws-thumbs');box.innerHTML='';
+    for(let i=0;i<shots.length;i++){
+      const d=document.createElement('div');d.className=i===cur?'on':'';d.innerHTML='<span>'+(i+1)+'</span>';d.onclick=()=>{commit();cur=i;show()};box.append(d);
+      (async()=>{try{const file=shots[i];if(!file._t)file._t=await renderShot(file,200);const c=document.createElement('canvas');c.width=file._t.width;c.height=file._t.height;c.getContext('2d').drawImage(file._t,0,0);d.prepend(c);if(i===cur)d.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}})();
+    }
+  }
+  function commit(){const file=f();if(file&&quad&&mode==='crop'&&work){meta(file).quad=quad.map(p=>p.slice());file._t=null}}
+  const clampQ=(p)=>[Math.max(0,Math.min(work.width,p[0])),Math.max(0,Math.min(work.height,p[1]))];
+  hs.forEach(h=>{
+    h.onpointerdown=e=>{drag={i:+h.dataset.i,x:e.clientX,y:e.clientY,q:quad.map(p=>p.slice())};h.setPointerCapture(e.pointerId);e.preventDefault()};
+    h.onpointermove=e=>{
+      if(!drag||!work)return;const dx=(e.clientX-drag.x)/geo.s,dy=(e.clientY-drag.y)/geo.s,i=drag.i;
+      const nq=drag.q.map(p=>p.slice());
+      if(i<4)nq[i]=clampQ([drag.q[i][0]+dx,drag.q[i][1]+dy]);
+      else{const a=i-4,b=(a+1)%4;nq[a]=clampQ([drag.q[a][0]+dx,drag.q[a][1]+dy]);nq[b]=clampQ([drag.q[b][0]+dx,drag.q[b][1]+dy])}
+      quad=nq;paintHandles();
+    };
+    h.onpointerup=h.onpointercancel=()=>{if(drag){drag=null;commit();thumbs()}};
+  });
+  window.openWS=function(i){cur=Math.max(0,Math.min(shots.length-1,i==null?0:i));if(!shots.length)return;mode='crop';ws.hidden=false;document.body.style.overflow='hidden';show()};
+  window.closeWS=function(){commit();ws.hidden=true;document.body.style.overflow='';showShots()};
+  window.wsVisible=()=>!ws.hidden;window.wsHide=()=>{commit();ws.hidden=true};window.wsShow=i=>{if(shots.length){cur=Math.max(0,Math.min(shots.length-1,i==null?cur:i));ws.hidden=false;show()}};
+  q('ws-close').onclick=closeWS;
+  q('ws-prev').onclick=()=>{commit();cur=Math.max(0,cur-1);show()};
+  q('ws-nextp').onclick=()=>{commit();cur=Math.min(shots.length-1,cur+1);show()};
+  q('ws-auto').onclick=async()=>{const file=f(),c0=await workOf(file);file._aq=null;quad=autoQuad(file,c0);meta(file).quad=quad.map(p=>p.slice());file._t=null;paintHandles();thumbs()};
+  q('ws-crop').onclick=()=>{commit();mode=mode==='crop'?'view':'crop';show()};
+  q('ws-rot').onclick=()=>{commit();const m=meta(f());m.rot=(m.rot+90)%360;m.quad=null;f()._t=null;f()._w=null;show()};
+  q('ws-filt').onclick=()=>{const b=q('ws-filters');b.hidden=!b.hidden;q('ws-filt').classList.toggle('on',!b.hidden);setTimeout(layout,0)};
+  ws.querySelectorAll('#ws-filters [data-look]').forEach(b=>b.onclick=()=>{
+    commit();const all=q('ws-all').checked;(all?shots:[f()]).forEach(x=>{meta(x).look=b.dataset.look;x._t=null});
+    if(mode==='view')show();else{ws.querySelectorAll('#ws-filters [data-look]').forEach(z=>z.classList.toggle('on',z===b));thumbs()}
+  });
+  q('ws-left').onclick=()=>{if(cur>0){commit();[shots[cur-1],shots[cur]]=[shots[cur],shots[cur-1]];cur--;show()}};
+  q('ws-right').onclick=()=>{if(cur<shots.length-1){commit();[shots[cur+1],shots[cur]]=[shots[cur],shots[cur+1]];cur++;show()}};
+  q('ws-del').onclick=()=>{shots.splice(cur,1);clearOut();if(!shots.length){closeWS();return}cur=Math.min(cur,shots.length-1);show()};
+  q('ws-retake').onclick=()=>{commit();retakeIdx=cur;wsHide();$('scan-cam').click()};
+  q('ws-add').onclick=()=>{commit();retakeIdx=null;wsHide();$('scan-cam').click()};
+  q('ws-save').onclick=()=>{closeWS();$('run').click()};
+  window.addEventListener('resize',()=>{if(!ws.hidden)layout()});
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!ws.hidden)layout()});
+})();
+let retakeIdx=null;
+
 
 
 // Auto-crop: find the paper in the photo, cut away the table and straighten the page.
 function findPage(c){
+  // Look for the paper three ways (bright paper, dark paper, "different from the table around it") and keep the best clean four-sided shape.
   const k=Math.min(1,260/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k));
-  const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d');tg.filter='blur(2px)';tg.drawImage(c,0,0,w,h);
-  const d=tg.getImageData(0,0,w,h).data,gray=new Uint8Array(w*h),hist=new Array(256).fill(0);
-  for(let i=0;i<w*h;i++){const v=Math.round(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);gray[i]=v;hist[v]++}
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d');tg.filter='blur(3px)';tg.drawImage(c,0,0,w,h);
+  const d=tg.getImageData(0,0,w,h).data,N=w*h,gray=new Uint8Array(N),hist=new Array(256).fill(0);
+  for(let i=0;i<N;i++){const v=Math.round(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);gray[i]=v;hist[v]++}
   let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let wB=0,sB=0,best=0,th=128;
-  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=w*h-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=i}}
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=i}}
+  const masks=[];
+  const mb=new Uint8Array(N),md=new Uint8Array(N);for(let i=0;i<N;i++){mb[i]=gray[i]>th?1:0;md[i]=gray[i]>th?0:1}masks.push(mb,md);
+  // Table colour = the middle colour of the picture's border.
+  const ring=Math.max(2,Math.round(Math.min(w,h)*.03)),R=[],G=[],B=[],ids=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<ring||y<ring||x>=w-ring||y>=h-ring){const i=y*w+x;R.push(d[i*4]);G.push(d[i*4+1]);B.push(d[i*4+2]);ids.push(i)}
+  const med=a=>{const s2=a.slice().sort((p,q)=>p-q);return s2[s2.length>>1]},mr=med(R),mg=med(G),mbv=med(B);
+  const dist=new Float32Array(N);for(let i=0;i<N;i++)dist[i]=Math.hypot(d[i*4]-mr,d[i*4+1]-mg,d[i*4+2]-mbv);
+  const rd=ids.map(i=>dist[i]),thr=Math.max(48,2.6*med(rd)+22),mc=new Uint8Array(N);for(let i=0;i<N;i++)mc[i]=dist[i]>thr?1:0;masks.push(mc);
   let top=null;
-  for(const bright of[true,false]){
-    const m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=(gray[i]>th)===bright?1:0;
-    const seen=new Uint8Array(w*h);let big=null;
-    for(let s0=0;s0<w*h;s0++){
+  for(const m0 of masks){
+    // drop thin specks (carpet, grain) by shrinking the shape one pixel
+    const m=new Uint8Array(N);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(m0[i]&&m0[i-1]&&m0[i+1]&&m0[i-w]&&m0[i+w]&&m0[i-w-1]&&m0[i-w+1]&&m0[i+w-1]&&m0[i+w+1])m[i]=1}
+    const seen=new Uint8Array(N);let big=null;
+    for(let s0=0;s0<N;s0++){
       if(!m[s0]||seen[s0])continue;const st=[s0];seen[s0]=1;const pts=[];
       while(st.length){const i=st.pop();pts.push(i);const x=i%w,y=(i/w)|0;
         if(x>0&&m[i-1]&&!seen[i-1]){seen[i-1]=1;st.push(i-1)}if(x<w-1&&m[i+1]&&!seen[i+1]){seen[i+1]=1;st.push(i+1)}
         if(y>0&&m[i-w]&&!seen[i-w]){seen[i-w]=1;st.push(i-w)}if(y<h-1&&m[i+w]&&!seen[i+w]){seen[i+w]=1;st.push(i+w)}}
       if(!big||pts.length>big.length)big=pts;
     }
-    if(!big||big.length<w*h*.2||big.length>w*h*.97)continue;
+    if(!big||big.length<N*.04||big.length>N*.97)continue;
     let tl,tr,br,bl,a=1e9,b=-1e9,cc=-1e9,dd=1e9;
     for(const i of big){const x=i%w,y=(i/w)|0;
       if(x+y<a){a=x+y;tl=[x,y]}if(x+y>b){b=x+y;br=[x,y]}if(x-y>cc){cc=x-y;tr=[x,y]}if(x-y<dd){dd=x-y;bl=[x,y]}}
     const q=[tl,tr,br,bl];let area=0;for(let i=0;i<4;i++){const p1=q[i],p2=q[(i+1)%4];area+=p1[0]*p2[1]-p2[0]*p1[1]}area=Math.abs(area)/2;
-    const fill=big.length/area;if(area<w*h*.2||fill<.8||fill>1.15)continue;
-    if(!top||fill>top.fill)top={fill,q:q.map(p=>[p[0]/w*c.width,p[1]/h*c.height])};
+    if(area<N*.04||area>N*.9)continue;const fill=big.length/area;if(fill<.78||fill>1.25)continue;
+    const score=Math.min(fill,1/fill)*area;
+    if(!top||score>top.score)top={score,q:q.map(p=>[p[0]/w*c.width,p[1]/h*c.height])};
   }
-  return top&&top.q;
+  if(!top)return null;
+  // Shrinking and blurring pulled the corners in a little; push them back out so no edge of the page is cut.
+  const cx=top.q.reduce((t,p)=>t+p[0],0)/4,cy=top.q.reduce((t,p)=>t+p[1],0)/4,pad=Math.max(c.width,c.height)*.012;
+  return top.q.map(p=>{const dx=p[0]-cx,dy=p[1]-cy,L=Math.hypot(dx,dy)||1;return [Math.max(0,Math.min(c.width,p[0]+dx/L*pad)),Math.max(0,Math.min(c.height,p[1]+dy/L*pad))]});
 }
 function warpPage(c,q){
   const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -1815,18 +1996,8 @@ function warpPage(c,q){
 async function scanToPDF(){
   const out=await PDFLib.PDFDocument.create();
   for(const f of shots){
-    let img;try{img=await createImageBitmap(f)}catch(e){throw Error(f.name+' is not a picture this browser can read.')}
-    const k=Math.min(1,1800/Math.max(img.width,img.height));let c=document.createElement('canvas');
-    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    if($('scan-crop').checked){try{const q=findPage(c);if(q)c=warpPage(c,q)}catch(e){}}
-    const g=c.getContext('2d');
-    if($('scan-clean').checked){
-      // Keep the writing and turn the paper white, using the same shadow removal as signatures.
-      removePaper(g,c.width,c.height);g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';
-    }
-    const land=c.width>c.height,W=land?842:595,H=land?595:842,s=Math.min((W-24)/c.width,(H-24)/c.height);
-    const pic=await out.embedJpg(await (await jpg(c,.85)).arrayBuffer());
+    const c=await renderShot(f,2000),land=c.width>c.height,W=land?842:595,H=land?595:842,s=Math.min((W-12)/c.width,(H-12)/c.height);
+    const pic=await out.embedJpg(await (await jpg(c,.88)).arrayBuffer());
     out.addPage([W,H]).drawImage(pic,{x:(W-c.width*s)/2,y:(H-c.height*s)/2,width:c.width*s,height:c.height*s});
   }
   offer(await out.save(),'pdf-hunter-scan.pdf','application/pdf');
