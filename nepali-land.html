@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nepali Land Unit Converter | PDF HunterR</title>
+<meta name="description" content="Convert ropani, aana, paisa, daam, bigha, kattha, dhur, square feet and square metres. Free, in English and Nepali.">
+<link rel="canonical" href="https://pdfhunterr.com/nepali-land.html">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--ink:#14231b;--accent:#1f6b45;--line:#c5d3c8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101712;--card:#19231c;--ink:#e8f0ea;--accent:#6fcf97;--line:#34473a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}
+a{color:var(--accent)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.7rem;min-width:0}
+button{cursor:pointer;border-color:var(--accent)}
+.row{display:flex;gap:.5rem;margin:.5rem 0}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;background:var(--card);margin:.5rem 0}
+td{padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+td+td{text-align:right;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">PDF HunterR</a>
+<button id="lang" style="float:right">नेपाली</button>
+<h1 data-t="title"></h1>
+<div class="row">
+<input id="val" type="number" min="0" step="any" value="1" aria-label="Value">
+<select id="unit" aria-label="Unit"></select>
+</div>
+<table id="out"></table>
+<button id="copy" data-t="copy"></button>
+
+<h2 data-t="area"></h2>
+<div class="row">
+<input id="len" type="number" min="0" step="any">
+<input id="wid" type="number" min="0" step="any">
+<select id="dim"><option value="0.3048">ft</option><option value="1">m</option></select>
+</div>
+<button id="use" data-t="use"></button>
+<p data-t="note"></p>
+</main>
+<script>
+// size of each unit in square metres
+const SQFT=0.09290304, ROPANI=5476*SQFT, BIGHA=6772.63;
+const U=[
+["Ropani","रोपनी",ROPANI],["Aana","आना",ROPANI/16],["Paisa","पैसा",ROPANI/64],["Daam","दाम",ROPANI/256],
+["Bigha","बिघा",BIGHA],["Kattha","कट्ठा",BIGHA/20],["Dhur","धुर",BIGHA/400],
+["Square feet","वर्ग फिट",SQFT],["Square metres","वर्ग मिटर",1]];
+const T={
+en:{title:"Nepali land unit converter",copy:"Copy result",copied:"Copied",failed:"Could not copy",area:"Area of a rectangular plot",len:"Length",wid:"Width",use:"Convert this area",note:"For guidance only. For legal matters, use the official land records or a surveyor."},
+ne:{title:"नेपाली जग्गा एकाइ रूपान्तरण",copy:"नतिजा कपी गर्नुहोस्",copied:"कपी भयो",failed:"कपी हुन सकेन",area:"आयताकार जग्गाको क्षेत्रफल",len:"लम्बाइ",wid:"चौडाइ",use:"यो क्षेत्रफल रूपान्तरण गर्नुहोस्",note:"अनुमानका लागि मात्र। कानुनी कामका लागि आधिकारिक लालपुर्जा वा सर्भेयरको सहारा लिनुहोस्।"}};
+const $=id=>document.getElementById(id);
+let L="en";
+function convert(){
+  const m=(parseFloat($("val").value)||0)*U[$("unit").value][2];
+  const f=new Intl.NumberFormat(L==="ne"?"ne-NP-u-nu-deva":"en-IN",{maximumFractionDigits:4});
+  $("out").innerHTML=U.map(u=>`<tr><td>${u[L==="ne"?1:0]}</td><td>${f.format(m/u[2])}</td></tr>`).join("");
+}
+function render(){
+  const i=$("unit").value||0;
+  document.documentElement.lang=L;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[L][e.dataset.t]);
+  $("unit").innerHTML=U.map((u,n)=>`<option value="${n}">${u[L==="ne"?1:0]}</option>`).join("");
+  $("unit").value=i;
+  $("len").placeholder=T[L].len;$("wid").placeholder=T[L].wid;
+  $("lang").textContent=L==="en"?"नेपाली":"English";
+  convert();
+}
+$("val").oninput=$("unit").onchange=convert;
+$("lang").onclick=()=>{L=L==="en"?"ne":"en";render()};
+$("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText([...$("out").rows].map(r=>r.cells[0].textContent+": "+r.cells[1].textContent).join("\n"));
+    $("copy").textContent=T[L].copied;
+  }catch(e){$("copy").textContent=T[L].failed}
+  setTimeout(()=>$("copy").textContent=T[L].copy,1500);
+};
+$("use").onclick=()=>{
+  const k=+$("dim").value, a=$("len").value*k*$("wid").value*k;
+  if(a>0){$("val").value=+a.toFixed(4);$("unit").value=8;convert();$("out").scrollIntoView()}
+};
+render();
+</script>
+</body>
+</html>
