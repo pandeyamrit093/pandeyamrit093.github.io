@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patro Plus - Nepali Calendar, Date Converter, Land and Room Calculator</title>
+<meta name="description" content="Patro Plus: free Nepali calendar (Bikram Sambat), holidays, BS to AD date converter, land measurement (Ropani, Aana, Bigha, Kattha) and room measurement calculator.">
+<link rel="canonical" href="https://pdfhunterr.com/patro.html">
+<link rel="manifest" href="patro.webmanifest">
+<link rel="icon" href="patro-icon-192.png">
+<link rel="apple-touch-icon" href="patro-icon-192.png">
+<meta name="theme-color" content="#003893">
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#14213d;--muted:#5b6679;--line:#dde1ea;--red:#c8102e;--blue:#003893;--soft:#e8eefc;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#172038;--ink:#eaeefb;--muted:#9aa6c2;--line:#2a3556;--red:#ff6b81;--blue:#7fa5ff;--soft:#1f2c52;--on:#0e1424}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;padding-bottom:78px}
+header{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:34px;height:34px;border-radius:8px}
+header h1{font-size:1.15rem;margin:0;flex:1}
+header a.back{color:#cfe0ff;font-size:.8rem;text-decoration:none}
+#lang{border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem}
+main{max-width:640px;margin:0 auto;padding:14px 14px 20px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.nav b{font-size:1.15rem;text-align:center;flex:1}
+button,select,input{font:inherit;color:var(--ink)}
+.btn{min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
+:root .btn.pri{color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--on)}}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid .h{font-size:.72rem;text-align:center;color:var(--muted);padding:4px 0}
+.grid .h:first-child,.d.sat{color:var(--red)}
+.d{aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
+.d b{font-size:1.05rem;line-height:1}
+.d small{font-size:.62rem;color:var(--muted);margin-top:3px}
+.d.sat b{color:var(--red)}
+.d.hol{background:#c8102e18;border-color:var(--red)}
+.d.hol b{color:var(--red)}
+.d.hol::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.d.today{outline:3px solid var(--blue)}
+.d.sel{background:var(--soft)}
+.d.empty{visibility:hidden}
+#info{margin-top:10px;font-size:.95rem}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.hl li:first-child{border-top:0}
+.hl .n{min-width:78px;color:var(--red);font-weight:600}
+.hl .ad{color:var(--muted);font-size:.8rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.res{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);font-size:1.05rem}
+.res b{font-size:1.2rem}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+td{padding:8px 4px;border-top:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+.note{font-size:.8rem;color:var(--muted);margin-top:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.seg button{flex:1;border:0;background:var(--card);padding:10px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0)}
+nav.tabs button{flex:1;border:0;background:none;padding:10px 2px 8px;font-size:.72rem;color:var(--muted);cursor:pointer}
+nav.tabs button svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--blue);font-weight:700}
+#inst{display:none}
+</style>
+</head>
+<body>
+<header><img src="patro-icon-192.png" alt=""><h1>Patro Plus</h1><button id="inst" class="btn" type="button" style="min-height:34px;padding:4px 10px;font-size:.8rem" data-i="install">Install</button><button id="lang" type="button">नेपाली</button></header>
+<main>
+<section id="s-cal" class="on">
+ <div class="card">
+  <div class="nav"><button class="btn" id="pm" aria-label="Previous">&#8249;</button><b id="mt"></b><button class="btn" id="nm" aria-label="Next">&#8250;</button></div>
+  <div class="grid" id="g"></div>
+  <div id="info"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="tdy" data-i="today"></button></div>
+ </div>
+ <div class="card"><h2 data-i="hols"></h2><ul class="hl" id="hl"></ul><p class="note" id="hnote"></p></div>
+</section>
+<section id="s-conv">
+ <div class="card">
+  <div class="seg"><button id="c1" class="on" data-i="bs2ad"></button><button id="c2" data-i="ad2bs"></button></div>
+  <div class="row"><div><label data-i="year"></label><input id="cy" type="number" inputmode="numeric"></div><div><label data-i="month"></label><select id="cm"></select></div><div><label data-i="day"></label><input id="cd" type="number" inputmode="numeric" min="1" max="32"></div></div>
+  <div class="res" id="cr"></div>
+  <p class="note" data-i="convnote"></p>
+ </div>
+</section>
+<section id="s-land">
+ <div class="card">
+  <h2 data-i="landT"></h2>
+  <div class="row"><div><label data-i="amount"></label><input id="lv" type="number" inputmode="decimal" value="1" min="0" step="any"></div><div><label data-i="unit"></label><select id="lu"></select></div></div>
+  <table id="lt"></table>
+  <p class="note" data-i="landnote"></p>
+ </div>
+</section>
+<section id="s-room">
+ <div class="card">
+  <h2 data-i="roomT"></h2>
+  <div class="seg"><button id="u1" class="on">ft</button><button id="u2">m</button></div>
+  <div class="row"><div><label data-i="len"></label><input id="rl" type="number" inputmode="decimal" value="12" step="any"></div><div><label data-i="wid"></label><input id="rw" type="number" inputmode="decimal" value="10" step="any"></div><div><label data-i="hei"></label><input id="rh" type="number" inputmode="decimal" value="10" step="any"></div></div>
+  <div class="row"><div><label data-i="tile"></label><select id="rt"><option value="1">1 x 1 ft</option><option value="2" selected>2 x 2 ft</option><option value="0.5">600 x 600 mm</option><option value="3">2 x 4 ft</option><option value="4">800 x 800 mm</option></select></div><div><label data-i="waste"></label><input id="rwst" type="number" inputmode="decimal" value="10" step="any"></div></div>
+  <div class="row"><div><label data-i="openings"></label><input id="ro" type="number" inputmode="decimal" value="30" step="any"></div><div><label data-i="coats"></label><input id="rc" type="number" inputmode="numeric" value="2" min="1"></div></div>
+  <table id="rr"></table>
+  <p class="note" data-i="roomnote"></p>
+ </div>
+</section>
+</main>
+<nav class="tabs">
+ <button data-t="cal" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="tCal"></span></button>
+ <button data-t="conv"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span data-i="tConv"></span></button>
+ <button data-t="land"><svg viewBox="0 0 24 24"><path d="M3 18l5-12 6 7 3-4 4 9z"/></svg><span data-i="tLand"></span></button>
+ <button data-t="room"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-i="tRoom"></span></button>
+</nav>
+<script>
+const BS={2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],2020:[31,31,31,32,31,31,29,30,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],2062:[31,31,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30]};
+const MN=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+const MNn=['बैशाख','जेठ','असार','श्रावण','भदौ','असोज','कार्तिक','मंसिर','पौष','माघ','फागुन','चैत'];
+const ADM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ADMn=['जनवरी','फेब्रुअरी','मार्च','अप्रिल','मे','जुन','जुलाई','अगस्ट','सेप्टेम्बर','अक्टोबर','नोभेम्बर','डिसेम्बर'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDn=['आइत','सोम','मङ्गल','बुध','बिहि','शुक्र','शनि'];
+const WDf=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],WDfn=['आइतबार','सोमबार','मङ्गलबार','बुधबार','बिहिबार','शुक्रबार','शनिबार'];
+// Holidays for BS 2083: [month, day, English, Nepali]
+const H83=[[1,1,'Nepali New Year 2083','नयाँ वर्ष २०८३'],[1,18,'Buddha Jayanti / Labour Day','बुद्ध जयन्ती / श्रमिक दिवस'],[2,14,'Bakar Eid','बकर इद'],[2,15,'Republic Day','गणतन्त्र दिवस'],[5,10,'Prophet Muhammad Jayanti','मोहम्मद पैगम्बर जयन्ती'],[5,12,'Janai Purnima / Rakshya Bandhan','जनै पूर्णिमा / रक्षाबन्धन'],[5,19,'Krishna Janmashtami','कृष्ण जन्माष्टमी'],[5,23,'Martyrs Day (Gen-Z)','सहिद दिवस (जेन-जी)'],[5,29,'Haritalika Teej','हरितालिका तीज'],[6,9,'Indra Jatra','इन्द्रजात्रा'],[6,18,'Jitiya','जितिया'],[6,25,'Ghatasthapana','घटस्थापना'],[7,1,'Maha Ashtami','महाअष्टमी'],[7,2,'Dashain holiday','दशैं बिदा'],[7,3,'Maha Nawami','महानवमी'],[7,4,'Bijaya Dashami','विजया दशमी'],[7,5,'Dashain holiday','दशैं बिदा'],[7,6,'Dashain holiday','दशैं बिदा'],[7,22,'Laxmi Puja / Kukur Tihar','लक्ष्मी पूजा / कुकुर तिहार'],[7,23,'Gai Puja','गाई पूजा'],[7,24,'Gobardhan Puja / Nepal Sambat 1147','गोवर्धन पूजा / नेपाल सम्बत् ११४७'],[7,25,'Bhai Tika','भाइटीका'],[7,26,'Tihar holiday','तिहार बिदा'],[7,29,'Chhath','छठ'],[7,30,'Chhath','छठ'],[8,8,'Guru Nanak Jayanti','गुरु नानक जयन्ती'],[8,17,'Day of Persons with Disabilities','अपाङ्गता भएका व्यक्तिको दिवस'],[9,9,'Udhauli / Yomari Punhi','उधौली / योमरी पुन्ही'],[9,10,'Christmas','क्रिसमस'],[9,15,'Tamu Lhosar','तमु ल्होसार'],[9,27,'Prithvi Jayanti','पृथ्वी जयन्ती'],[10,1,'Maghe Sankranti','माघे सङ्क्रान्ति'],[10,24,'Sonam Lhosar','सोनाम ल्होसार'],[10,28,'Saraswati Puja','सरस्वती पूजा'],[11,7,'Democracy Day','प्रजातन्त्र दिवस'],[11,24,'International Women\'s Day','अन्तर्राष्ट्रिय नारी दिवस'],[11,25,'Gyalpo Lhosar','ग्यालपो ल्होसार'],[12,7,'Fagu Purnima (Holi, hills)','फागु पूर्णिमा (होली, पहाड)'],[12,8,'Fagu Purnima (Terai)','फागु पूर्णिमा (तराई)'],[12,23,'Ghode Jatra','घोडेजात्रा']];
+const HOL={2083:H83};
+const T={en:{today:'Today',hols:'Holidays and festivals',bs2ad:'BS to AD',ad2bs:'AD to BS',year:'Year',month:'Month',day:'Day',convnote:'Works for BS 2000 to 2084 (AD 1943 to 2028).',landT:'Land measurement',amount:'Amount',unit:'Unit',landnote:'Hill: 1 Ropani = 16 Aana = 64 Paisa = 256 Dam. Terai: 1 Bigha = 20 Kattha = 400 Dhur. 1 Ropani = 5476 sq ft.',roomT:'Room measurement',len:'Length',wid:'Width',hei:'Height',tile:'Tile size',waste:'Waste %',openings:'Doors/windows (sq ft)',coats:'Paint coats',roomnote:'These are estimates only. Paint: about 100 sq ft per litre per coat. Ask your shop before buying.',tCal:'Calendar',tConv:'Convert',tLand:'Land',tRoom:'Room',install:'Install',noHol:'No holidays in this month.',onlyNote:'Holiday list is only available for BS 2083. Moon-based festival dates can change, so check the official notice.',note2083:'Holiday list for BS 2083. Moon-based festival dates can change, so check the official notice.',sat:'Saturday',out:'Out of range (BS 2000 to 2084).',bad:'Check the date.',
+ ropani:'Ropani',aana:'Aana',paisa:'Paisa',dam:'Dam',bigha:'Bigha',kattha:'Kattha',dhur:'Dhur',sqft:'Sq ft',sqm:'Sq m',floor:'Floor area',wall:'Wall area (paint)',paintL:'Paint needed',tiles:'Tiles needed',carpet:'Carpet (5% extra)',litre:'litre',pcs:'pieces',day2:'Day',ad:'AD',bs:'BS'},
+ ne:{today:'आज',hols:'बिदा र चाडपर्व',bs2ad:'वि.सं. → ई.सं.',ad2bs:'ई.सं. → वि.सं.',year:'साल',month:'महिना',day:'गते/दिन',convnote:'वि.सं. २००० देखि २०८४ सम्म (ई.सं. १९४३ देखि २०२८) मिल्छ।',landT:'जग्गा नाप',amount:'परिमाण',unit:'एकाइ',landnote:'पहाड: १ रोपनी = १६ आना = ६४ पैसा = २५६ दाम। तराई: १ बिघा = २० कट्ठा = ४०० धुर। १ रोपनी = ५४७६ वर्ग फिट।',roomT:'कोठा नाप',len:'लम्बाइ',wid:'चौडाइ',hei:'उचाइ',tile:'टाइल साइज',waste:'खेर %',openings:'ढोका/झ्याल (व.फि.)',coats:'रङ तह',roomnote:'यो अनुमान मात्र हो। रङ: प्रति तह करिब १०० व.फि. प्रति लिटर। किन्नु अघि पसलमा सोध्नुहोस्।',tCal:'पात्रो',tConv:'मिति',tLand:'जग्गा',tRoom:'कोठा',install:'इन्स्टल',noHol:'यो महिना बिदा छैन।',onlyNote:'बिदा सूची वि.सं. २०८३ को मात्र छ। चन्द्र आधारित चाडपर्वको मिति फेरिन सक्छ, सरकारी सूचना हेर्नुहोस्।',note2083:'वि.सं. २०८३ को बिदा सूची। चन्द्र आधारित चाडपर्वको मिति फेरिन सक्छ, सरकारी सूचना हेर्नुहोस्।',sat:'शनिबार',out:'सीमा बाहिर (वि.सं. २००० देखि २०८४)।',bad:'मिति जाँच गर्नुहोस्।',
+ ropani:'रोपनी',aana:'आना',paisa:'पैसा',dam:'दाम',bigha:'बिघा',kattha:'कट्ठा',dhur:'धुर',sqft:'वर्ग फिट',sqm:'वर्ग मिटर',floor:'भुइँको क्षेत्रफल',wall:'भित्ताको क्षेत्रफल (रङ)',paintL:'रङ चाहिने',tiles:'टाइल चाहिने',carpet:'कार्पेट (५% थप)',litre:'लिटर',pcs:'थान',day2:'गते',ad:'ई.सं.',bs:'वि.सं.'}};
+let L=localStorage.getItem('patro-lang')||'ne';
+try{L=localStorage.getItem('patro-lang')||'ne'}catch(e){L='ne'}
+const $=id=>document.getElementById(id);
+const t=k=>T[L][k]||k;
+const nd=n=>L==='ne'?String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(n);
+const mn=m=>(L==='ne'?MNn:MN)[m-1], am=m=>(L==='ne'?ADMn:ADM)[m-1];
+const DAY=864e5, ANCH=Date.UTC(1943,3,14);
+const YMIN=2000,YMAX=2084;
+function ydays(y){return BS[y].reduce((a,b)=>a+b,0)}
+function bs2ad(y,m,d){let n=0;for(let i=YMIN;i<y;i++)n+=ydays(i);for(let i=0;i<m-1;i++)n+=BS[y][i];n+=d-1;return new Date(ANCH+n*DAY)}
+function ad2bs(dt){let n=Math.round((Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate())-ANCH)/DAY);if(n<0)return null;for(let y=YMIN;y<=YMAX;y++){const yd=ydays(y);if(n<yd){for(let m=0;m<12;m++){if(n<BS[y][m])return{y,m:m+1,d:n+1};n-=BS[y][m]}}n-=yd}return null}
+function todayBS(){const x=new Date();return ad2bs(new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())))}
+const tb=todayBS()||{y:2083,m:1,d:1};
+let cy=tb.y,cm=tb.m,sel=null;
+function hols(y,m){return(HOL[y]||[]).filter(h=>h[0]===m)}
+function adLabel(dt){return nd(dt.getUTCDate())+' '+am(dt.getUTCMonth()+1)}
+function renderCal(){
+  const first=bs2ad(cy,cm,1),dim=BS[cy][cm-1],wd0=first.getUTCDay();
+  const last=bs2ad(cy,cm,dim),a1=first.getUTCMonth()+1,a2=last.getUTCMonth()+1;
+  $('mt').textContent=mn(cm)+' '+nd(cy)+' · '+am(a1)+(a1!==a2?'/'+am(a2):'')+' '+nd(first.getUTCFullYear());
+  const hm={};hols(cy,cm).forEach(h=>{(hm[h[1]]=hm[h[1]]||[]).push(h)});
+  let h='';(L==='ne'?WDn:WD).forEach(w=>h+='<div class="h">'+w+'</div>');
+  for(let i=0;i<wd0;i++)h+='<div class="d empty"></div>';
+  for(let d=1;d<=dim;d++){const wd=(wd0+d-1)%7,ad=bs2ad(cy,cm,d);
+    const c=['d'];if(wd===6)c.push('sat');if(hm[d])c.push('hol');if(cy===tb.y&&cm===tb.m&&d===tb.d)c.push('today');if(sel===d)c.push('sel');
+    h+='<button type="button" class="'+c.join(' ')+'" data-d="'+d+'"><b>'+nd(d)+'</b><small>'+nd(ad.getUTCDate())+'</small></button>'}
+  $('g').innerHTML=h;
+  $('g').querySelectorAll('.d[data-d]').forEach(b=>b.onclick=()=>{sel=+b.dataset.d;renderCal();showInfo()});
+  const hl=hols(cy,cm);
+  $('hl').innerHTML=hl.length?hl.map(x=>{const ad=bs2ad(cy,cm,x[1]);return'<li><span class="n">'+mn(cm)+' '+nd(x[1])+'</span><span>'+(L==='ne'?x[3]:x[2])+'<div class="ad">'+adLabel(ad)+' · '+(L==='ne'?WDfn:WDf)[ad.getUTCDay()]+'</div></span></li>'}).join(''):'<li>'+(HOL[cy]?t('noHol'):t('onlyNote'))+'</li>';
+  $('hnote').textContent=HOL[cy]?t('note2083'):'';
+  if(sel)showInfo();else $('info').innerHTML='';
+}
+function showInfo(){if(!sel)return;const ad=bs2ad(cy,cm,sel),w=(L==='ne'?WDfn:WDf)[ad.getUTCDay()],hs=hols(cy,cm).filter(h=>h[1]===sel);
+  $('info').innerHTML='<div class="res"><b>'+nd(sel)+' '+mn(cm)+' '+nd(cy)+'</b> · '+w+'<br>'+nd(ad.getUTCDate())+' '+am(ad.getUTCMonth()+1)+' '+nd(ad.getUTCFullYear())+' ('+t('ad')+')'+hs.map(x=>'<br><span style="color:var(--red)">'+(L==='ne'?x[3]:x[2])+'</span>').join('')+'</div>'}
+function shift(n){cm+=n;if(cm>12){cm=1;cy++}if(cm<1){cm=12;cy--}if(cy>YMAX){cy=YMAX;cm=12}if(cy<YMIN){cy=YMIN;cm=1}sel=null;renderCal()}
+$('pm').onclick=()=>shift(-1);$('nm').onclick=()=>shift(1);
+$('tdy').onclick=()=>{cy=tb.y;cm=tb.m;sel=tb.d;renderCal()};
+// converter
+let mode=1;
+function fillMonths(){const names=mode===1?(L==='ne'?MNn:MN):(L==='ne'?ADMn:ADM),v=$('cm').value||1;$('cm').innerHTML=names.map((n,i)=>'<option value="'+(i+1)+'">'+n+'</option>').join('');$('cm').value=v}
+function setMode(m){mode=m;$('c1').classList.toggle('on',m===1);$('c2').classList.toggle('on',m===2);
+  if(m===1){$('cy').value=tb.y;$('cm').value=tb.m;$('cd').value=tb.d}else{const x=new Date();$('cy').value=x.getFullYear();$('cm').value=x.getMonth()+1;$('cd').value=x.getDate()}
+  fillMonths();$('cm').value=m===1?tb.m:new Date().getMonth()+1;conv()}
+function conv(){const y=+$('cy').value,m=+$('cm').value,d=+$('cd').value,o=$('cr');
+  if(!y||!d){o.textContent='';return}
+  if(mode===1){if(y<YMIN||y>YMAX){o.textContent=t('out');return}if(d<1||d>BS[y][m-1]){o.textContent=t('bad');return}
+    const a=bs2ad(y,m,d);o.innerHTML='<b>'+nd(a.getUTCDate())+' '+am(a.getUTCMonth()+1)+' '+nd(a.getUTCFullYear())+'</b> ('+t('ad')+')<br>'+(L==='ne'?WDfn:WDf)[a.getUTCDay()]}
+  else{const dt=new Date(Date.UTC(y,m-1,d));if(dt.getUTCMonth()!==m-1||d<1){o.textContent=t('bad');return}const b=ad2bs(dt);if(!b){o.textContent=t('out');return}
+    o.innerHTML='<b>'+nd(b.d)+' '+mn(b.m)+' '+nd(b.y)+'</b> ('+t('bs')+')<br>'+(L==='ne'?WDfn:WDf)[dt.getUTCDay()]}}
+$('c1').onclick=()=>setMode(1);$('c2').onclick=()=>setMode(2);['cy','cm','cd'].forEach(i=>$(i).oninput=conv);
+// land (all in sq ft)
+const LU=[['ropani',5476],['aana',342.25],['paisa',85.5625],['dam',21.390625],['bigha',72900],['kattha',3645],['dhur',182.25],['sqft',1],['sqm',10.763910417]];
+function fmt(n){const a=Math.abs(n);const s=a>=1000?n.toLocaleString('en',{maximumFractionDigits:2}):a>=1?String(+n.toFixed(3)):String(+n.toPrecision(4));return nd(s)}
+function land(){const v=parseFloat($('lv').value)||0,u=LU[$('lu').selectedIndex]?LU[$('lu').selectedIndex][1]:5476,sf=v*u;
+  $('lt').innerHTML=LU.map(x=>'<tr><td>'+t(x[0])+'</td><td>'+fmt(sf/x[1])+'</td></tr>').join('')}
+function fillUnits(){const i=$('lu').selectedIndex<0?0:$('lu').selectedIndex;$('lu').innerHTML=LU.map(x=>'<option>'+t(x[0])+'</option>').join('');$('lu').selectedIndex=i}
+$('lv').oninput=land;$('lu').onchange=land;
+// room
+let ru=1;
+function room(){const f=ru===1?1:3.280839895,l=(+$('rl').value||0)*f,w=(+$('rw').value||0)*f,h=(+$('rh').value||0)*f,tile=+$('rt').value,ws=(+$('rwst').value||0)/100,op=+$('ro').value||0,co=Math.max(1,+$('rc').value||1);
+  const fl=l*w,wall=Math.max(0,2*(l+w)*h-op),paint=wall*co/100,tiles=Math.ceil(fl/tile*(1+ws)),carpet=fl*1.05;
+  $('rr').innerHTML=[[t('floor'),fmt(fl)+' '+t('sqft')+' ('+fmt(fl/10.763910417)+' '+t('sqm')+')'],[t('wall'),fmt(wall)+' '+t('sqft')],[t('paintL'),fmt(Math.ceil(paint*10)/10)+' '+t('litre')],[t('tiles'),nd(tiles)+' '+t('pcs')],[t('carpet'),fmt(carpet)+' '+t('sqft')]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')}
+$('u1').onclick=()=>{ru=1;$('u1').classList.add('on');$('u2').classList.remove('on');room()};$('u2').onclick=()=>{ru=2;$('u2').classList.add('on');$('u1').classList.remove('on');room()};
+['rl','rw','rh','rt','rwst','ro','rc'].forEach(i=>$(i).oninput=room);
+// tabs and language
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('s-'+b.dataset.t).classList.add('on');window.scrollTo(0,0)});
+function applyLang(){document.documentElement.lang=L==='ne'?'ne':'en';$('lang').textContent=L==='ne'?'English':'नेपाली';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  fillMonths();fillUnits();renderCal();conv();land();room()}
+$('lang').onclick=()=>{L=L==='ne'?'en':'ne';try{localStorage.setItem('patro-lang',L)}catch(e){}applyLang()};
+$('cy').value=tb.y;$('cm').value=tb.m;$('cd').value=tb.d;
+applyLang();
+// install
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').style.display='inline-block'});
+$('inst').onclick=async()=>{if(dp){dp.prompt();dp=null;$('inst').style.display='none'}};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+</script>
+</body>
+</html>

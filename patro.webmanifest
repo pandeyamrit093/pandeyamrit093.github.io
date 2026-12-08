@@ -1,0 +1,17 @@
+{
+  "name": "Patro Plus",
+  "short_name": "Patro Plus",
+  "description": "Nepali calendar, holidays, date converter, land and room measurement.",
+  "id": "./patro.html",
+  "start_url": "./patro.html",
+  "scope": "./patro.html",
+  "display": "standalone",
+  "background_color": "#003893",
+  "theme_color": "#003893",
+  "lang": "ne",
+  "icons": [
+    {"src": "patro-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "patro-icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "patro-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
