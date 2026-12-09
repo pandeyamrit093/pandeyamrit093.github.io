@@ -47,7 +47,13 @@
         "chat": {
           "$msg": {
             ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('groups/'+$code+'/members/'+auth.uid).exists()) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
-            ".validate": "newData.hasChildren(['uid','text','t']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 300 && newData.child('t').isNumber() && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 40))"
+            ".validate": "newData.hasChildren(['uid','t']) && newData.child('uid').val() === auth.uid && newData.child('t').isNumber() && ((newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 300) || (newData.child('x').isString() && newData.child('x').val().length <= 1200 && newData.child('iv').isString() && newData.child('iv').val().length <= 32)) && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 40))"
+          }
+        },
+        "voice": {
+          "$clip": {
+            ".write": "auth != null && root.child('groups/'+$code+'/members/'+auth.uid).exists() && (!data.exists() || !newData.exists())",
+            ".validate": "newData.hasChildren(['uid','a','t','d']) && newData.child('uid').val() === auth.uid && newData.child('a').isString() && newData.child('a').val().length <= 120000 && newData.child('t').isNumber() && newData.child('d').isNumber() && newData.child('d').val() <= 12 && (!newData.child('iv').exists() || (newData.child('iv').isString() && newData.child('iv').val().length <= 32))"
           }
         }
       }
