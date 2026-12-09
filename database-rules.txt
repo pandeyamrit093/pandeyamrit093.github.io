@@ -38,6 +38,12 @@
             ".write": "auth != null && root.child('groups/'+$code+'/members/'+auth.uid).exists()"
           }
         },
+        "poke": {
+          "$to": {
+            ".write": "auth != null && root.child('groups/'+$code+'/members/'+auth.uid).exists() && newData.exists() && newData.child('from').val() === auth.uid",
+            ".validate": "newData.hasChildren(['from','t']) && newData.child('t').isNumber()"
+          }
+        },
         "chat": {
           "$msg": {
             ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('groups/'+$code+'/members/'+auth.uid).exists()) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
