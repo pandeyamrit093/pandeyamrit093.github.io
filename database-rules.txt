@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "groups": {
+      "$code": {
+        ".read": "auth != null && root.child('groups/'+$code+'/members/'+auth.uid).exists()",
+        ".write": "auth != null && data.child('meta/owner').val() === auth.uid && !newData.exists()",
+        "meta": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['owner']) && newData.child('owner').val() === auth.uid"
+        },
+        "radius": {
+          ".write": "auth != null && root.child('groups/'+$code+'/meta/owner').val() === auth.uid",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 40",
+            "bio": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "photo": { ".validate": "newData.isString() && newData.val().length <= 20000" }
+          }
+        },
+        "loc": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('groups/'+$code+'/members/'+auth.uid).exists()",
+            ".validate": "newData.hasChildren(['lat','lng','t'])"
+          }
+        },
+        "sos": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('groups/'+$code+'/members/'+auth.uid).exists()"
+          }
+        },
+        "found": {
+          "$uid": {
+            ".write": "auth != null && root.child('groups/'+$code+'/members/'+auth.uid).exists()"
+          }
+        },
+        "chat": {
+          "$msg": {
+            ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('groups/'+$code+'/members/'+auth.uid).exists()) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['uid','text','t']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 300 && newData.child('t').isNumber() && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 40))"
+          }
+        }
+      }
+    }
+  }
+}

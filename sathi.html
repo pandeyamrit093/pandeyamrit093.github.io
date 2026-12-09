@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Sathi Khojak (Friend Finder) - PDF HunterR</title>
-<meta name="description" content="Find your friends on a trip. Share your live location with a small group, see distance and direction, and call for help.">
+<meta name="description" content="Find your friends on a trip. Share your live location with a small group, see distance and direction, chat, and call for help.">
 <link rel="canonical" href="https://pdfhunterr.com/sathi.html">
 <meta name="theme-color" content="#dc143c">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -38,7 +38,21 @@ button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1
 .stale{color:var(--red)!important}.arrow{display:inline-block;transition:transform .3s}
 nav{display:flex;border-top:4px solid var(--blue);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 4px}nav button.on{color:var(--red)}
+.bdg{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:99px;background:var(--red);color:#fff;font-size:.7rem;line-height:18px;text-align:center}
 #sos{position:absolute;right:12px;bottom:12px;z-index:900;width:64px;height:64px;border-radius:50%;background:var(--red);box-shadow:0 3px 10px #0006;padding:0}
+#sos.small{width:42px;height:42px;right:10px;bottom:auto;top:6px;font-size:.75rem}
+#chat{position:absolute;inset:0;display:flex;flex-direction:column}
+#chat .ch{padding:14px 64px 6px 14px;font-weight:700;color:var(--blue)}@media(prefers-color-scheme:dark){#chat .ch{color:#9bb8ff}}
+#cl{flex:1;overflow:auto;padding:2px 12px 8px}
+.msg{display:flex;gap:8px;margin:8px 0;align-items:flex-end}.msg.me{flex-direction:row-reverse}
+.msg .av{width:30px;height:30px;font-size:.8rem}
+.msg .b{max-width:78%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
+.msg.me .b{background:var(--blue);border-color:var(--blue);color:#fff}
+.msg .n{font-size:.72rem;opacity:.75}.msg .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+#qk{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;border-top:1px solid var(--line)}
+#qk button{flex:none;white-space:nowrap;padding:8px 12px;background:transparent;color:var(--blue);border:1px solid var(--blue);border-radius:99px;font-size:.85rem}
+@media(prefers-color-scheme:dark){#qk button{color:#9bb8ff;border-color:#9bb8ff}}
+#cf{display:flex;gap:8px;padding:8px 12px}#cf input{flex:1;min-width:0}#cf button{flex:none}
 .pin{position:relative;width:44px;height:44px}.pin .av{border:3px solid var(--blue);box-shadow:0 2px 6px #0007}.pin.me .av{border-color:#1b7a3d}.pin.old .av{filter:grayscale(1);border-color:#888}
 .pin span{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#fff;color:#111;border-radius:6px;padding:0 5px;font-size:11px;white-space:nowrap;box-shadow:0 1px 3px #0005}
 #toast{position:fixed;left:12px;right:12px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:10px 12px;z-index:5000;display:none}
@@ -48,19 +62,22 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 
 <h1>Sathi Khojak<small>साथी खोजक · Friend Finder</small></h1><a href="index.html">PDF HunterR</a></header>
 <main>
 <section id="s-start" class="hide"><div class="card"><h2>Your profile</h2>
-<p class="note">Your group can see this: your name, photo, short note, live location and battery level. Nobody else can.</p>
+<p class="note">Your group can see this: your name, photo, short note, live location, battery level and the messages you send. Nobody else can.</p>
 <label>Name</label><input id="pn" type="text" maxlength="40" autocomplete="name">
 <label>Short note (optional, for example blood group or guide)</label><input id="pb" type="text" maxlength="80">
 <label>Photo (optional)</label><div class="row" style="align-items:center"><div class="av" id="pav" style="flex:none">?</div><input id="pf" type="file" accept="image/*" style="flex:1"></div>
-<label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ok" type="checkbox" style="margin-top:4px"><span>I am 18 or older. I agree to share my live location with the group I join. I can leave at any time. <a href="privacy.html#friend-finder">Privacy</a></span></label>
+<label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ok" type="checkbox" style="margin-top:4px"><span>I am 18 or older. I agree to share my live location and messages with the group I join. I can leave at any time. <a href="privacy.html#friend-finder">Privacy</a></span></label>
 <div class="row"><button id="psave">Save and continue</button></div></div></section>
 <section id="s-home" class="hide"><div class="card"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
 <div class="card"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
 <div class="warn"><b>Please read.</b> This app helps you find friends, but it can fail: no signal, a dead battery, or the screen turned off. Never trust it alone for safety. Agree a meeting point and a plan with your group.</div></section>
 </main>
 <section id="grp" class="hide"><div class="top"><b id="gc">------</b><span id="gs">Waiting for GPS…</span><button id="sh">Share</button></div>
-<div id="bn"></div><div id="views"><div id="map"></div><div id="ppl" class="hide"></div><div id="mepane" class="hide"></div><button id="sos" class="red" aria-label="Call for help">SOS</button></div>
-<nav><button data-v="map" class="on">Map</button><button data-v="ppl">People</button><button data-v="mepane">Me</button></nav></section>
+<div id="bn"></div><div id="views"><div id="map"></div><div id="ppl" class="hide"></div>
+<div id="chat" class="hide"><div class="ch">Group chat</div><div id="cl"></div><div id="qk"></div>
+<form id="cf"><input id="ci" type="text" maxlength="300" placeholder="Type a message…" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div>
+<div id="mepane" class="hide"></div><button id="sos" class="red" aria-label="Call for help">SOS</button></div>
+<nav><button data-v="map" class="on">Map</button><button data-v="ppl">People</button><button data-v="chat">Chat<span class="bdg hide" id="cb"></span></button><button data-v="mepane">Me</button></nav></section>
 </div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -74,12 +91,16 @@ function dist(a,b){const l=(b.lat-a.lat)*R,g=(b.lng-a.lng)*R,x=Math.sin(l/2)**2+
 function bear(a,b){const y=Math.sin((b.lng-a.lng)*R)*Math.cos(b.lat*R),x=Math.cos(a.lat*R)*Math.sin(b.lat*R)-Math.sin(a.lat*R)*Math.cos(b.lat*R)*Math.cos((b.lng-a.lng)*R);return(Math.atan2(y,x)/R+360)%360}
 const DN=['N','NE','E','SE','S','SW','W','NW'],dn=b=>DN[Math.round(b/45)%8],fd=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km';
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':'over a day ago'};
+const hm=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
 const pin4=u=>{let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))>>>0;return String(1000+h%9000)};
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4000)}
 const av=(m,cls='')=>'<div class="av '+cls+'">'+(m&&m.photo?'<img src="'+esc(m.photo)+'" alt="">':esc((m&&m.name||'?')[0].toUpperCase()))+'</div>';
+const QK=["Hello · नमस्ते","Hi","I'm OK · म ठीक छु","Wait for me · पर्खनुहोस्","Where are you? · तपाईं कहाँ हुनुहुन्छ?","I'm coming · आउँदै छु","I need help · मद्दत चाहियो","Thank you · धन्यवाद"];
+$('qk').innerHTML=QK.map((q,i)=>'<button type="button" data-q="'+i+'">'+esc(q)+'</button>').join('');
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.database();
 let P=JSON.parse(localStorage.getItem('sathi-p')||'{}'),code=localStorage.getItem('sathi-g')||'',uid=null,me=null,members={},locs={},sos={},found={},radius=0,owner=null;
 let map,mk={},fitted=false,wid=null,lastSent=0,lastPos=null,bat=null,view='map',refs=[],wl=null,alertAt={},busy=false;
+let chat={},chatLoaded=false,lastRead=0,stick=false,lastMsgAt=0;
 function show(id){['s-start','s-home'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('grp').classList.add('hide');document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide')}
 function route(){if(!uid)return;if(!P.ok||!P.name){$('pn').value=P.name||'';$('pb').value=P.bio||'';$('pav').innerHTML=P.photo?'<img src="'+esc(P.photo)+'">':'?';show('s-start')}else if(!code)show('s-home');else enter(code)}
 auth.onAuthStateChanged(u=>{if(u){uid=u.uid;const q=new URLSearchParams(location.search).get('c');if(q)$('jc').value=q.toUpperCase().slice(0,6);route()}else auth.signInAnonymously().catch(e=>toast('Sign-in failed: '+e.message))});
@@ -91,10 +112,14 @@ const memberData=()=>({name:P.name,bio:P.bio||'',photo:P.photo||'',t:firebase.da
 $('mk').onclick=async()=>{if(busy)return;busy=true;try{const c=gen();await db.ref('groups/'+c+'/meta').set({owner:uid,t:firebase.database.ServerValue.TIMESTAMP});await db.ref('groups/'+c+'/members/'+uid).set(memberData());code=c;localStorage.setItem('sathi-g',c);route()}catch(e){toast('Could not create group: '+e.message)}busy=false};
 $('jn').onclick=async()=>{const c=$('jc').value.trim().toUpperCase();if(c.length!==6)return toast('The code has 6 letters or numbers.');if(busy)return;busy=true;try{await db.ref('groups/'+c+'/members/'+uid).set(memberData());const m=await db.ref('groups/'+c+'/meta').get();if(!m.exists()){await db.ref('groups/'+c+'/members/'+uid).remove();throw new Error('No group with this code.')}const ms=await db.ref('groups/'+c+'/members').get();if(Object.keys(ms.val()||{}).length>20){await db.ref('groups/'+c+'/members/'+uid).remove();throw new Error('This group is full (20 people).')}code=c;localStorage.setItem('sathi-g',c);route()}catch(e){toast(e.message.includes('PERMISSION')?'Group is full, or the code is wrong.':e.message)}busy=false};
 function on(path,ev,fn){const r=db.ref(path);r.on(ev,fn,e=>toast('Connection problem: '+e.message));refs.push([r,ev,fn])}
-function enter(c){if(refs.length){document.querySelector('header').classList.add('hide');document.querySelector('main').classList.add('hide');$('grp').classList.remove('hide');setView(view);return}document.querySelector('header').classList.add('hide');document.querySelector('main').classList.add('hide');$('grp').classList.remove('hide');$('gc').textContent=c;members={};locs={};sos={};found={};let first=true;
+function gotMsg(s,isNew){const m=s.val();if(!m||typeof m.text!=='string')return;chat[s.key]=m;if(isNew&&chatLoaded&&m.uid!==uid&&view!=='chat'){const n=(members[m.uid]||{}).name||m.n||'Someone';toast(n+': '+m.text.slice(0,60));if(navigator.vibrate)navigator.vibrate(150)}render()}
+function enter(c){if(refs.length){document.querySelector('header').classList.add('hide');document.querySelector('main').classList.add('hide');$('grp').classList.remove('hide');setView(view);return}document.querySelector('header').classList.add('hide');document.querySelector('main').classList.add('hide');$('grp').classList.remove('hide');$('gc').textContent=c;members={};locs={};sos={};found={};chat={};chatLoaded=false;lastRead=+localStorage.getItem('sathi-r-'+c)||0;let first=true;
 on('groups/'+c+'/members','value',s=>{members=s.val()||{};if(!members[uid]&&!first){leaveLocal('The group ended or you were removed.');return}if(!members[uid]&&first&&!s.exists()){leaveLocal('This group no longer exists.');return}first=false;render()});
 on('groups/'+c+'/loc','value',s=>{locs=s.val()||{};render()});on('groups/'+c+'/sos','value',s=>{const n=s.val()||{};for(const u in n)if(!sos[u]&&u!==uid&&navigator.vibrate)navigator.vibrate([400,200,400]);sos=n;render()});
 on('groups/'+c+'/found','value',s=>{found=s.val()||{};render()});on('groups/'+c+'/radius','value',s=>{radius=s.val()||0;render()});on('groups/'+c+'/meta/owner','value',s=>{owner=s.val();render()});
+const cq=db.ref('groups/'+c+'/chat').limitToLast(100),ca=s=>gotMsg(s,true),cc=s=>gotMsg(s,false),cr=s=>{delete chat[s.key];render()};
+cq.on('child_added',ca,e=>toast('Chat problem: '+e.message));cq.on('child_changed',cc);cq.on('child_removed',cr);cq.once('value',()=>{chatLoaded=true;render()});
+refs.push([cq,'child_added',ca],[cq,'child_changed',cc],[cq,'child_removed',cr]);
 startGeo();keepAwake();if(navigator.getBattery)navigator.getBattery().then(b=>{bat=Math.round(b.level*100);b.onlevelchange=()=>{bat=Math.round(b.level*100)}}).catch(()=>{});setView(view)}
 function startGeo(){if(wid!=null)return;if(!navigator.geolocation){$('gs').textContent='No GPS on this device';return}
 wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;me={lat:c.latitude,lng:c.longitude,acc:c.accuracy};$('gs').textContent='GPS ±'+Math.round(c.accuracy)+' m · '+Object.keys(members).length+' people';if(!lastPos||Date.now()-lastSent>15000||dist(lastPos,me)>10)send();render()},e=>{$('gs').textContent='Location is off. Allow location for this site.'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
@@ -102,17 +127,25 @@ function send(){if(!me||!code)return;lastSent=Date.now();lastPos=me;const o={lat
 setInterval(()=>{if(code&&me)send()},30000);
 async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)keepAwake()});
-function leaveLocal(msg){refs.forEach(([r,ev,fn])=>r.off(ev,fn));refs=[];if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;code='';localStorage.removeItem('sathi-g');members={};locs={};Object.values(mk).forEach(x=>{x.m.remove();x.c.remove()});mk={};fitted=false;if(msg)toast(msg);route()}
-async function leave(){if(!confirm('Leave this group? Your location and photo will be removed from it.'))return;const c=code,u=uid;try{await Promise.all(['members','loc','sos'].map(k=>db.ref('groups/'+c+'/'+k+'/'+u).remove()))}catch(e){}leaveLocal('You left the group.')}
-async function endG(){if(!confirm('End the group for everyone? All locations and photos in it will be deleted.'))return;try{await db.ref('groups/'+code).remove()}catch(e){toast('Could not end the group.')}}
+function leaveLocal(msg){refs.forEach(([r,ev,fn])=>r.off(ev,fn));refs=[];if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;code='';localStorage.removeItem('sathi-g');members={};locs={};chat={};chatLoaded=false;$('cl').innerHTML='';Object.values(mk).forEach(x=>{x.m.remove();x.c.remove()});mk={};fitted=false;if(msg)toast(msg);route()}
+async function leave(){if(!confirm('Leave this group? Your location, photo and messages will be removed from it.'))return;const c=code,u=uid;try{const mine=Object.keys(chat).filter(id=>chat[id].uid===u).map(id=>db.ref('groups/'+c+'/chat/'+id).remove());await Promise.all(['members','loc','sos'].map(k=>db.ref('groups/'+c+'/'+k+'/'+u).remove()).concat(mine))}catch(e){}leaveLocal('You left the group.')}
+async function endG(){if(!confirm('End the group for everyone? All locations, photos and messages in it will be deleted.'))return;try{await db.ref('groups/'+code).remove()}catch(e){toast('Could not end the group.')}}
 $('sh').onclick=async()=>{const url=location.origin+location.pathname+'?c='+code,text='Join my group on Sathi Khojak. Code: '+code;try{if(navigator.share)await navigator.share({title:'Sathi Khojak',text,url});else{await navigator.clipboard.writeText(text+' '+url);toast('Copied. Paste it to your friends.')}}catch(e){}};
 $('sos').onclick=async()=>{if(sos[uid]){await db.ref('groups/'+code+'/sos/'+uid).remove();return}if(!confirm('Send a help alert to everyone in the group?'))return;db.ref('groups/'+code+'/sos/'+uid).set({t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>toast('Could not send.'));send()};
-function setView(v){view=v;['map','ppl','mepane'].forEach(x=>$(x).classList.toggle('hide',x!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),50)}render()}
+function sendMsg(text){text=(text||'').trim().slice(0,300);if(!text||!code||!uid)return false;if(Date.now()-lastMsgAt<800)return false;lastMsgAt=Date.now();stick=true;db.ref('groups/'+code+'/chat').push({uid:uid,n:P.name||'',text:text,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>toast('Could not send. Check your internet.'));return true}
+$('cf').onsubmit=e=>{e.preventDefault();const i=$('ci');if(sendMsg(i.value))i.value=''};
+function renderChat(){const L=$('cl'),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;const ids=Object.keys(chat).sort((a,b)=>(chat[a].t||0)-(chat[b].t||0)||(a<b?-1:1));
+L.innerHTML=ids.length?ids.map(id=>{const m=chat[id],mine=m.uid===uid,s=members[m.uid]||{name:m.n||'Former member',photo:''};return'<div class="msg'+(mine?' me':'')+'">'+(mine?'':av(s))+'<div class="b">'+(mine?'':'<div class="n">'+esc(s.name||m.n||'?')+'</div>')+'<div class="tx">'+esc(m.text)+'</div><div class="n">'+hm(m.t)+'</div></div></div>'}).join(''):'<p class="note" style="padding:10px">No messages yet. Tap a quick message below to say hello.</p>';
+if(near||stick){L.scrollTop=L.scrollHeight;stick=false}
+let mx=0;ids.forEach(id=>{if((chat[id].t||0)>mx)mx=chat[id].t});if(mx>lastRead){lastRead=mx;try{localStorage.setItem('sathi-r-'+code,mx)}catch(e){}}}
+function setView(v){view=v;['map','ppl','chat','mepane'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('sos').classList.toggle('small',v==='chat');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='chat')stick=true;if(v==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),50)}render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 function initMap(){if(map||typeof L==='undefined'){if(typeof L==='undefined')$('map').innerHTML='<p style="padding:16px">The map needs internet. Use the People tab.</p>';return}map=L.map('map').setView([28.39,84.12],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)}
 let rq=false;function render(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;try{draw()}catch(e){console.error(e)}})}
 function others(){const o=[];for(const u in members){if(u===uid)continue;const l=locs[u],r={u,m:members[u],l};if(l&&me){r.d=dist(me,l);r.b=bear(me,l)}o.push(r)}return o.sort((a,b)=>(b.d||-1)-(a.d||-1))}
 function draw(){if(!code)return;const O=others(),b=[];
+if(view==='chat')renderChat();
+{const n=Object.values(chat).filter(m=>m.uid!==uid&&(m.t||0)>lastRead).length,cb=$('cb');cb.textContent=n>9?'9+':n;cb.classList.toggle('hide',!n||view==='chat')}
 if(sos[uid])b.push('<div>You sent a help alert. Tap SOS again to cancel.</div>');
 for(const u in sos)if(u!==uid&&members[u])b.push('<div>HELP: '+esc(members[u].name)+' needs help'+(locs[u]&&me?' · '+fd(dist(me,locs[u]))+' '+dn(bear(me,locs[u])):'')+'</div>');
 if(found[uid]&&members[found[uid].by])b.push('<div class="ok">'+esc(members[found[uid].by].name)+' found you. Tap OK in the Me tab when you are safe.</div>');
@@ -127,6 +160,7 @@ if(!mk[u])mk[u]={m:L.marker(ll,{icon:ic}).addTo(map),c:L.circle(ll,{radius:l.acc
 for(const u in mk)if(!seen[u]){mk[u].m.remove();mk[u].c.remove();delete mk[u]}
 if(!fitted&&pts.length){fitted=true;pts.length>1?map.fitBounds(pts,{padding:[50,50],maxZoom:17}):map.setView(pts[0],16)}}
 document.addEventListener('click',async e=>{const t=e.target;
+if(t.dataset&&t.dataset.q!=null&&t.dataset.q!==''){sendMsg(QK[+t.dataset.q]);return}
 if(t.dataset&&t.dataset.f){const c=prompt('Type the 4-digit found-code that '+((members[t.dataset.f]||{}).name||'your friend')+' shows on their phone:');if(c===pin4(t.dataset.f))db.ref('groups/'+code+'/found/'+t.dataset.f).set({by:uid,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>toast('Marked as found.')).catch(()=>toast('Could not save.'));else if(c!==null)toast('The code does not match.');return}
 const p=t.closest&&t.closest('.person[data-u]');if(p&&view==='ppl'){const l=locs[p.dataset.u];if(l){setView('map');setTimeout(()=>map&&map.setView([l.lat,l.lng],17),100)}return}
 if(t.id==='lv')leave();else if(t.id==='en')endG();else if(t.id==='ed'){P.ok=false;$('ok').checked=true;$('grp').classList.add('hide');route2()}
