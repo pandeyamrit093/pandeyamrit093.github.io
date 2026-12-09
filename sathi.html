@@ -19,7 +19,7 @@ main{max-width:640px;margin:0 auto;padding:12px 14px 90px}
 .card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:12px;padding:14px;margin:12px 0}
 h2{margin:0 0 8px;font-size:1.05rem;color:var(--blue)}@media(prefers-color-scheme:dark){h2{color:#9bb8ff}}
 label{display:block;margin:10px 0 4px;font-size:.85rem;color:var(--mut)}
-input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input[type=text],input[type=email],input[type=password],input[type=date]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
 button{font:inherit;border:0;border-radius:10px;padding:12px 16px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
 button.sec{background:transparent;color:var(--blue);border:1px solid var(--blue)}button.red{background:var(--red)}
 @media(prefers-color-scheme:dark){button.sec{color:#9bb8ff;border-color:#9bb8ff}}
@@ -61,20 +61,55 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 
 .pin{position:relative;width:44px;height:44px}.pin .av{border:3px solid var(--blue);box-shadow:0 2px 6px #0007}.pin.me .av{border-color:#1b7a3d}.pin.old .av{filter:grayscale(1);border-color:#888}
 .pin span{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#fff;color:#111;border-radius:6px;padding:0 5px;font-size:11px;white-space:nowrap;box-shadow:0 1px 3px #0005}
 #toast{position:fixed;left:12px;right:12px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:10px 12px;z-index:5000;display:none}
+
+/* look and feel */
+body{background:radial-gradient(1100px 480px at 50% -140px,#ffd9e0 0,transparent 62%),var(--bg);background-attachment:fixed}
+@media(prefers-color-scheme:dark){body{background:radial-gradient(1000px 480px at 50% -160px,#3d1230 0,transparent 62%),var(--bg);background-attachment:fixed}}
+header,#grp .top{background:linear-gradient(135deg,#dc143c,#a30d2d)}
+body.app header a{display:none}
+.card{border-radius:18px;border-top:1px solid var(--line);box-shadow:0 8px 24px rgba(0,56,147,.10)}
+button{border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .08s,opacity .2s}
+button:active{transform:scale(.97)}button.sec,nav button,#qk button{box-shadow:none}
+button:not(.sec):not(.red):not(.vp):not(#sos):not(nav button){background:linear-gradient(135deg,#003893,#1a56c4)}
+button.red{background:linear-gradient(135deg,#dc143c,#b00f30)}
+.hero{text-align:center;padding:28px 8px 8px}
+.hero svg{width:84px;height:110px;filter:drop-shadow(0 8px 12px rgba(220,20,60,.35))}
+.hero h1{margin:12px 0 0;font-size:2.1rem;letter-spacing:.5px;color:var(--red);line-height:1.1}
+.hero .np{font-size:1.2rem;color:var(--blue);font-weight:700;margin-top:4px}
+@media(prefers-color-scheme:dark){.hero .np{color:#9bb8ff}}
+.hero p{margin:12px auto 0;max-width:22rem;color:var(--mut)}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chips span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:.78rem;color:var(--mut)}
 </style></head><body>
 <div id="app">
 <header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
 <h1>Sathi Khojak<small>साथी खोजक · Friend Finder</small></h1><a href="index.html">PDF HunterR</a></header>
 <main>
+<section id="s-auth" class="hide"><div class="hero"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
+<h1>Sathi Khojak</h1><div class="np">साथी खोजक</div>
+<p>Stay close to the people you love, in a crowd, in the dark, or in the hills.</p>
+<div class="chips"><span>&#128205; Live map</span><span>&#128172; Group chat</span><span>&#127908; Voice</span><span>&#128075; Poke</span><span>&#127384; SOS</span></div></div>
+<div class="card"><h2>Sign in or create an account</h2>
+<p class="note">Your account keeps your profile safe when you change phones. If you already used this app, tap Create account and your groups stay with you.</p>
+<label>Email</label><input id="ae" type="email" autocomplete="email" inputmode="email">
+<label>Password (at least 6 characters)</label><input id="ap" type="password" autocomplete="current-password">
+<div class="row"><button id="asi">Sign in</button><button class="sec" id="asu">Create account</button></div>
+<div class="row"><button class="sec" id="afp">Forgot password</button><button class="sec" id="ag">Continue with Google</button></div>
+<p class="note" id="agn"></p></div></section>
 <section id="s-start" class="hide"><div class="card"><h2>Your profile</h2>
-<p class="note">Your group can see this: your name, photo, short note, live location, battery level and the messages you send. Nobody else can.</p>
+<p class="note">Your group can see your name, photo, short note, nationality, live location, battery level and the messages you send. Your date of birth is only used to check you are 18 or older and nobody sees it. Your contact details are shown only if you tick the box below.</p>
 <label>Name</label><input id="pn" type="text" maxlength="40" autocomplete="name">
+<label>Date of birth</label><input id="pd" type="date">
+<label>Nationality</label><input id="pnat" type="text" maxlength="40" autocomplete="off">
+<label>Contact (phone or email, optional)</label><input id="pct" type="text" maxlength="60" autocomplete="off">
+<label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="psc" type="checkbox" style="margin-top:4px"><span>Show my contact to the people in my group</span></label>
 <label>Short note (optional, for example blood group or guide)</label><input id="pb" type="text" maxlength="80">
 <label>Photo (optional)</label><div class="row" style="align-items:center"><div class="av" id="pav" style="flex:none">?</div><input id="pf" type="file" accept="image/*" style="flex:1"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ok" type="checkbox" style="margin-top:4px"><span>I am 18 or older. I agree to share my live location and messages with the group I join. I can leave at any time. <a href="privacy.html#friend-finder">Privacy</a></span></label>
 <div class="row"><button id="psave">Save and continue</button></div></div></section>
 <section id="s-home" class="hide"><div class="card"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
 <div class="card"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><label>Group key (only if your invite link had one)</label><input id="jk" type="text" maxlength="22" autocomplete="off" style="font-size:.85rem"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
+<div class="card"><h2>Nearby people</h2><p class="note">Find people within 1 km who chose to be visible, send a request, and share exact locations only after they accept. This comes in the next update.</p><div class="row"><button class="sec" id="nb">Find nearby</button></div></div>
 <div class="warn"><b>Please read.</b> This app helps you find friends, but it can fail: no signal, a dead battery, or the screen turned off. Never trust it alone for safety. Agree a meeting point and a plan with your group.</div></section>
 </main>
 <section id="grp" class="hide"><div class="top"><b id="gc">------</b><span id="gs">Waiting for GPS…</span><button id="sh">Share</button></div>
@@ -107,17 +142,33 @@ firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.database();
 let P=JSON.parse(localStorage.getItem('sathi-p')||'{}'),code=localStorage.getItem('sathi-g')||'',uid=null,me=null,members={},locs={},sos={},found={},radius=0,owner=null;
 let map,mk={},fitted=false,wid=null,lastSent=0,lastPos=null,bat=null,view='map',refs=[],wl=null,alertAt={},busy=false;
 let chat={},chatLoaded=false,lastRead=0,stick=false,lastMsgAt=0;
-let pokeIn=null,pokeSeen=0,cardU=null,lastPokeAt=0,AC=null;
+let pokeIn=null,pokeSeen=0,cardU=null,lastPokeAt=0,AC=null,acct=null;
 let gkey=null,graw='',keyReady=Promise.resolve(),encOn=false,plain={},voiceLoaded=false,rc=null,vaud=null;const vurl={};
 const HK=(location.hash.match(/k=([A-Za-z0-9_-]{22})/)||[])[1]||'';
-function show(id){['s-start','s-home'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('grp').classList.add('hide');document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide')}
-function route(){if(!uid)return;if(!P.ok||!P.name){$('pn').value=P.name||'';$('pb').value=P.bio||'';$('pav').innerHTML=P.photo?'<img src="'+esc(P.photo)+'">':'?';show('s-start')}else if(!code)show('s-home');else enter(code)}
-auth.onAuthStateChanged(u=>{if(u){uid=u.uid;const q=new URLSearchParams(location.search).get('c');if(q)$('jc').value=q.toUpperCase().slice(0,6);if(HK)$('jk').value=HK;route()}else auth.signInAnonymously().catch(e=>toast('Sign-in failed: '+e.message))});
+function show(id){['s-auth','s-start','s-home'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('grp').classList.add('hide');document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide')}
+function fillProfile(){$('pn').value=P.name||'';$('pb').value=P.bio||'';$('pd').value=P.dob||'';$('pnat').value=P.nat||'';$('pct').value=P.contact||'';$('psc').checked=!!P.sc;$('pav').innerHTML=P.photo?'<img src="'+esc(P.photo)+'">':'?'}
+function route(){if(!uid)return;if(!P.ok||!P.name||!P.dob){fillProfile();show('s-start')}else if(!code)show('s-home');else enter(code)}
+async function loadProfile(){try{const v=(await db.ref('users/'+uid).get()).val();if(v){P=Object.assign(P,{name:v.name||P.name||'',bio:v.bio||'',photo:v.photo||'',nat:v.nat||'',contact:v.contact||'',sc:!!v.sc,dob:v.dob||'',ok:!!v.ok});localStorage.setItem('sathi-p',JSON.stringify(P))}}catch(e){}}
+async function afterLogin(u){uid=u.uid;acct=u;if(P.uid&&P.uid!==uid){P={};localStorage.removeItem('sathi-p')}P.uid=uid;await loadProfile();route()}
+const ageOf=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return null;const b=new Date(+m[1],+m[2]-1,+m[3]),n=new Date();if(isNaN(b)||b>n)return null;let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a>120?null:a};
+const aerr=e=>{const c=e.code||'';return/wrong-password|invalid-credential|user-not-found/.test(c)?'Wrong email or password.':/email-already-in-use|credential-already-in-use/.test(c)?'This email already has an account. Tap Sign in.':/weak-password/.test(c)?'The password needs at least 6 characters.':/invalid-email/.test(c)?'That email does not look right.':/operation-not-allowed/.test(c)?'This sign-in method is not turned on in Firebase yet.':/network/.test(c)?'No internet connection.':/unauthorized-domain/.test(c)?'This website is not allowed for Google sign-in yet.':(e.message||'Sign-in failed')};
+const inApp=()=>!!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()!=='web');
+if(inApp())document.body.classList.add('app');if(inApp())$('agn').textContent='Google sign-in is not in the Android app yet. Use your email, or sign in with Google on the website.';
+$('asi').onclick=async()=>{const em=$('ae').value.trim(),pw=$('ap').value;if(!em||!pw)return toast('Type your email and password.');try{await auth.signInWithEmailAndPassword(em,pw)}catch(e){toast(aerr(e))}};
+$('asu').onclick=async()=>{const em=$('ae').value.trim(),pw=$('ap').value;if(!em||pw.length<6)return toast('Type your email and a password of at least 6 characters.');try{const cu=auth.currentUser;if(cu&&cu.isAnonymous){await cu.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,pw));await afterLogin(auth.currentUser)}else await auth.createUserWithEmailAndPassword(em,pw)}catch(e){toast(aerr(e))}};
+$('afp').onclick=async()=>{const em=$('ae').value.trim();if(!em)return toast('Type your email first.');try{await auth.sendPasswordResetEmail(em);toast('A password reset email was sent. Check your inbox and spam.')}catch(e){toast(aerr(e))}};
+$('ag').onclick=async()=>{if(inApp())return toast('Google sign-in is not in the Android app yet. Use your email.');const pr=new firebase.auth.GoogleAuthProvider();try{const cu=auth.currentUser;if(cu&&cu.isAnonymous){try{await cu.linkWithPopup(pr);await afterLogin(auth.currentUser)}catch(e){if(/credential-already-in-use|email-already-in-use/.test(e.code||''))await auth.signInWithPopup(pr);else throw e}}else await auth.signInWithPopup(pr)}catch(e){if(!/popup-closed|cancelled/.test(e.code||''))toast(aerr(e))}};
+$('nb').onclick=()=>toast('Nearby people is coming in the next update.');
+async function signOutNow(){if(!confirm('Sign out of this phone? Your groups stay saved in your account.'))return;refs.forEach(([r,ev,fn])=>r.off(ev,fn));refs=[];if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;if(rc)recStop(false);code='';gkey=null;graw='';plain={};chat={};members={};locs={};Object.values(mk).forEach(x=>{x.m.remove();x.c.remove()});mk={};fitted=false;P={};try{localStorage.removeItem('sathi-p');localStorage.removeItem('sathi-g')}catch(e){}$('grp').classList.add('hide');try{await auth.signOut()}catch(e){}}
+auth.onAuthStateChanged(u=>{if(u){uid=u.uid;acct=u;const q=new URLSearchParams(location.search).get('c');if(q)$('jc').value=q.toUpperCase().slice(0,6);if(HK)$('jk').value=HK;if(u.isAnonymous){show('s-auth');return}afterLogin(u)}else auth.signInAnonymously().catch(e=>toast('Sign-in failed: '+e.message))});
 $('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);P.photo=c.toDataURL('image/jpeg',.7);$('pav').innerHTML='<img src="'+P.photo+'">'};im.src=URL.createObjectURL(f)};
-$('psave').onclick=()=>{const n=$('pn').value.trim();if(!n)return toast('Please type your name.');if(!$('ok').checked&&!P.ok)return toast('Please tick the box to continue.');P.name=n;P.bio=$('pb').value.trim();P.ok=true;localStorage.setItem('sathi-p',JSON.stringify(P));if(code&&uid)db.ref('groups/'+code+'/members/'+uid).update({name:P.name,bio:P.bio,photo:P.photo||''}).catch(()=>{});route()};
+$('psave').onclick=async()=>{const n=$('pn').value.trim();if(!n)return toast('Please type your name.');const d=$('pd').value,age=ageOf(d);if(!d)return toast('Please choose your date of birth.');if(age===null)return toast('That date of birth does not look right.');if(age<18)return toast('Sathi Khojak is for people who are 18 or older.');if(!$('ok').checked&&!P.ok)return toast('Please tick the box to continue.');
+P.uid=uid;P.name=n;P.bio=$('pb').value.trim();P.dob=d;P.nat=$('pnat').value.trim();P.contact=$('pct').value.trim();P.sc=$('psc').checked;P.ok=true;
+try{await db.ref('users/'+uid).set({name:P.name,bio:P.bio,photo:P.photo||'',nat:P.nat,contact:P.contact,sc:P.sc,dob:P.dob,ok:true,t:firebase.database.ServerValue.TIMESTAMP})}catch(e){P.ok=false;return toast(/PERMISSION/i.test(e.message)?'Your account could not be saved. Publish the new database rules in Firebase.':'Could not save: '+e.message)}
+localStorage.setItem('sathi-p',JSON.stringify(P));if(code&&uid)db.ref('groups/'+code+'/members/'+uid).update({name:P.name,bio:P.bio,photo:P.photo||'',nat:P.nat||'',ct:P.sc?P.contact:''}).catch(()=>{});route()};
 $('ep').onclick=()=>{P.ok=false;$('ok').checked=true;route()};
 const gen=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
-const memberData=()=>({name:P.name,bio:P.bio||'',photo:P.photo||'',t:firebase.database.ServerValue.TIMESTAMP});
+const memberData=()=>({name:P.name,bio:P.bio||'',photo:P.photo||'',nat:P.nat||'',ct:P.sc?(P.contact||''):'',t:firebase.database.ServerValue.TIMESTAMP});
 $('mk').onclick=async()=>{if(busy)return;busy=true;try{const c=gen(),can=!!(window.crypto&&crypto.subtle),k=can?b64u(crypto.getRandomValues(new Uint8Array(16))):'';const mt={owner:uid,t:firebase.database.ServerValue.TIMESTAMP};if(can)mt.enc=true;await db.ref('groups/'+c+'/meta').set(mt);await db.ref('groups/'+c+'/members/'+uid).set(memberData());if(k)localStorage.setItem('sathi-k-'+c,k);code=c;localStorage.setItem('sathi-g',c);route()}catch(e){toast('Could not create group: '+e.message)}busy=false};
 $('jn').onclick=async()=>{const c=$('jc').value.trim().toUpperCase();if(c.length!==6)return toast('The code has 6 letters or numbers.');const jk=$('jk').value.trim();if(jk&&!/^[A-Za-z0-9_-]{22}$/.test(jk))return toast('The group key looks wrong. Copy the whole invite link again.');if(busy)return;busy=true;try{await db.ref('groups/'+c+'/members/'+uid).set(memberData());const m=await db.ref('groups/'+c+'/meta').get();if(!m.exists()){await db.ref('groups/'+c+'/members/'+uid).remove();throw new Error('No group with this code.')}const ms=await db.ref('groups/'+c+'/members').get();if(Object.keys(ms.val()||{}).length>20){await db.ref('groups/'+c+'/members/'+uid).remove();throw new Error('This group is full (20 people).')}if(jk)localStorage.setItem('sathi-k-'+c,jk);if(HK)try{history.replaceState(null,'',location.pathname)}catch(e){}code=c;localStorage.setItem('sathi-g',c);route()}catch(e){toast(e.message.includes('PERMISSION')?'Group is full, or the code is wrong.':e.message)}busy=false};
 function on(path,ev,fn){const r=db.ref(path);r.on(ev,fn,e=>toast('Connection problem: '+e.message));refs.push([r,ev,fn])}
@@ -150,7 +201,7 @@ function alertUser(title,body,pat){toast(title+(body?': '+body:''));if(navigator
 const ntLabel=()=>!('Notification' in window)?'Alerts not supported':Notification.permission==='granted'?'Alerts: on':Notification.permission==='denied'?'Alerts blocked':'Turn on alerts';
 function openCard(u){if(!members[u])return;cardU=u;renderCard()}
 function renderCard(){const E=$('pc');if(!cardU||!members[cardU]||view!=='map'){cardU=null;E.classList.add('hide');return}const u=cardU,m=members[u],l=locs[u],mine=u===uid;let info='no location yet';if(l){info=(Date.now()-l.t<90000?'online now':'last seen '+ago(l.t))+(l.bat!=null?' · battery '+l.bat+'%':'');if(!mine&&me)info=fd(dist(me,l))+' '+dn(bear(me,l))+' · '+info}
-const h='<div class="person">'+av(m)+'<div class="m"><b>'+esc(mine?m.name+' (you)':m.name)+'</b><span>'+esc(m.bio||'No details added')+'</span><span>'+esc(info)+'</span></div></div>'+(mine?'':'<div class="row"><button data-cp="poke">&#128075; Poke</button><button data-cp="hi" class="sec">Say hi</button><button data-cp="msg" class="sec">Message</button></div><div class="row"><button data-cp="found" class="sec">I found '+esc(m.name)+'</button><button data-cp="close" class="sec">Close</button></div>')+(mine?'<div class="row"><button data-cp="close" class="sec">Close</button></div>':'');
+const h='<div class="person">'+av(m)+'<div class="m"><b>'+esc(mine?m.name+' (you)':m.name)+'</b><span>'+esc(m.bio||'No details added')+'</span>'+(m.nat?'<span>'+esc(m.nat)+'</span>':'')+(m.ct?'<span>Contact: '+esc(m.ct)+'</span>':'')+'<span>'+esc(info)+'</span></div></div>'+(mine?'':'<div class="row"><button data-cp="poke">&#128075; Poke</button><button data-cp="hi" class="sec">Say hi</button><button data-cp="msg" class="sec">Message</button></div><div class="row"><button data-cp="found" class="sec">I found '+esc(m.name)+'</button><button data-cp="close" class="sec">Close</button></div>')+(mine?'<div class="row"><button data-cp="close" class="sec">Close</button></div>':'');
 if(E.dataset.h!==h){E.innerHTML=h;E.dataset.h=h}E.classList.remove('hide')}
 function cardAction(a){const u=cardU;if(a==='close'){cardU=null;render();return}if(!u||!members[u])return;const n=members[u].name;
 if(a==='poke')pokeUser(u);
@@ -203,7 +254,7 @@ if(found[uid]&&members[found[uid].by])b.push('<div class="ok">'+esc(members[foun
 if(radius>0)for(const r of O)if(r.d>radius&&!found[r.u]){b.push('<div class="al">'+esc(r.m.name)+' is '+fd(r.d)+' away (limit '+fd(radius)+')</div>');if(Date.now()-(alertAt[r.u]||0)>60000){alertAt[r.u]=Date.now();if(navigator.vibrate)navigator.vibrate(300)}}
 $('bn').innerHTML=b.join('');$('gs').textContent=me?('GPS ±'+Math.round(me.acc)+' m · '+Object.keys(members).length+' people'):'Waiting for GPS…';
 if(view==='ppl')$('ppl').innerHTML=(O.length?O.map(r=>{const l=r.l,old=l&&Date.now()-l.t>120000;return'<div class="person" data-u="'+esc(r.u)+'">'+av(r.m)+'<div class="m"><b>'+esc(r.m.name)+'</b><span>'+esc(r.m.bio||'')+(l?' · '+(Date.now()-l.t<90000?'online now':'last seen '+ago(l.t))+(l.bat!=null?' · battery '+l.bat+'%':'')+' · ±'+l.acc+' m':' · no location yet')+'</span>'+(found[r.u]?'<span style="color:#1b7a3d"> · found by '+esc((members[found[r.u].by]||{}).name||'?')+'</span>':'')+'</div><div class="d '+(old?'stale':'')+'">'+(r.d!=null?fd(r.d)+'<br><span class="arrow" style="transform:rotate('+Math.round(r.b)+'deg)">&#8593;</span> '+dn(r.b):'')+'</div></div>'+(r.l?'<div class="row" style="margin:-4px 0 10px"><button class="sec" data-f="'+esc(r.u)+'">I found '+esc(r.m.name)+'</button></div>':'')}).join(''):'<p class="note">No one else has joined yet. Tap Share and send the code.</p>')+'<p class="note">Arrows point to north-up compass directions: N is up on the map.</p>';
-if(view==='mepane')$('mepane').innerHTML='<div class="person">'+av(P)+'<div class="m"><b>'+esc(P.name)+'</b><span>'+esc(P.bio||'')+'</span></div></div><div class="card"><h2>Your found-code: '+pin4(uid||'')+'</h2><p class="note">If a friend finds you, give them this 4-digit code. They type it to confirm they are with you.</p>'+(found[uid]?'<div class="row"><button id="okb">I am OK now</button></div>':'')+'</div><p class="note">'+encStatus()+'</p>'+(graw?'<div class="row"><button class="sec" id="cl2">Copy invite link</button></div>':'')+'<div class="row"><button class="sec" id="nt">'+ntLabel()+'</button><button class="sec" id="ed">Edit profile</button>'+(owner===uid?'<button class="sec" id="rd">Alert distance: '+(radius?fd(radius):'off')+'</button>':'')+'</div><div class="row"><button class="sec" id="lv">Leave group</button>'+(owner===uid?'<button class="red" id="en">End group</button>':'')+'</div><div class="warn">Keep this page open with the screen on. Without signal or battery, your friends only see your last place. Agree a meeting point. Please end the group when the trip is over.</div>';
+if(view==='mepane')$('mepane').innerHTML='<div class="person">'+av(P)+'<div class="m"><b>'+esc(P.name)+'</b><span>'+esc(P.bio||'')+'</span></div></div><div class="card"><h2>Your found-code: '+pin4(uid||'')+'</h2><p class="note">If a friend finds you, give them this 4-digit code. They type it to confirm they are with you.</p>'+(found[uid]?'<div class="row"><button id="okb">I am OK now</button></div>':'')+'</div><p class="note">'+encStatus()+'</p>'+(graw?'<div class="row"><button class="sec" id="cl2">Copy invite link</button></div>':'')+'<div class="row"><button class="sec" id="nt">'+ntLabel()+'</button><button class="sec" id="ed">Edit profile</button>'+(owner===uid?'<button class="sec" id="rd">Alert distance: '+(radius?fd(radius):'off')+'</button>':'')+'</div><div class="row"><button class="sec" id="lv">Leave group</button>'+(owner===uid?'<button class="red" id="en">End group</button>':'')+'</div><p class="note">Signed in as '+esc((acct&&acct.email)||'')+'</p><div class="row"><button class="sec" id="so">Sign out</button></div><div class="warn">Keep this page open with the screen on. Without signal or battery, your friends only see your last place. Agree a meeting point. Please end the group when the trip is over.</div>';
 if(map)drawMap();renderCard()}
 function drawMap(){const seen={};let pts=[];for(const u in members){const l=locs[u];if(!l)continue;seen[u]=1;const old=Date.now()-l.t>120000,m=members[u],ll=[l.lat,l.lng];pts.push(ll);
 const ph='<div class="pin '+(u===uid?'me ':'')+(old?'old':'')+'">'+av(m)+'<span>'+esc(u===uid?'You':m.name)+(old?' · '+ago(l.t):'')+'</span></div>';
@@ -220,8 +271,8 @@ if(t.dataset&&t.dataset.dp){pokeIn=null;render();return}
 if(t.id==='nt'){if(!('Notification' in window))return toast('This browser cannot show alerts.');if(Notification.permission==='default')Notification.requestPermission().then(()=>render());else if(Notification.permission==='denied')toast('Alerts are blocked. Allow notifications for this site in your browser settings.');return}
 if(t.dataset&&t.dataset.f){const c=prompt('Type the 4-digit found-code that '+((members[t.dataset.f]||{}).name||'your friend')+' shows on their phone:');if(c===pin4(t.dataset.f))db.ref('groups/'+code+'/found/'+t.dataset.f).set({by:uid,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>toast('Marked as found.')).catch(()=>toast('Could not save.'));else if(c!==null)toast('The code does not match.');return}
 const p=t.closest&&t.closest('.person[data-u]');if(p&&view==='ppl'){const l=locs[p.dataset.u];if(l){setView('map');setTimeout(()=>{map&&map.setView([l.lat,l.lng],17);openCard(p.dataset.u)},100)}return}
-if(t.id==='lv')leave();else if(t.id==='en')endG();else if(t.id==='ed'){P.ok=false;$('ok').checked=true;$('grp').classList.add('hide');route2()}
+if(t.id==='so'){signOutNow();return}if(t.id==='lv')leave();else if(t.id==='en')endG();else if(t.id==='ed'){P.ok=false;$('ok').checked=true;$('grp').classList.add('hide');route2()}
 else if(t.id==='okb'){db.ref('groups/'+code+'/found/'+uid).remove();db.ref('groups/'+code+'/sos/'+uid).remove()}
 else if(t.id==='rd'){const v=prompt('Alert me when someone is farther than how many metres? (0 = off, max 5000)',radius||'');if(v===null)return;const n=Math.max(0,Math.min(5000,+v||0));db.ref('groups/'+code+'/radius').set(n).catch(()=>toast('Could not save.'))}});
-function route2(){$('pn').value=P.name||'';$('pb').value=P.bio||'';document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide');show('s-start')}
+function route2(){fillProfile();document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide');show('s-start')}
 </script></body></html>
