@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sathi Khojak (Friend Finder) - PDF HunterR</title>
+<meta name="description" content="Find your friends on a trip. Share your live location with a small group, see distance and direction, and call for help.">
+<link rel="canonical" href="https://pdfhunterr.com/sathi.html">
+<meta name="theme-color" content="#dc143c">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--red:#dc143c;--blue:#003893;--bg:#f4f6fa;--card:#fff;--text:#16202e;--mut:#5b6677;--line:#dbe1ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#182036;--text:#eaf0fb;--mut:#a3aec4;--line:#2a3550}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--red);color:#fff;border-bottom:5px solid var(--blue);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;align-items:center;gap:10px}
+header svg{width:24px;height:32px}header h1{margin:0;font-size:1.1rem;flex:1;line-height:1.2}header small{display:block;font-weight:400;font-size:.75rem;opacity:.9}
+header a{color:#fff;font-size:.85rem}
+main{max-width:640px;margin:0 auto;padding:12px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:12px;padding:14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:1.05rem;color:var(--blue)}@media(prefers-color-scheme:dark){h2{color:#9bb8ff}}
+label{display:block;margin:10px 0 4px;font-size:.85rem;color:var(--mut)}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+button{font:inherit;border:0;border-radius:10px;padding:12px 16px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--blue);border:1px solid var(--blue)}button.red{background:var(--red)}
+@media(prefers-color-scheme:dark){button.sec{color:#9bb8ff;border-color:#9bb8ff}}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}
+.note{font-size:.82rem;color:var(--mut)}.warn{background:#fff4d6;color:#4a3500;border-radius:10px;padding:10px;font-size:.85rem;margin:10px 0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;object-fit:cover;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.hide{display:none!important}
+#grp{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#grp .top{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--red);color:#fff;border-bottom:5px solid var(--blue)}
+#grp .top b{font-size:1.25rem;letter-spacing:3px}#grp .top span{flex:1;font-size:.8rem}#grp .top button{padding:8px 12px;background:#fff;color:var(--red)}
+#bn div{padding:8px 12px;font-weight:600;font-size:.9rem;color:#fff;background:var(--red)}#bn div.ok{background:#1b7a3d}#bn div.al{background:#b45f00}
+#views{flex:1;position:relative;overflow:hidden}#map{position:absolute;inset:0}#ppl,#mepane{position:absolute;inset:0;overflow:auto;padding:10px 12px}
+.person{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.person .m{flex:1;min-width:0}.person .m b{display:block}.person .m span{font-size:.8rem;color:var(--mut)}.person .d{text-align:right;font-weight:700}
+.stale{color:var(--red)!important}.arrow{display:inline-block;transition:transform .3s}
+nav{display:flex;border-top:4px solid var(--blue);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 4px}nav button.on{color:var(--red)}
+#sos{position:absolute;right:12px;bottom:12px;z-index:900;width:64px;height:64px;border-radius:50%;background:var(--red);box-shadow:0 3px 10px #0006;padding:0}
+.pin{position:relative;width:44px;height:44px}.pin .av{border:3px solid var(--blue);box-shadow:0 2px 6px #0007}.pin.me .av{border-color:#1b7a3d}.pin.old .av{filter:grayscale(1);border-color:#888}
+.pin span{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#fff;color:#111;border-radius:6px;padding:0 5px;font-size:11px;white-space:nowrap;box-shadow:0 1px 3px #0005}
+#toast{position:fixed;left:12px;right:12px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:10px 12px;z-index:5000;display:none}
+</style></head><body>
+<div id="app">
+<header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
+<h1>Sathi Khojak<small>साथी खोजक · Friend Finder</small></h1><a href="index.html">PDF HunterR</a></header>
+<main>
+<section id="s-start" class="hide"><div class="card"><h2>Your profile</h2>
+<p class="note">Your group can see this: your name, photo, short note, live location and battery level. Nobody else can.</p>
+<label>Name</label><input id="pn" type="text" maxlength="40" autocomplete="name">
+<label>Short note (optional, for example blood group or guide)</label><input id="pb" type="text" maxlength="80">
+<label>Photo (optional)</label><div class="row" style="align-items:center"><div class="av" id="pav" style="flex:none">?</div><input id="pf" type="file" accept="image/*" style="flex:1"></div>
+<label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ok" type="checkbox" style="margin-top:4px"><span>I am 18 or older. I agree to share my live location with the group I join. I can leave at any time. <a href="privacy.html#friend-finder">Privacy</a></span></label>
+<div class="row"><button id="psave">Save and continue</button></div></div></section>
+<section id="s-home" class="hide"><div class="card"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
+<div class="card"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
+<div class="warn"><b>Please read.</b> This app helps you find friends, but it can fail: no signal, a dead battery, or the screen turned off. Never trust it alone for safety. Agree a meeting point and a plan with your group.</div></section>
+</main>
+<section id="grp" class="hide"><div class="top"><b id="gc">------</b><span id="gs">Waiting for GPS…</span><button id="sh">Share</button></div>
+<div id="bn"></div><div id="views"><div id="map"></div><div id="ppl" class="hide"></div><div id="mepane" class="hide"></div><button id="sos" class="red" aria-label="Call for help">SOS</button></div>
+<nav><button data-v="map" class="on">Map</button><button data-v="ppl">People</button><button data-v="mepane">Me</button></nav></section>
+</div><div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyCu8sH0vBu61EcBWweHHKAd7T1lZND-wsI",authDomain:"pdfhunterr-sathi.firebaseapp.com",databaseURL:"https://pdfhunterr-sathi-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"pdfhunterr-sathi",appId:"1:422427370911:web:800eaed008a2f030ec09aa"};
+const $=id=>document.getElementById(id),R=Math.PI/180;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dist(a,b){const l=(b.lat-a.lat)*R,g=(b.lng-a.lng)*R,x=Math.sin(l/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin(g/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
+function bear(a,b){const y=Math.sin((b.lng-a.lng)*R)*Math.cos(b.lat*R),x=Math.cos(a.lat*R)*Math.sin(b.lat*R)-Math.sin(a.lat*R)*Math.cos(b.lat*R)*Math.cos((b.lng-a.lng)*R);return(Math.atan2(y,x)/R+360)%360}
+const DN=['N','NE','E','SE','S','SW','W','NW'],dn=b=>DN[Math.round(b/45)%8],fd=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km';
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':'over a day ago'};
+const pin4=u=>{let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))>>>0;return String(1000+h%9000)};
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4000)}
+const av=(m,cls='')=>'<div class="av '+cls+'">'+(m&&m.photo?'<img src="'+esc(m.photo)+'" alt="">':esc((m&&m.name||'?')[0].toUpperCase()))+'</div>';
+firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.database();
+let P=JSON.parse(localStorage.getItem('sathi-p')||'{}'),code=localStorage.getItem('sathi-g')||'',uid=null,me=null,members={},locs={},sos={},found={},radius=0,owner=null;
+let map,mk={},fitted=false,wid=null,lastSent=0,lastPos=null,bat=null,view='map',refs=[],wl=null,alertAt={},busy=false;
+function show(id){['s-start','s-home'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('grp').classList.add('hide');document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide')}
+function route(){if(!uid)return;if(!P.ok||!P.name){$('pn').value=P.name||'';$('pb').value=P.bio||'';$('pav').innerHTML=P.photo?'<img src="'+esc(P.photo)+'">':'?';show('s-start')}else if(!code)show('s-home');else enter(code)}
+auth.onAuthStateChanged(u=>{if(u){uid=u.uid;const q=new URLSearchParams(location.search).get('c');if(q)$('jc').value=q.toUpperCase().slice(0,6);route()}else auth.signInAnonymously().catch(e=>toast('Sign-in failed: '+e.message))});
+$('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);P.photo=c.toDataURL('image/jpeg',.7);$('pav').innerHTML='<img src="'+P.photo+'">'};im.src=URL.createObjectURL(f)};
+$('psave').onclick=()=>{const n=$('pn').value.trim();if(!n)return toast('Please type your name.');if(!$('ok').checked&&!P.ok)return toast('Please tick the box to continue.');P.name=n;P.bio=$('pb').value.trim();P.ok=true;localStorage.setItem('sathi-p',JSON.stringify(P));if(code&&uid)db.ref('groups/'+code+'/members/'+uid).update({name:P.name,bio:P.bio,photo:P.photo||''}).catch(()=>{});route()};
+$('ep').onclick=()=>{P.ok=false;$('ok').checked=true;route()};
+const gen=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const memberData=()=>({name:P.name,bio:P.bio||'',photo:P.photo||'',t:firebase.database.ServerValue.TIMESTAMP});
+$('mk').onclick=async()=>{if(busy)return;busy=true;try{const c=gen();await db.ref('groups/'+c+'/meta').set({owner:uid,t:firebase.database.ServerValue.TIMESTAMP});await db.ref('groups/'+c+'/members/'+uid).set(memberData());code=c;localStorage.setItem('sathi-g',c);route()}catch(e){toast('Could not create group: '+e.message)}busy=false};
+$('jn').onclick=async()=>{const c=$('jc').value.trim().toUpperCase();if(c.length!==6)return toast('The code has 6 letters or numbers.');if(busy)return;busy=true;try{await db.ref('groups/'+c+'/members/'+uid).set(memberData());const m=await db.ref('groups/'+c+'/meta').get();if(!m.exists()){await db.ref('groups/'+c+'/members/'+uid).remove();throw new Error('No group with this code.')}const ms=await db.ref('groups/'+c+'/members').get();if(Object.keys(ms.val()||{}).length>20){await db.ref('groups/'+c+'/members/'+uid).remove();throw new Error('This group is full (20 people).')}code=c;localStorage.setItem('sathi-g',c);route()}catch(e){toast(e.message.includes('PERMISSION')?'Group is full, or the code is wrong.':e.message)}busy=false};
+function on(path,ev,fn){const r=db.ref(path);r.on(ev,fn,e=>toast('Connection problem: '+e.message));refs.push([r,ev,fn])}
+function enter(c){if(refs.length){document.querySelector('header').classList.add('hide');document.querySelector('main').classList.add('hide');$('grp').classList.remove('hide');setView(view);return}document.querySelector('header').classList.add('hide');document.querySelector('main').classList.add('hide');$('grp').classList.remove('hide');$('gc').textContent=c;members={};locs={};sos={};found={};let first=true;
+on('groups/'+c+'/members','value',s=>{members=s.val()||{};if(!members[uid]&&!first){leaveLocal('The group ended or you were removed.');return}if(!members[uid]&&first&&!s.exists()){leaveLocal('This group no longer exists.');return}first=false;render()});
+on('groups/'+c+'/loc','value',s=>{locs=s.val()||{};render()});on('groups/'+c+'/sos','value',s=>{const n=s.val()||{};for(const u in n)if(!sos[u]&&u!==uid&&navigator.vibrate)navigator.vibrate([400,200,400]);sos=n;render()});
+on('groups/'+c+'/found','value',s=>{found=s.val()||{};render()});on('groups/'+c+'/radius','value',s=>{radius=s.val()||0;render()});on('groups/'+c+'/meta/owner','value',s=>{owner=s.val();render()});
+startGeo();keepAwake();if(navigator.getBattery)navigator.getBattery().then(b=>{bat=Math.round(b.level*100);b.onlevelchange=()=>{bat=Math.round(b.level*100)}}).catch(()=>{});setView(view)}
+function startGeo(){if(wid!=null)return;if(!navigator.geolocation){$('gs').textContent='No GPS on this device';return}
+wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;me={lat:c.latitude,lng:c.longitude,acc:c.accuracy};$('gs').textContent='GPS ±'+Math.round(c.accuracy)+' m · '+Object.keys(members).length+' people';if(!lastPos||Date.now()-lastSent>15000||dist(lastPos,me)>10)send();render()},e=>{$('gs').textContent='Location is off. Allow location for this site.'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+function send(){if(!me||!code)return;lastSent=Date.now();lastPos=me;const o={lat:me.lat,lng:me.lng,acc:Math.round(me.acc),t:firebase.database.ServerValue.TIMESTAMP};if(bat!=null)o.bat=bat;db.ref('groups/'+code+'/loc/'+uid).set(o).catch(()=>{})}
+setInterval(()=>{if(code&&me)send()},30000);
+async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)keepAwake()});
+function leaveLocal(msg){refs.forEach(([r,ev,fn])=>r.off(ev,fn));refs=[];if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;code='';localStorage.removeItem('sathi-g');members={};locs={};Object.values(mk).forEach(x=>{x.m.remove();x.c.remove()});mk={};fitted=false;if(msg)toast(msg);route()}
+async function leave(){if(!confirm('Leave this group? Your location and photo will be removed from it.'))return;const c=code,u=uid;try{await Promise.all(['members','loc','sos'].map(k=>db.ref('groups/'+c+'/'+k+'/'+u).remove()))}catch(e){}leaveLocal('You left the group.')}
+async function endG(){if(!confirm('End the group for everyone? All locations and photos in it will be deleted.'))return;try{await db.ref('groups/'+code).remove()}catch(e){toast('Could not end the group.')}}
+$('sh').onclick=async()=>{const url=location.origin+location.pathname+'?c='+code,text='Join my group on Sathi Khojak. Code: '+code;try{if(navigator.share)await navigator.share({title:'Sathi Khojak',text,url});else{await navigator.clipboard.writeText(text+' '+url);toast('Copied. Paste it to your friends.')}}catch(e){}};
+$('sos').onclick=async()=>{if(sos[uid]){await db.ref('groups/'+code+'/sos/'+uid).remove();return}if(!confirm('Send a help alert to everyone in the group?'))return;db.ref('groups/'+code+'/sos/'+uid).set({t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>toast('Could not send.'));send()};
+function setView(v){view=v;['map','ppl','mepane'].forEach(x=>$(x).classList.toggle('hide',x!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),50)}render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function initMap(){if(map||typeof L==='undefined'){if(typeof L==='undefined')$('map').innerHTML='<p style="padding:16px">The map needs internet. Use the People tab.</p>';return}map=L.map('map').setView([28.39,84.12],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)}
+let rq=false;function render(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;try{draw()}catch(e){console.error(e)}})}
+function others(){const o=[];for(const u in members){if(u===uid)continue;const l=locs[u],r={u,m:members[u],l};if(l&&me){r.d=dist(me,l);r.b=bear(me,l)}o.push(r)}return o.sort((a,b)=>(b.d||-1)-(a.d||-1))}
+function draw(){if(!code)return;const O=others(),b=[];
+if(sos[uid])b.push('<div>You sent a help alert. Tap SOS again to cancel.</div>');
+for(const u in sos)if(u!==uid&&members[u])b.push('<div>HELP: '+esc(members[u].name)+' needs help'+(locs[u]&&me?' · '+fd(dist(me,locs[u]))+' '+dn(bear(me,locs[u])):'')+'</div>');
+if(found[uid]&&members[found[uid].by])b.push('<div class="ok">'+esc(members[found[uid].by].name)+' found you. Tap OK in the Me tab when you are safe.</div>');
+if(radius>0)for(const r of O)if(r.d>radius&&!found[r.u]){b.push('<div class="al">'+esc(r.m.name)+' is '+fd(r.d)+' away (limit '+fd(radius)+')</div>');if(Date.now()-(alertAt[r.u]||0)>60000){alertAt[r.u]=Date.now();if(navigator.vibrate)navigator.vibrate(300)}}
+$('bn').innerHTML=b.join('');$('gs').textContent=me?('GPS ±'+Math.round(me.acc)+' m · '+Object.keys(members).length+' people'):'Waiting for GPS…';
+if(view==='ppl')$('ppl').innerHTML=(O.length?O.map(r=>{const l=r.l,old=l&&Date.now()-l.t>120000;return'<div class="person" data-u="'+esc(r.u)+'">'+av(r.m)+'<div class="m"><b>'+esc(r.m.name)+'</b><span>'+esc(r.m.bio||'')+(l?' · seen '+ago(l.t)+(l.bat!=null?' · battery '+l.bat+'%':'')+' · ±'+l.acc+' m':' · no location yet')+'</span>'+(found[r.u]?'<span style="color:#1b7a3d"> · found by '+esc((members[found[r.u].by]||{}).name||'?')+'</span>':'')+'</div><div class="d '+(old?'stale':'')+'">'+(r.d!=null?fd(r.d)+'<br><span class="arrow" style="transform:rotate('+Math.round(r.b)+'deg)">&#8593;</span> '+dn(r.b):'')+'</div></div>'+(r.l?'<div class="row" style="margin:-4px 0 10px"><button class="sec" data-f="'+esc(r.u)+'">I found '+esc(r.m.name)+'</button></div>':'')}).join(''):'<p class="note">No one else has joined yet. Tap Share and send the code.</p>')+'<p class="note">Arrows point to north-up compass directions: N is up on the map.</p>';
+if(view==='mepane')$('mepane').innerHTML='<div class="person">'+av(P)+'<div class="m"><b>'+esc(P.name)+'</b><span>'+esc(P.bio||'')+'</span></div></div><div class="card"><h2>Your found-code: '+pin4(uid||'')+'</h2><p class="note">If a friend finds you, give them this 4-digit code. They type it to confirm they are with you.</p>'+(found[uid]?'<div class="row"><button id="okb">I am OK now</button></div>':'')+'</div><div class="row"><button class="sec" id="ed">Edit profile</button>'+(owner===uid?'<button class="sec" id="rd">Alert distance: '+(radius?fd(radius):'off')+'</button>':'')+'</div><div class="row"><button class="sec" id="lv">Leave group</button>'+(owner===uid?'<button class="red" id="en">End group</button>':'')+'</div><div class="warn">Keep this page open with the screen on. Without signal or battery, your friends only see your last place. Agree a meeting point. Please end the group when the trip is over.</div>';
+if(map)drawMap()}
+function drawMap(){const seen={};let pts=[];for(const u in members){const l=locs[u];if(!l)continue;seen[u]=1;const old=Date.now()-l.t>120000,m=members[u],ll=[l.lat,l.lng];pts.push(ll);
+const ic=L.divIcon({className:'',iconSize:[44,44],iconAnchor:[22,22],html:'<div class="pin '+(u===uid?'me ':'')+(old?'old':'')+'">'+av(m)+'<span>'+esc(u===uid?'You':m.name)+(old?' · '+ago(l.t):'')+'</span></div>'});
+if(!mk[u])mk[u]={m:L.marker(ll,{icon:ic}).addTo(map),c:L.circle(ll,{radius:l.acc||10,weight:1,color:'#003893',fillOpacity:.08}).addTo(map)};else{mk[u].m.setLatLng(ll).setIcon(ic);mk[u].c.setLatLng(ll).setRadius(l.acc||10)}}
+for(const u in mk)if(!seen[u]){mk[u].m.remove();mk[u].c.remove();delete mk[u]}
+if(!fitted&&pts.length){fitted=true;pts.length>1?map.fitBounds(pts,{padding:[50,50],maxZoom:17}):map.setView(pts[0],16)}}
+document.addEventListener('click',async e=>{const t=e.target;
+if(t.dataset&&t.dataset.f){const c=prompt('Type the 4-digit found-code that '+((members[t.dataset.f]||{}).name||'your friend')+' shows on their phone:');if(c===pin4(t.dataset.f))db.ref('groups/'+code+'/found/'+t.dataset.f).set({by:uid,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>toast('Marked as found.')).catch(()=>toast('Could not save.'));else if(c!==null)toast('The code does not match.');return}
+const p=t.closest&&t.closest('.person[data-u]');if(p&&view==='ppl'){const l=locs[p.dataset.u];if(l){setView('map');setTimeout(()=>map&&map.setView([l.lat,l.lng],17),100)}return}
+if(t.id==='lv')leave();else if(t.id==='en')endG();else if(t.id==='ed'){P.ok=false;$('ok').checked=true;$('grp').classList.add('hide');route2()}
+else if(t.id==='okb'){db.ref('groups/'+code+'/found/'+uid).remove();db.ref('groups/'+code+'/sos/'+uid).remove()}
+else if(t.id==='rd'){const v=prompt('Alert me when someone is farther than how many metres? (0 = off, max 5000)',radius||'');if(v===null)return;const n=Math.max(0,Math.min(5000,+v||0));db.ref('groups/'+code+'/radius').set(n).catch(()=>toast('Could not save.'))}});
+function route2(){$('pn').value=P.name||'';$('pb').value=P.bio||'';document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide');show('s-start')}
+</script></body></html>
