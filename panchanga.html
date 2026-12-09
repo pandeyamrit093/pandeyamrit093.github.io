@@ -62,7 +62,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <main>
 <h1>पञ्चाङ्ग पात्रो</h1>
 <p class="muted">नेपालको दैनिक पञ्चाङ्ग र विवाह मेलापक (कुण्डली मिलान / गुण मिलान)। निःशुल्क। तपाईंले लेखेको कुरा तपाईंको फोनबाट बाहिर जाँदैन।</p>
-<div class="chips"><button type="button" id="b1" aria-pressed="true">दैनिक पञ्चाङ्ग</button><button type="button" id="b2" aria-pressed="false">विवाह मेलापक</button></div>
+<div class="chips"><button type="button" id="b1" aria-pressed="true">दैनिक पञ्चाङ्ग</button><button type="button" id="b2" aria-pressed="false">विवाह मेलापक</button><button type="button" id="b3" aria-pressed="false">मेरो विवरण</button></div>
 
 <section id="p1">
  <div class="card">
@@ -86,6 +86,15 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <button type="button" class="go" id="go">मेलापक हेर्नुहोस्</button><button type="button" id="rs" style="width:100%;margin-top:8px;color:var(--ink);border-color:#c9d1d0">सबै खाली गर्नुहोस्</button>
  </div>
  <div id="res" hidden></div>
+</section>
+<section id="p3" hidden>
+ <div class="card">
+  <h2>मेरो पञ्चाङ्ग विवरण (एक व्यक्ति)</h2>
+  <p class="muted">विवाहको योजना नभए पनि हुन्छ। आफ्नो जन्म मिति र समय वा नामाक्षर राखेर राशि, नक्षत्र, गण, नाडी र अरू विवरण हेर्नुहोस्।</p>
+  <div class="two" style="grid-template-columns:1fr"><div id="pcol"></div></div>
+  <button type="button" class="go" id="pgo">मेरो विवरण हेर्नुहोस्</button>
+ </div>
+ <div id="pres" hidden></div>
 </section>
 <p class="muted" style="margin-top:20px;font-size:.85rem">यो पृष्ठ परम्परागत र सांस्कृतिक मार्गदर्शन मात्र हो, विज्ञान होइन र भविष्यको वाचा पनि होइन। निर्णय परिवार र पण्डितले गर्ने हो। कृपया अङ्कको भरमा मात्र विवाहको निर्णय नगर्नुहोस्।</p>
 </main>
@@ -184,8 +193,8 @@ $('pp').onclick=()=>pshift(-1);$('pn').onclick=()=>pshift(1);$('pd').oninput=ren
 {const x=new Date();$('pd').value=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}
 renderPanch();
 // tabs
-function tab(n){$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('b1').setAttribute('aria-pressed',n===1);$('b2').setAttribute('aria-pressed',n===2)}
-$('b1').onclick=()=>tab(1);$('b2').onclick=()=>tab(2);
+function tab(n){[1,2,3].forEach(i=>{$('p'+i).hidden=n!==i;$('b'+i).setAttribute('aria-pressed',n===i)})}
+$('b1').onclick=()=>tab(1);$('b2').onclick=()=>tab(2);$('b3').onclick=()=>tab(3);
 // ---- matching UI (Nepali first) ----
 const DEV={ // Devanagari syllables per nakshatra (traditional spelling)
  0:['चु','चे','चो','ला'],1:['ली','लू','ले','लो'],2:['अ','ई','ऊ','ए'],3:['ओ','वा','वी','वू'],4:['वे','वो','का','की'],5:['कू','घ','ङ','छ'],6:['के','को','हा','ही'],7:['हू','हे','हो','डा'],8:['डी','डू','डे','डो'],9:['मा','मी','मू','मे'],10:['मो','टा','टी','टू'],11:['टे','टो','पा','पी'],12:['पू','ष','ण','ठ'],13:['पे','पो','रा','री'],14:['रू','रे','रो','ता'],15:['ती','तू','ते','तो'],16:['ना','नी','नू','ने'],17:['नो','या','यी','यू'],18:['ये','यो','भा','भी'],19:['भू','धा','फा','ढ'],20:['भे','भो','जा','जी'],21:['खी','खू','खे','खो'],22:['गा','गी','गू','गे'],23:['गो','सा','सी','सू'],24:['से','सो','दा','दी'],25:['दू','थ','झ','ञ'],26:['दे','दो','चा','ची']};
@@ -235,25 +244,25 @@ function person(id,title){return '<h2>'+title+'</h2><label>नाम (पूर�
  '<label>जन्म समय</label><input id="'+id+'t" type="time">'+
  '<label>जन्म स्थान</label><input id="'+id+'p" autocomplete="off" placeholder="जस्तै पोखरा">'+
  '<label>जन्म स्थानको समय क्षेत्र</label><select id="'+id+'z">'+ZONES.map(z=>'<option value="'+z[1]+'">'+z[0]+'</option>').join('')+'</select>'}
-$('gcol').innerHTML=person('g','वर (Groom)');$('bcol').innerHTML=person('b','वधू (Bride)');
+$('gcol').innerHTML=person('g','वर (Groom)');$('bcol').innerHTML=person('b','वधू (Bride)');$('pcol').innerHTML=person('q','व्यक्ति');
 const rom=()=>$('rt').checked;
-for(const id of['g','b']){
+for(const id of['g','b','q']){
   nepaliTyping($(id+'n'),rom);nepaliTyping($(id+'p'),rom);
   $(id+'n').addEventListener('input',()=>{const gi=guess($(id+'n').value);if(gi>=0)$(id+'s').value=gi});
   $(id+'c').onchange=()=>{const bs=$(id+'c').value==='bs';$(id+'bs').hidden=!bs;$(id+'ad').hidden=bs};
 }
 const sidAt=(y,m,d,hh,mm,tz)=>sidMoon((Date.UTC(y,m-1,d,hh,mm)-tz*36e5)/864e5+2440587.5);
-function resolve(id){const nm=$(id+'n').value.trim()||(id==='g'?'वर':'वधू'),place=$(id+'p').value.trim();let ymd=null;
+function resolve(id){const nm=$(id+'n').value.trim()||(id==='g'?'वर':id==='b'?'वधू':'व्यक्ति'),place=$(id+'p').value.trim();let ymd=null;
   if($(id+'c').value==='bs'){const y=+$(id+'y').value,m=+$(id+'m').value,d=+$(id+'dd').value;
     if(y&&d){if(y<2000||y>2084||d<1||d>BS[y][m-1])return{bad:nm+': जन्म मिति जाँच गर्नुहोस् (वि.सं. २००० देखि २०८४ सम्म मिल्छ)'};ymd=bs2ad(y,m,d)}}
   else{const dv=$(id+'d').value;if(dv)ymd=dv.split('-').map(Number)}
   if(ymd){const tz=parseFloat($(id+'z').value),tv=$(id+'t').value,[y,m,d]=ymd,[hh,mm]=(tv||'12:00').split(':').map(Number);
     const sm=sidAt(y,m,d,hh,mm,tz),idx=Math.floor(sm/(360/108)),nak=Math.floor(idx/4)+1,pada=idx%4+1,rashi=rashiOf(nak,pada);
     let warn='';if(!tv){const r0=Math.floor(sidAt(y,m,d,0,0,tz)/30),r1=Math.floor(sidAt(y,m,d,23,59,tz)/30);warn='जन्म समय दिइएको छैन (दिउँसो १२ बजे मानिएको)।'+(r0!==r1?' यो दिन चन्द्र राशि फेरिन्छ, त्यसैले नतिजा गलत हुन सक्छ। कृपया जन्म समय राख्नुहोस्।':'')}
-    return{nm,place,nak,pada,rashi,src:'जन्म विवरण',warn}}
+    return{nm,place,nak,pada,rashi,src:'जन्म विवरण',warn,jdb:(Date.UTC(y,m-1,d,hh,mm)-tz*36e5)/864e5+2440587.5,sm,hasTime:!!tv,ymd}}
   const si=+$(id+'s').value;if(si<0)return{err:nm};
   const x=SYLLABLES[si];return{nm,place,nak:x.nak,pada:x.pada,rashi:rashiOf(x.nak,x.pada),src:'नामाक्षर "'+x.s+'"',warn:'नामाक्षर प्रयोग गरिएको छ। जन्म विवरणभन्दा कम सही हुन्छ।'}}
-$('rs').onclick=()=>{document.querySelectorAll('#gcol input,#bcol input,#gg,#gb').forEach(i=>i.value='');document.querySelectorAll('#gcol select,#bcol select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('#gcol [id$=bs],#bcol [id$=bs]').forEach(e=>e.hidden=false);document.querySelectorAll('#gcol [id$=ad],#bcol [id$=ad]').forEach(e=>e.hidden=true);$('res').hidden=true};
+$('rs').onclick=()=>{document.querySelectorAll('#gcol input,#bcol input,#pcol input,#gg,#gb').forEach(i=>i.value='');document.querySelectorAll('#gcol select,#bcol select,#pcol select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('#gcol [id$=bs],#bcol [id$=bs]').forEach(e=>e.hidden=false);document.querySelectorAll('#gcol [id$=ad],#bcol [id$=ad]').forEach(e=>e.hidden=true);$('res').hidden=true};
 const KN={varna:['वर्ण · Varna','काम र अहंकारको मेल'],vashya:['वश्य · Vashya','आकर्षण र आपसी समझदारी'],tara:['तारा · Tara','भाग्य र स्वास्थ्य'],yoni:['योनि · Yoni','स्वाभाविक र शारीरिक मेल'],maitri:['ग्रह मैत्री · Graha Maitri','मानसिक मित्रता'],gana:['गण · Gana (देव / मनुष्य / राक्षस)','स्वभाव'],bhakoot:['भकूट · Bhakoot','प्रेम र परिवारको हित'],nadi:['नाडी · Nadi','स्वास्थ्य र सन्तान']};
 const GN={D:'देव',M:'मनुष्य',R:'राक्षस'},ND={A:'आदि',M:'मध्य',T:'अन्त्य'};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -276,6 +285,36 @@ $('go').onclick=()=>{const g=resolve('g'),b=resolve('b'),o=$('res');
   '<h2 style="font-size:1.05rem;margin-top:16px">प्रयोग गरिएको राशि र नक्षत्र</h2><div style="overflow-x:auto"><table><tr><th>नाम</th><th>चन्द्र राशि</th><th>नक्षत्र</th><th>गण</th><th>नाडी</th></tr>'+P(g)+P(b)+'</table></div>'+
   '<button type="button" id="cp" style="color:var(--ink);border-color:#c9d1d0;margin-top:12px">नतिजा कपी गर्नुहोस्</button><p class="note">यो परम्परागत अष्टकूट (८ भाग, ३६ अङ्क) विधिमा आधारित छ। केही तालिकामा पुस्तक र पण्डित अनुसार थोरै फरक हुन्छ, त्यसैले अङ्क १ वा २ ले फरक पर्न सक्छ। मङ्गल दोष र पूरा कुण्डली (जन्म समय र स्थान चाहिने) यसमा समावेश छैन। यो सांस्कृतिक मार्गदर्शन मात्र हो, भविष्यको वाचा होइन।</p></div>';
   $('cp').onclick=async()=>{const t='विवाह मेलापक (PDF HunterR)\n'+g.nm+' + '+b.nm+': '+fmt(tot)+'/३६, '+verdict+'\n'+r.map(x=>KN[x.k][0].split(' · ')[0]+' '+fmt(x.pts)+'/'+NUM(x.max)).join(', ')+'\nhttps://pdfhunterr.com/panchanga.html';try{await navigator.clipboard.writeText(t);$('cp').textContent='कपी भयो'}catch(e){$('cp').textContent='कपी गर्न सकिएन'}};
+  o.scrollIntoView({behavior:'smooth'})};
+
+// ---- single person profile ----
+const LORDN={Ma:'मंगल',Ve:'शुक्र',Me:'बुध',Mo:'चन्द्र',Su:'सूर्य',Ju:'गुरु',Sa:'शनि'};
+const VN=['','शूद्र','वैश्य','क्षत्रिय','ब्राह्मण'],VSN={C:'चतुष्पद',M:'मानव',J:'जलचर',V:'वनचर',K:'कीट'};
+const YNN=['घोडा','हात्ती','भेडा','सर्प','कुकुर','बिरालो','मुसा','गाई','भैंसी','बाघ','मृग','बाँदर','न्याउरी','सिंह'];
+const DL=[['केतु',7],['शुक्र',20],['सूर्य',6],['चन्द्र',10],['मङ्गल',7],['राहु',18],['गुरु',16],['शनि',19],['बुध',17]];
+$('pgo').onclick=()=>{const p=resolve('q'),o=$('pres');
+  if(p.bad){o.hidden=false;o.innerHTML='<div class="card"><div class="warn">'+esc(p.bad)+'</div></div>';return}
+  if(p.err){o.hidden=false;o.innerHTML='<div class="card"><div class="warn">कृपया जन्म मिति भर्नुहोस्, वा नामाक्षर छान्नुहोस्।</div></div>';return}
+  const rows=[['नाम',esc(p.nm)+(p.place?' · '+esc(p.place):'')],['आधार',p.src]];
+  if(p.jdb){const dt=new Date(Date.UTC(p.ymd[0],p.ymd[1]-1,p.ymd[2])),wd=dt.getUTCDay();
+    rows.push(['जन्म वार',WDN[wd]]);
+    rows.push(['तिथि (जन्मको समय)',tithiName(tithiN(p.jdb))]);
+    rows.push(['योग',both(YGE[yogaN(p.jdb)-1],YGN[yogaN(p.jdb)-1])]);
+    rows.push(['करण',karanaName(karanaK(p.jdb))])}
+  const lord=LORD[p.rashi];
+  rows.push(['चन्द्र राशि',both(RSE[p.rashi-1],RSN[p.rashi-1])+' · स्वामी '+LORDN[lord]]);
+  rows.push(['जन्म नक्षत्र',both(NKE[p.nak-1],NKN[p.nak-1])+' · पद '+NUM(p.pada)]);
+  rows.push(['नामाक्षर (यो पदका अक्षर)',DEV[p.nak-1].join(' · ')]);
+  rows.push(['गण',GN[GANA[p.nak-1]]]);rows.push(['नाडी',ND[NADI[p.nak-1]]]);
+  rows.push(['योनि',YNN[YN[p.nak-1]]]);rows.push(['वर्ण',VN[VARNA[p.rashi]]]);rows.push(['वश्य',VSN[VASH[p.rashi]]]);
+  let dash='';
+  if(p.jdb){const li=(p.nak-1)%9,f=(p.sm%(360/27))/(360/27),first=DL[li][1]*(1-f);let age=0,list=[];
+    for(let k=0;k<9;k++){const d=DL[(li+k)%9],len=k===0?first:d[1];list.push([d[0],age,age+len]);age+=len}
+    const now=new Date(),ageNow=(now-Date.UTC(p.ymd[0],p.ymd[1]-1,p.ymd[2]))/(365.2425*864e5);
+    const cur=list.find(x=>ageNow>=x[1]&&ageNow<x[2]);
+    dash='<h2 style="font-size:1.05rem;margin-top:16px">विंशोत्तरी महादशा'+(p.hasTime?'':' (जन्म समय नभएकाले अनुमान)')+'</h2>'+(cur?'<p class="mini">अहिलेको महादशा: <b>'+cur[0]+'</b> (उमेर '+NUM(cur[1].toFixed(1))+' देखि '+NUM(cur[2].toFixed(1))+' वर्षसम्म)</p>':'')+'<div style="overflow-x:auto"><table><tr><th>दशा</th><th class="r">उमेर (वर्ष)</th></tr>'+list.map(x=>'<tr><td>'+x[0]+(cur&&cur[0]===x[0]?' ◀':'')+'</td><td class="r">'+NUM(x[1].toFixed(1))+' – '+NUM(x[2].toFixed(1))+'</td></tr>').join('')+'</table></div>'}
+  const warn=p.warn?'<div class="warn">'+p.warn+'</div>':'';
+  o.hidden=false;o.innerHTML='<div class="card"><h2>नतिजा</h2>'+warn+'<table class="pn">'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+dash+'<p class="note">परम्परागत ज्योतिष अनुसारको सामान्य विवरण हो। लग्न, ग्रह स्थिति र पूरा कुण्डली जन्म समय र स्थान चाहिने भएकाले यसमा छैन। यो सांस्कृतिक मार्गदर्शन मात्र हो, भविष्यको वाचा होइन।</p></div>';
   o.scrollIntoView({behavior:'smooth'})};
 
 })();
