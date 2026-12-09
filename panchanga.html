@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Panchanga Patro - Daily Panchang and Marriage Matching (Kundali Milan) | PDF HunterR</title>
+<title>पञ्चाङ्ग पात्रो (Panchanga Patro) - Daily Panchang and Marriage Matching (Kundali Milan) | PDF HunterR</title>
 <meta name="description" content="Free Nepali Panchanga Patro: today's tithi, nakshatra, yoga, karana, sunrise and Rahu Kaal, and free marriage matching (Guna Milan, 36 points) using birth details or names.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PDF HunterR">
@@ -60,34 +60,34 @@ td.r,th.r{text-align:right;white-space:nowrap}
 </head>
 <body>
 <main>
-<h1>Panchanga Patro (पञ्चाङ्ग पात्रो)</h1>
-<p class="muted">Daily Panchang for Nepal, and marriage matching (कुण्डली मिलान / गुण मिलान). Free. Nothing you type leaves your phone.</p>
-<div class="chips"><button type="button" id="b1" aria-pressed="true">Daily Panchang</button><button type="button" id="b2" aria-pressed="false">Marriage matching</button></div>
+<h1>पञ्चाङ्ग पात्रो</h1>
+<p class="muted">नेपालको दैनिक पञ्चाङ्ग र विवाह मेलापक (कुण्डली मिलान / गुण मिलान)। निःशुल्क। तपाईंले लेखेको कुरा तपाईंको फोनबाट बाहिर जाँदैन।</p>
+<div class="chips"><button type="button" id="b1" aria-pressed="true">दैनिक पञ्चाङ्ग</button><button type="button" id="b2" aria-pressed="false">विवाह मेलापक</button></div>
 
 <section id="p1">
  <div class="card">
   <div class="nav"><button type="button" id="pp" aria-label="Previous day">&#8249;</button><input id="pd" type="date"><button type="button" id="pn" aria-label="Next day">&#8250;</button></div>
   <table class="pn" id="pt"></table>
-  <p class="note">Calculated for Kathmandu, Nepal time, with the Lahiri (nirayana) system. It can differ by a few minutes from the official Panchang. For puja and festival timing, check the official Panchang or ask your pandit.</p>
+  <p class="note">गणना काठमाडौँ, नेपाली समय र लाहिरी (निरयण) पद्धति अनुसार गरिएको छ। आधिकारिक पञ्चाङ्गसँग केही मिनेट फरक पर्न सक्छ। पूजा र चाडपर्वको समयका लागि आधिकारिक पञ्चाङ्ग हेर्नुहोस् वा पण्डितलाई सोध्नुहोस्।</p><p class="note" hidden>Calculated for Kathmandu, Nepal time, with the Lahiri (nirayana) system. It can differ by a few minutes from the official Panchang. For puja and festival timing, check the official Panchang or ask your pandit.</p>
  </div>
 </section>
 
 <section id="p2" hidden>
  <div class="card">
-  <h2>Marriage matching (Guna Milan)</h2>
-  <p class="muted">Groom on the left, bride on the right. Fill the birth date and time for the best result. If the birth date is empty, the first sound of the name is used instead (नामाक्षर).</p>
+  <h2>विवाह मेलापक (गुण मिलान)</h2>
+  <p class="muted">वर बायाँ र वधू दायाँ। राम्रो नतिजाका लागि जन्म मिति र समय भर्नुहोस्। जन्म मिति खाली भए नामाक्षर (नामको पहिलो ध्वनि) प्रयोग हुन्छ।</p><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="rt" checked style="width:auto;flex:none"><span> अङ्ग्रेजी अक्षरले नेपाली टाइप गर्नुहोस् (जस्तै <b>var</b> → वर, <b>vadhuu</b> → वधू, <b>amRit</b> → अमृत)। नेपाली किबोर्ड छ भने सिधै लेख्न मिल्छ।</span></label>
   <div class="two">
-   <div id="gm"></div>
-   <div id="br"></div>
+   <div id="gcol"></div>
+   <div id="bcol"></div>
   </div>
-  <label>Gotra of groom (optional)</label><input id="gg" list="gotras" placeholder="e.g. Kashyap">
-  <label>Gotra of bride (optional)</label><input id="gb" list="gotras" placeholder="e.g. Bharadwaj">
-  <datalist id="gotras"><option>Kashyap</option><option>Bharadwaj</option><option>Atreya</option><option>Gautam</option><option>Vashishtha</option><option>Vishwamitra</option><option>Jamadagni</option><option>Kaushik</option><option>Shandilya</option><option>Parashar</option><option>Agastya</option><option>Garga</option><option>Kaundinya</option><option>Upamanyu</option></datalist>
-  <button type="button" class="go" id="go">Check matching</button><button type="button" id="rs" style="width:100%;margin-top:8px;color:var(--ink);border-color:#c9d1d0">Clear all</button>
+  <label>वरको गोत्र (वैकल्पिक)</label><input id="gg" list="gotras" placeholder="जस्तै कश्यप">
+  <label>वधूको गोत्र (वैकल्पिक)</label><input id="gb" list="gotras" placeholder="जस्तै भारद्वाज">
+  <datalist id="gotras"><option>कश्यप</option><option>भारद्वाज</option><option>आत्रेय</option><option>गौतम</option><option>वशिष्ठ</option><option>विश्वामित्र</option><option>जमदग्नि</option><option>कौशिक</option><option>शाण्डिल्य</option><option>पराशर</option><option>अगस्त्य</option><option>गर्ग</option><option>कौण्डिन्य</option><option>उपमन्यु</option></datalist>
+  <button type="button" class="go" id="go">मेलापक हेर्नुहोस्</button><button type="button" id="rs" style="width:100%;margin-top:8px;color:var(--ink);border-color:#c9d1d0">सबै खाली गर्नुहोस्</button>
  </div>
  <div id="res" hidden></div>
 </section>
-<p class="muted" style="margin-top:20px;font-size:.85rem">This page is a traditional and cultural guide, not science and not a promise about the future. Families and pandits decide. Please do not decide a marriage only by a score.</p>
+<p class="muted" style="margin-top:20px;font-size:.85rem">यो पृष्ठ परम्परागत र सांस्कृतिक मार्गदर्शन मात्र हो, विज्ञान होइन र भविष्यको वाचा पनि होइन। निर्णय परिवार र पण्डितले गर्ने हो। कृपया अङ्कको भरमा मात्र विवाहको निर्णय नगर्नुहोस्।</p>
 </main>
 <script src="common.js"></script>
 <script>
@@ -156,6 +156,7 @@ function koota(g,b){ // g,b = {nak,rashi} groom, bride
   add('nadi',8,NADI[g.nak-1]===NADI[b.nak-1]?0:8);
   return out}
 
+const BS={2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],2020:[31,31,31,32,31,31,29,30,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],2062:[31,31,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30]};
 const $=id=>document.getElementById(id);
 const TN=[['Pratipada','प्रतिपदा'],['Dwitiya','द्वितीया'],['Tritiya','तृतीया'],['Chaturthi','चतुर्थी'],['Panchami','पञ्चमी'],['Shashthi','षष्ठी'],['Saptami','सप्तमी'],['Ashtami','अष्टमी'],['Navami','नवमी'],['Dashami','दशमी'],['Ekadashi','एकादशी'],['Dwadashi','द्वादशी'],['Trayodashi','त्रयोदशी'],['Chaturdashi','चतुर्दशी']];
 const NKN=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वफाल्गुनी','उत्तरफाल्गुनी','हस्त','चित्रा','स्वाती','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढा','उत्तराषाढा','श्रवण','धनिष्ठा','शतभिषा','पूर्वभाद्रपदा','उत्तरभाद्रपदा','रेवती'];
@@ -185,52 +186,96 @@ renderPanch();
 // tabs
 function tab(n){$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('b1').setAttribute('aria-pressed',n===1);$('b2').setAttribute('aria-pressed',n===2)}
 $('b1').onclick=()=>tab(1);$('b2').onclick=()=>tab(2);
-// ---- matching UI ----
-const SYLLABLES=[];SYL.forEach((a,i)=>a.forEach((s,p)=>SYLLABLES.push({s,nak:i+1,pada:p+1})));
-SYLLABLES.sort((a,b)=>a.s.localeCompare(b.s)||a.nak-b.nak);
-const opts=SYLLABLES.map((x,i)=>'<option value="'+i+'">'+x.s+' ('+NKE[x.nak-1]+', pada '+x.pada+')</option>').join('');
-const ZONES=[['Nepal (5.75)',5.75],['India (5.5)',5.5],['New Zealand winter (12)',12],['New Zealand summer (13)',13],['Australia east (10)',10],['Australia east summer (11)',11],['UK (0)',0],['UAE (4)',4],['Qatar / Saudi (3)',3],['Malaysia (8)',8],['USA east (-5)',-5],['USA west (-8)',-8]];
-function person(id,title){return '<h2>'+title+'</h2><label>Name (full name, or first letter)</label><input id="'+id+'n" autocomplete="off">'+
- '<label>First sound of name (नामाक्षर)</label><select id="'+id+'s"><option value="-1">Not sure</option>'+opts+'</select>'+
- '<label>Birth date (AD)</label><input id="'+id+'d" type="date">'+
- '<label>Birth time</label><input id="'+id+'t" type="time">'+
- '<label>Place of birth</label><input id="'+id+'p" autocomplete="off" placeholder="e.g. Pokhara">'+
- '<label>Time zone of birth place</label><select id="'+id+'z">'+ZONES.map(z=>'<option value="'+z[1]+'">'+z[0]+'</option>').join('')+'</select>'}
-$('gm').innerHTML=person('g','Groom (वर)');$('br').innerHTML=person('b','Bride (वधू)');
+// ---- matching UI (Nepali first) ----
+const DEV={ // Devanagari syllables per nakshatra (traditional spelling)
+ 0:['चु','चे','चो','ला'],1:['ली','लू','ले','लो'],2:['अ','ई','ऊ','ए'],3:['ओ','वा','वी','वू'],4:['वे','वो','का','की'],5:['कू','घ','ङ','छ'],6:['के','को','हा','ही'],7:['हू','हे','हो','डा'],8:['डी','डू','डे','डो'],9:['मा','मी','मू','मे'],10:['मो','टा','टी','टू'],11:['टे','टो','पा','पी'],12:['पू','ष','ण','ठ'],13:['पे','पो','रा','री'],14:['रू','रे','रो','ता'],15:['ती','तू','ते','तो'],16:['ना','नी','नू','ने'],17:['नो','या','यी','यू'],18:['ये','यो','भा','भी'],19:['भू','धा','फा','ढ'],20:['भे','भो','जा','जी'],21:['खी','खू','खे','खो'],22:['गा','गी','गू','गे'],23:['गो','सा','सी','सू'],24:['से','सो','दा','दी'],25:['दू','थ','झ','ञ'],26:['दे','दो','चा','ची']};
+const NUM=n=>String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
+const SYLLABLES=[];Object.keys(DEV).forEach(i=>DEV[i].forEach((s,p)=>SYLLABLES.push({s,nak:+i+1,pada:p+1})));
+const optsOf=SYLLABLES.map((x,i)=>({i,x})).sort((a,b)=>a.x.s.localeCompare(b.x.s,'ne')||a.x.nak-b.x.nak);
+const opts=optsOf.map(o=>'<option value="'+o.i+'">'+o.x.s+' ('+NKN[o.x.nak-1]+', पद '+NUM(o.x.pada)+')</option>').join('');
+// key for a Devanagari syllable: consonant/vowel + vowel class (long and short are treated the same)
+const MATRA={'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','े':'e','ै':'ai','ो':'o','ौ':'au'};
+const VOW={'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ए':'e','ऐ':'ai','ओ':'o','औ':'au'};
+function syKey(str){const ch=[...str];if(!ch.length)return null;const c=ch[0];
+  if(VOW[c])return'V:'+VOW[c];
+  if(!/[क-हक़-य़]/.test(c))return null;
+  let v='a';const n=ch[1];if(n&&MATRA[n])v=MATRA[n];
+  return c+':'+v}
+const SYKEY=SYLLABLES.map(x=>syKey(x.s));
+function guess(name){const k=syKey(name.trim().replace(/^[^ऀ-ॿ]+/,''));if(!k)return-1;return SYKEY.indexOf(k)}
+// Roman -> Nepali typing (phonetic)
+const CONS=[['ksh','क्ष'],['gya','ज्ञ'],['chh','छ'],['shh','ष'],['kh','ख'],['gh','घ'],['ng','ङ'],['ch','च'],['jh','झ'],['Th','ठ'],['Dh','ढ'],['th','थ'],['dh','ध'],['ph','फ'],['bh','भ'],['sh','श'],['tr','त्र'],['k','क'],['g','ग'],['c','च'],['j','ज'],['T','ट'],['D','ड'],['N','ण'],['t','त'],['d','द'],['n','न'],['p','प'],['b','ब'],['m','म'],['y','य'],['r','र'],['l','ल'],['v','व'],['w','व'],['s','स'],['h','ह'],['f','फ'],['q','क'],['x','क्ष'],['z','ज']];
+const VOWS=[['Ri','ऋ','ृ'],['R','ऋ','ृ'],['aa','आ','ा'],['ai','ऐ','ै'],['au','औ','ौ'],['ee','ई','ी'],['ii','ई','ी'],['oo','ऊ','ू'],['uu','ऊ','ू'],['a','अ',''],['i','इ','ि'],['u','उ','ु'],['e','ए','े'],['o','ओ','ो']];
+function translit(s){let out='',i=0,prevCons=false;const H='्';
+  while(i<s.length){let hit=null;
+    for(const [k,v] of CONS)if(s.startsWith(k,i)){hit=[k,v,'c'];break}
+    if(!hit)for(const [k,iv,mv] of VOWS)if(s.startsWith(k,i)){hit=[k,prevCons?mv:iv,'v'];break}
+    if(!hit){const c=s[i];if(c==='M'){out+='ं'}else if(c==='H'){out+='ः'}else out+=c;prevCons=false;i++;continue}
+    if(hit[2]==='c'){ // a consonant after a consonant joins with halant
+      if(prevCons)out+=H;out+=hit[1];prevCons=true}
+    else{out+=hit[1];prevCons=false}
+    i+=hit[0].length}
+  return out}
+function nepaliTyping(inp,on){let raw='';
+  inp.addEventListener('input',()=>{if(!on())return;const v=inp.value,d=translit(raw);
+    if(v.startsWith(d))raw+=v.slice(d.length);
+    else if(d.startsWith(v)){while(raw&&translit(raw).length>v.length)raw=raw.slice(0,-1)}
+    else raw=v;
+    inp.value=translit(raw);inp.dispatchEvent(new Event('nm'))});
+  inp.addEventListener('nm',()=>{});}
+// BS dates
+const BSM=['बैशाख','जेठ','असार','श्रावण','भदौ','असोज','कार्तिक','मंसिर','पौष','माघ','फागुन','चैत'];
+function bs2ad(y,m,d){let n=0;for(let i=2000;i<y;i++)n+=BS[i].reduce((a,b)=>a+b,0);for(let i=0;i<m-1;i++)n+=BS[y][i];n+=d-1;const t=new Date(Date.UTC(1943,3,14)+n*864e5);return[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]}
+const ZONES=[['नेपाल (५.७५)',5.75],['भारत (५.५)',5.5],['न्युजिल्यान्ड जाडो (१२)',12],['न्युजिल्यान्ड गर्मी (१३)',13],['अस्ट्रेलिया पूर्व (१०)',10],['अस्ट्रेलिया पूर्व गर्मी (११)',11],['बेलायत (०)',0],['युएई (४)',4],['कतार / साउदी (३)',3],['मलेसिया (८)',8],['अमेरिका पूर्व (-५)',-5],['अमेरिका पश्चिम (-८)',-8]];
+function person(id,title){return '<h2>'+title+'</h2><label>नाम (पूरा नाम वा पहिलो अक्षर)</label><input id="'+id+'n" autocomplete="off" placeholder="नेपालीमा लेख्नुहोस्">'+
+ '<label>नामाक्षर (नामको पहिलो ध्वनि)</label><select id="'+id+'s"><option value="-1">थाहा छैन</option>'+opts+'</select>'+
+ '<label>मिति प्रकार</label><select id="'+id+'c"><option value="bs">विक्रम सम्वत् (वि.सं.)</option><option value="ad">अङ्ग्रेजी (ई.सं.)</option></select>'+
+ '<div id="'+id+'bs"><label>जन्म मिति (वि.सं.)</label><input id="'+id+'y" type="number" inputmode="numeric" placeholder="साल, जस्तै २०५५"><select id="'+id+'m" style="margin-top:4px">'+BSM.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'</select><input id="'+id+'dd" type="number" inputmode="numeric" min="1" max="32" placeholder="गते" style="margin-top:4px"></div>'+
+ '<div id="'+id+'ad" hidden><label>जन्म मिति (ई.सं.)</label><input id="'+id+'d" type="date"></div>'+
+ '<label>जन्म समय</label><input id="'+id+'t" type="time">'+
+ '<label>जन्म स्थान</label><input id="'+id+'p" autocomplete="off" placeholder="जस्तै पोखरा">'+
+ '<label>जन्म स्थानको समय क्षेत्र</label><select id="'+id+'z">'+ZONES.map(z=>'<option value="'+z[1]+'">'+z[0]+'</option>').join('')+'</select>'}
+$('gcol').innerHTML=person('g','वर (Groom)');$('bcol').innerHTML=person('b','वधू (Bride)');
+const rom=()=>$('rt').checked;
 for(const id of['g','b']){
-  $(id+'n').oninput=()=>{const nm=$(id+'n').value.toLowerCase().replace(/[^a-z]/g,'');let best=-1,bl=0;SYLLABLES.forEach((x,i)=>{const s=x.s.toLowerCase();if(nm.startsWith(s)&&s.length>bl){bl=s.length;best=i}});$(id+'s').value=best}
+  nepaliTyping($(id+'n'),rom);nepaliTyping($(id+'p'),rom);
+  $(id+'n').addEventListener('input',()=>{const gi=guess($(id+'n').value);if(gi>=0)$(id+'s').value=gi});
+  $(id+'c').onchange=()=>{const bs=$(id+'c').value==='bs';$(id+'bs').hidden=!bs;$(id+'ad').hidden=bs};
 }
 const sidAt=(y,m,d,hh,mm,tz)=>sidMoon((Date.UTC(y,m-1,d,hh,mm)-tz*36e5)/864e5+2440587.5);
-function resolve(id){const nm=$(id+'n').value.trim()||(id==='g'?'Groom':'Bride'),place=$(id+'p').value.trim(),dv=$(id+'d').value;
-  if(dv){const tz=parseFloat($(id+'z').value),tv=$(id+'t').value,[y,m,d]=dv.split('-').map(Number),[hh,mm]=(tv||'12:00').split(':').map(Number);
+function resolve(id){const nm=$(id+'n').value.trim()||(id==='g'?'वर':'वधू'),place=$(id+'p').value.trim();let ymd=null;
+  if($(id+'c').value==='bs'){const y=+$(id+'y').value,m=+$(id+'m').value,d=+$(id+'dd').value;
+    if(y&&d){if(y<2000||y>2084||d<1||d>BS[y][m-1])return{bad:nm+': जन्म मिति जाँच गर्नुहोस् (वि.सं. २००० देखि २०८४ सम्म मिल्छ)'};ymd=bs2ad(y,m,d)}}
+  else{const dv=$(id+'d').value;if(dv)ymd=dv.split('-').map(Number)}
+  if(ymd){const tz=parseFloat($(id+'z').value),tv=$(id+'t').value,[y,m,d]=ymd,[hh,mm]=(tv||'12:00').split(':').map(Number);
     const sm=sidAt(y,m,d,hh,mm,tz),idx=Math.floor(sm/(360/108)),nak=Math.floor(idx/4)+1,pada=idx%4+1,rashi=rashiOf(nak,pada);
-    let warn='';if(!tv){const r0=Math.floor(sidAt(y,m,d,0,0,tz)/30),r1=Math.floor(sidAt(y,m,d,23,59,tz)/30);warn='Birth time not given (noon used).'+(r0!==r1?' The Moon changes sign on this day, so the result may be wrong. Please add the birth time.':'')}
-    return{nm,place,nak,pada,rashi,src:'Birth details',warn}}
+    let warn='';if(!tv){const r0=Math.floor(sidAt(y,m,d,0,0,tz)/30),r1=Math.floor(sidAt(y,m,d,23,59,tz)/30);warn='जन्म समय दिइएको छैन (दिउँसो १२ बजे मानिएको)।'+(r0!==r1?' यो दिन चन्द्र राशि फेरिन्छ, त्यसैले नतिजा गलत हुन सक्छ। कृपया जन्म समय राख्नुहोस्।':'')}
+    return{nm,place,nak,pada,rashi,src:'जन्म विवरण',warn}}
   const si=+$(id+'s').value;if(si<0)return{err:nm};
-  const x=SYLLABLES[si];return{nm,place,nak:x.nak,pada:x.pada,rashi:rashiOf(x.nak,x.pada),src:'Name sound "'+x.s+'"',warn:'Name sound used. This is less accurate than birth details.'}}
-$('rs').onclick=()=>{document.querySelectorAll('#gm input,#br input,#gg,#gb').forEach(i=>i.value='');document.querySelectorAll('#gm select,#br select').forEach(s=>s.selectedIndex=0);$('res').hidden=true};
-const KN={varna:['Varna · वर्ण','Work and ego match'],vashya:['Vashya · वश्य','Attraction and mutual understanding'],tara:['Tara · तारा','Luck and health'],yoni:['Yoni · योनि','Natural and physical match'],maitri:['Graha Maitri · ग्रह मैत्री','Mental friendship'],gana:['Gana · गण (Deva / Manushya / Rakshasa)','Nature and temperament'],bhakoot:['Bhakoot · भकूट','Love and family welfare'],nadi:['Nadi · नाडी','Health and children']};
-const GN={D:'Deva (देव)',M:'Manushya (मनुष्य)',R:'Rakshasa (राक्षस)'},ND={A:'Adi (आदि)',M:'Madhya (मध्य)',T:'Antya (अन्त्य)'};
+  const x=SYLLABLES[si];return{nm,place,nak:x.nak,pada:x.pada,rashi:rashiOf(x.nak,x.pada),src:'नामाक्षर "'+x.s+'"',warn:'नामाक्षर प्रयोग गरिएको छ। जन्म विवरणभन्दा कम सही हुन्छ।'}}
+$('rs').onclick=()=>{document.querySelectorAll('#gcol input,#bcol input,#gg,#gb').forEach(i=>i.value='');document.querySelectorAll('#gcol select,#bcol select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('#gcol [id$=bs],#bcol [id$=bs]').forEach(e=>e.hidden=false);document.querySelectorAll('#gcol [id$=ad],#bcol [id$=ad]').forEach(e=>e.hidden=true);$('res').hidden=true};
+const KN={varna:['वर्ण · Varna','काम र अहंकारको मेल'],vashya:['वश्य · Vashya','आकर्षण र आपसी समझदारी'],tara:['तारा · Tara','भाग्य र स्वास्थ्य'],yoni:['योनि · Yoni','स्वाभाविक र शारीरिक मेल'],maitri:['ग्रह मैत्री · Graha Maitri','मानसिक मित्रता'],gana:['गण · Gana (देव / मनुष्य / राक्षस)','स्वभाव'],bhakoot:['भकूट · Bhakoot','प्रेम र परिवारको हित'],nadi:['नाडी · Nadi','स्वास्थ्य र सन्तान']};
+const GN={D:'देव',M:'मनुष्य',R:'राक्षस'},ND={A:'आदि',M:'मध्य',T:'अन्त्य'};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=n=>String(+n.toFixed(1));
+const fmt=n=>NUM(String(+n.toFixed(1)));
 $('go').onclick=()=>{const g=resolve('g'),b=resolve('b'),o=$('res');
-  if(g.err||b.err){o.hidden=false;o.innerHTML='<div class="card"><div class="warn">Please fill the birth date, or choose the first sound of the name, for '+esc(g.err||b.err)+'.</div></div>';return}
+  const bad=g.bad||b.bad;if(bad){o.hidden=false;o.innerHTML='<div class="card"><div class="warn">'+esc(bad)+'</div></div>';return}
+  if(g.err||b.err){o.hidden=false;o.innerHTML='<div class="card"><div class="warn">कृपया '+esc(g.err||b.err)+' को जन्म मिति भर्नुहोस्, वा नामाक्षर छान्नुहोस्।</div></div>';return}
   const r=koota(g,b),tot=r.reduce((a,x)=>a+x.pts,0);
-  const verdict=tot>=33?'Excellent match':tot>=25?'Good match':tot>=18?'Acceptable match':'Low match';
-  let w='';
-  const by=Object.fromEntries(r.map(x=>[x.k,x]));
-  if(by.nadi.pts===0)w+='<div class="warn"><b>Nadi dosha:</b> both have the same Nadi. Traditionally this is seen as a problem for health and children. Many families ask a pandit about remedies or exceptions.</div>';
-  if(by.bhakoot.pts===0)w+='<div class="warn"><b>Bhakoot dosha:</b> the Moon signs are in a difficult position. Traditionally linked with family welfare. Some books give exceptions.</div>';
-  if(by.gana.pts===0)w+='<div class="warn"><b>Gana mismatch:</b> different temperament types (for example Deva and Rakshasa). Traditionally needs care.</div>';
-  const gg=$('gg').value.trim().toLowerCase(),gb=$('gb').value.trim().toLowerCase();
+  const verdict=tot>=33?'उत्कृष्ट मेल':tot>=25?'राम्रो मेल':tot>=18?'स्वीकार्य मेल':'कमजोर मेल';
+  let w='';const by=Object.fromEntries(r.map(x=>[x.k,x]));
+  if(by.nadi.pts===0)w+='<div class="warn"><b>नाडी दोष:</b> दुवैको नाडी एउटै छ। परम्परा अनुसार यो स्वास्थ्य र सन्तानका लागि राम्रो मानिँदैन। धेरै परिवारले पण्डितसँग उपाय वा अपवाद सोध्छन्।</div>';
+  if(by.bhakoot.pts===0)w+='<div class="warn"><b>भकूट दोष:</b> दुवैको चन्द्र राशि कठिन स्थानमा छन्। परम्परा अनुसार परिवारको हितसँग जोडिन्छ। केही ग्रन्थमा अपवाद दिइएको हुन्छ।</div>';
+  if(by.gana.pts===0)w+='<div class="warn"><b>गण मेल छैन:</b> स्वभावको प्रकार फरक छ (जस्तै देव र राक्षस)। परम्परा अनुसार सावधानी चाहिन्छ।</div>';
   [g,b].forEach(p=>{if(p.warn)w+='<div class="warn">'+esc(p.nm)+': '+p.warn+'</div>'});
-  if(gg&&gb){w+=gg===gb?'<div class="warn"><b>Same gotra:</b> traditionally, people of the same gotra do not marry.</div>':'<div class="good">Gotra is different. Good.</div>'}
-  const P=(p)=>'<tr><td>'+esc(p.nm)+(p.place?'<br><small>'+esc(p.place)+'</small>':'')+'<br><small>'+p.src+'</small></td><td>'+both(RSE[p.rashi-1],RSN[p.rashi-1])+'</td><td>'+both(NKE[p.nak-1],NKN[p.nak-1])+' / pada '+p.pada+'</td><td>'+GN[GANA[p.nak-1]]+'</td><td>'+ND[NADI[p.nak-1]]+'</td></tr>';
-  o.hidden=false;o.innerHTML='<div class="card"><h2>Result</h2><div class="score">'+fmt(tot)+' <small style="font-size:1.1rem">out of 36</small></div><div class="bar"><i style="width:'+(tot/36*100)+'%"></i></div><b>'+verdict+'</b><p class="mini muted">Usually 18 or more is acceptable, 25 or more is good.</p>'+w+
-  '<div style="overflow-x:auto"><table><tr><th>Koota (part)</th><th>Meaning</th><th class="r">Points</th></tr>'+r.map(x=>'<tr><td>'+KN[x.k][0]+'</td><td>'+KN[x.k][1]+'</td><td class="r"><b>'+fmt(x.pts)+'</b> / '+x.max+'</td></tr>').join('')+'</table></div>'+
-  '<h2 style="font-size:1.05rem;margin-top:16px">Moon sign and star used</h2><div style="overflow-x:auto"><table><tr><th>Name</th><th>Moon sign</th><th>Nakshatra</th><th>Gana</th><th>Nadi</th></tr>'+P(g)+P(b)+'</table></div>'+
-  '<button type="button" id="cp" style="color:var(--ink);border-color:#c9d1d0;margin-top:12px">Copy result</button><p class="note">Based on the traditional Ashtakoota (8-part, 36 points) method. Books and pandits differ a little in some tables, so scores can differ by 1 or 2 points. Manglik dosha and the full kundali (which need birth time and place) are not included. This is a cultural guide only, not a promise about the future.</p></div>';
-  $('cp').onclick=async()=>{const t='Marriage matching (PDF HunterR)\n'+g.nm+' + '+b.nm+': '+fmt(tot)+'/36, '+verdict+'\n'+r.map(x=>KN[x.k][0].split(' · ')[0]+' '+fmt(x.pts)+'/'+x.max).join(', ')+'\nhttps://pdfhunterr.com/panchanga.html';try{await navigator.clipboard.writeText(t);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Could not copy'}};
+  const gg=$('gg').value.trim().toLowerCase(),gb=$('gb').value.trim().toLowerCase();
+  if(gg&&gb){w+=gg===gb?'<div class="warn"><b>एउटै गोत्र:</b> परम्परा अनुसार एउटै गोत्रका मानिसबीच विवाह हुँदैन।</div>':'<div class="good">गोत्र फरक छ। राम्रो।</div>'}
+  const P=p=>'<tr><td>'+esc(p.nm)+(p.place?'<br><small>'+esc(p.place)+'</small>':'')+'<br><small>'+p.src+'</small></td><td>'+RSN[p.rashi-1]+'</td><td>'+NKN[p.nak-1]+' / पद '+NUM(p.pada)+'</td><td>'+GN[GANA[p.nak-1]]+'</td><td>'+ND[NADI[p.nak-1]]+'</td></tr>';
+  o.hidden=false;o.innerHTML='<div class="card"><h2>नतिजा (Result)</h2><div class="score">'+fmt(tot)+' <small style="font-size:1.1rem">/ ३६</small></div><div class="bar"><i style="width:'+(tot/36*100)+'%"></i></div><b>'+verdict+'</b><p class="mini muted">सामान्यतया १८ वा सोभन्दा बढी स्वीकार्य, २५ वा सोभन्दा बढी राम्रो मानिन्छ।</p>'+w+
+  '<div style="overflow-x:auto"><table><tr><th>कूट (भाग)</th><th>अर्थ</th><th class="r">अङ्क</th></tr>'+r.map(x=>'<tr><td>'+KN[x.k][0]+'</td><td>'+KN[x.k][1]+'</td><td class="r"><b>'+fmt(x.pts)+'</b> / '+NUM(x.max)+'</td></tr>').join('')+'</table></div>'+
+  '<h2 style="font-size:1.05rem;margin-top:16px">प्रयोग गरिएको राशि र नक्षत्र</h2><div style="overflow-x:auto"><table><tr><th>नाम</th><th>चन्द्र राशि</th><th>नक्षत्र</th><th>गण</th><th>नाडी</th></tr>'+P(g)+P(b)+'</table></div>'+
+  '<button type="button" id="cp" style="color:var(--ink);border-color:#c9d1d0;margin-top:12px">नतिजा कपी गर्नुहोस्</button><p class="note">यो परम्परागत अष्टकूट (८ भाग, ३६ अङ्क) विधिमा आधारित छ। केही तालिकामा पुस्तक र पण्डित अनुसार थोरै फरक हुन्छ, त्यसैले अङ्क १ वा २ ले फरक पर्न सक्छ। मङ्गल दोष र पूरा कुण्डली (जन्म समय र स्थान चाहिने) यसमा समावेश छैन। यो सांस्कृतिक मार्गदर्शन मात्र हो, भविष्यको वाचा होइन।</p></div>';
+  $('cp').onclick=async()=>{const t='विवाह मेलापक (PDF HunterR)\n'+g.nm+' + '+b.nm+': '+fmt(tot)+'/३६, '+verdict+'\n'+r.map(x=>KN[x.k][0].split(' · ')[0]+' '+fmt(x.pts)+'/'+NUM(x.max)).join(', ')+'\nhttps://pdfhunterr.com/panchanga.html';try{await navigator.clipboard.writeText(t);$('cp').textContent='कपी भयो'}catch(e){$('cp').textContent='कपी गर्न सकिएन'}};
   o.scrollIntoView({behavior:'smooth'})};
 
 })();
