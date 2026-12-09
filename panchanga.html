@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Panchanga Patro - Daily Panchang and Marriage Matching (Kundali Milan) | PDF HunterR</title>
+<meta name="description" content="Free Nepali Panchanga Patro: today's tithi, nakshatra, yoga, karana, sunrise and Rahu Kaal, and free marriage matching (Guna Milan, 36 points) using birth details or names.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PDF HunterR">
+<meta property="og:title" content="Panchanga Patro - Daily Panchang and Marriage Matching | PDF HunterR">
+<meta property="og:description" content="Daily Panchang for Nepal and free Kundali Milan (Guna Milan) marriage matching.">
+<meta property="og:url" content="https://pdfhunterr.com/panchanga.html">
+<meta property="og:image" content="https://pdfhunterr.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pdfhunterr.com/panchanga.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#10333a;--card:#fbfaf4;--text:#e8f1ef;--muted:#b6cbc8;--line:#ffffff30;--accent:#ffc857;--on:#17262a;--ink:#17262a;--ink2:#4d5f63;--red:#9c3012;--ok:#1f7a4d;--bad:#b3261e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0 0 6px}
+h1{font-size:1.8rem}h2{font-size:1.25rem}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,.btn{min-height:42px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.go{background:var(--accent);color:var(--on);border:0;font-weight:600;width:100%;margin-top:14px}
+.card{background:var(--card);color:var(--ink);border-radius:4px 16px 4px 4px;padding:16px;margin-bottom:14px}
+.card h2{color:var(--red)}
+.card .muted,.card small{color:var(--ink2)}
+label{display:block;font-size:.85rem;color:var(--ink2);margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid #c9d1d0;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.two>div{min-width:0;background:#f1f0e6;border-radius:10px;padding:10px}
+.two h2{font-size:1rem}
+@media(max-width:640px){.two input,.two select{padding:9px 6px;font-size:.85rem}.two label{font-size:.75rem}.card{padding:12px}}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.seg{display:flex;border:1px solid #c9d1d0;border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:#fff;color:var(--ink);min-height:38px;font-size:.9rem}
+.seg button.on{background:#10333a;color:#fff}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-top:1px solid #e3e7e6;text-align:left;vertical-align:top}
+th{font-size:.8rem;color:var(--ink2);border-top:0}
+td.r,th.r{text-align:right;white-space:nowrap}
+.pn td:last-child{text-align:right;font-weight:600}
+.score{font-family:Fraunces,Georgia,serif;font-size:2.6rem;line-height:1;color:var(--red)}
+.bar{height:12px;border-radius:99px;background:#e3e7e6;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.warn{background:#fff1ee;border-left:4px solid var(--bad);padding:8px 12px;margin:8px 0;border-radius:6px}
+.good{background:#eaf6ef;border-left:4px solid var(--ok);padding:8px 12px;margin:8px 0;border-radius:6px}
+.note{font-size:.82rem;color:var(--ink2);margin-top:10px}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}.nav input{text-align:center;flex:1}.nav button{background:#10333a;color:#fff;min-width:44px}
+.mini{font-size:.9rem;margin:4px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Panchanga Patro (पञ्चाङ्ग पात्रो)</h1>
+<p class="muted">Daily Panchang for Nepal, and marriage matching (कुण्डली मिलान / गुण मिलान). Free. Nothing you type leaves your phone.</p>
+<div class="chips"><button type="button" id="b1" aria-pressed="true">Daily Panchang</button><button type="button" id="b2" aria-pressed="false">Marriage matching</button></div>
+
+<section id="p1">
+ <div class="card">
+  <div class="nav"><button type="button" id="pp" aria-label="Previous day">&#8249;</button><input id="pd" type="date"><button type="button" id="pn" aria-label="Next day">&#8250;</button></div>
+  <table class="pn" id="pt"></table>
+  <p class="note">Calculated for Kathmandu, Nepal time, with the Lahiri (nirayana) system. It can differ by a few minutes from the official Panchang. For puja and festival timing, check the official Panchang or ask your pandit.</p>
+ </div>
+</section>
+
+<section id="p2" hidden>
+ <div class="card">
+  <h2>Marriage matching (Guna Milan)</h2>
+  <p class="muted">Groom on the left, bride on the right. Fill the birth date and time for the best result. If the birth date is empty, the first sound of the name is used instead (नामाक्षर).</p>
+  <div class="two">
+   <div id="gm"></div>
+   <div id="br"></div>
+  </div>
+  <label>Gotra of groom (optional)</label><input id="gg" list="gotras" placeholder="e.g. Kashyap">
+  <label>Gotra of bride (optional)</label><input id="gb" list="gotras" placeholder="e.g. Bharadwaj">
+  <datalist id="gotras"><option>Kashyap</option><option>Bharadwaj</option><option>Atreya</option><option>Gautam</option><option>Vashishtha</option><option>Vishwamitra</option><option>Jamadagni</option><option>Kaushik</option><option>Shandilya</option><option>Parashar</option><option>Agastya</option><option>Garga</option><option>Kaundinya</option><option>Upamanyu</option></datalist>
+  <button type="button" class="go" id="go">Check matching</button><button type="button" id="rs" style="width:100%;margin-top:8px;color:var(--ink);border-color:#c9d1d0">Clear all</button>
+ </div>
+ <div id="res" hidden></div>
+</section>
+<p class="muted" style="margin-top:20px;font-size:.85rem">This page is a traditional and cultural guide, not science and not a promise about the future. Families and pandits decide. Please do not decide a marriage only by a score.</p>
+</main>
+<script src="common.js"></script>
+<script>
+(function(){
+// Panchang core: computed from Sun and Moon positions (nirayana, Lahiri), Kathmandu.
+const PJ={lat:27.7172,lon:85.3240,tz:5.75};
+const rad=Math.PI/180,nm=x=>((x%360)+360)%360;
+const jdOf=ms=>ms/864e5+2440587.5;
+function sunLon(jd){const T=(jd-2451545)/36525,L0=280.46646+36000.76983*T+0.0003032*T*T,M=357.52911+35999.05029*T-0.0001537*T*T,C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M*rad)+(0.019993-0.000101*T)*Math.sin(2*M*rad)+0.000289*Math.sin(3*M*rad);
+  const om=125.04-1934.136*T;return nm(L0+C-0.00569-0.00478*Math.sin(om*rad))}
+const MT=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487]];
+function moonLon(jd){const T=(jd-2451545)/36525,Lp=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T,E=1-0.002516*T-0.0000074*T*T;
+  let s=0;for(const t of MT){let a=(t[0]*D+t[1]*M+t[2]*Mp+t[3]*F)*rad,c=t[4];if(Math.abs(t[1])===1)c*=E;else if(Math.abs(t[1])===2)c*=E*E;s+=c*Math.sin(a)}
+  const A1=119.75+131.849*T,A2=53.09+479264.29*T;s+=3958*Math.sin(A1*rad)+1962*Math.sin((Lp-F)*rad)+318*Math.sin(A2*rad);
+  return nm(Lp+s/1e6)}
+const ayan=jd=>23.853+(jd-2451545)/365.25*(50.29/3600);
+const elong=jd=>nm(moonLon(jd)-sunLon(jd));
+const sidSun=jd=>nm(sunLon(jd)-ayan(jd)),sidMoon=jd=>nm(moonLon(jd)-ayan(jd));
+const tithiN=jd=>Math.floor(elong(jd)/12)+1; // 1..30
+const nakN=jd=>Math.floor(sidMoon(jd)/(360/27))+1;
+const yogaN=jd=>Math.floor(nm(sidSun(jd)+sidMoon(jd))/(360/27))+1;
+const karanaK=jd=>Math.floor(elong(jd)/6); // 0..59
+const rashiN=jd=>Math.floor(sidMoon(jd)/30)+1;
+// find when f(jd) changes from its value at jd0 (search forward up to maxH hours)
+function nextChange(f,jd0,maxH){const v=f(jd0);let lo=jd0,hi=jd0;const st=1/48;for(let i=0;i<maxH*2;i++){hi=lo+st;if(f(hi)!==v){let a=lo,b=hi;for(let k=0;k<30;k++){const m=(a+b)/2;if(f(m)===v)a=m;else b=m}return b}lo=hi}return null}
+// sunrise and sunset (NOAA style) for civil date y,m,d at PJ, returns jd
+function sunTimes(y,m,d){const out={};for(const rise of[true,false]){let t=Date.UTC(y,m-1,d,rise?0:6,0)/864e5+2440587.5-PJ.tz/24+ (rise?0.25:0.75)-(rise?0.25:0.75);
+  let jd=Date.UTC(y,m-1,d)/864e5+2440587.5-PJ.tz/24+(rise?6:18)/24;
+  for(let i=0;i<4;i++){const T=(jd-2451545)/36525,L0=nm(280.46646+36000.76983*T),M=357.52911+35999.05029*T,e=0.016708634-0.000042037*T,C=(1.914602-0.004817*T)*Math.sin(M*rad)+0.019993*Math.sin(2*M*rad),tl=L0+C,om=125.04-1934.136*T,al=tl-0.00569-0.00478*Math.sin(om*rad),ob=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*rad),dec=Math.asin(Math.sin(ob*rad)*Math.sin(al*rad)),y2=Math.tan(ob*rad/2)**2,eq=4/rad*(y2*Math.sin(2*L0*rad)-2*e*Math.sin(M*rad)+4*e*y2*Math.sin(M*rad)*Math.cos(2*L0*rad)-0.5*y2*y2*Math.sin(4*L0*rad)-1.25*e*e*Math.sin(2*M*rad));
+   const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(PJ.lat*rad)*Math.cos(dec))-Math.tan(PJ.lat*rad)*Math.tan(dec))/rad;
+   const noon=(720-4*PJ.lon-eq+PJ.tz*60)/1440; const mins=720-4*PJ.lon-eq+(rise?-1:1)*ha*4+PJ.tz*60; // local clock minutes
+   jd=Date.UTC(y,m-1,d)/864e5+2440587.5-PJ.tz/24+mins/1440-PJ.tz*0/24; }
+  out[rise?'rise':'set']=jd}
+  return out}
+
+// Ashtakoota (Guna Milan) engine. Nakshatra 1..27, rashi 1..12.
+const NKE=['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
+const SYL=[['Chu','Che','Cho','La'],['Li','Lu','Le','Lo'],['A','I','U','E'],['O','Va','Vi','Vu'],['Ve','Vo','Ka','Ki'],['Ku','Gha','Nga','Chha'],['Ke','Ko','Ha','Hi'],['Hu','He','Ho','Da'],['Di','Du','De','Do'],['Ma','Mi','Mu','Me'],['Mo','Ta','Ti','Tu'],['Te','To','Pa','Pi'],['Pu','Sha','Na','Tha'],['Pe','Po','Ra','Ri'],['Ru','Re','Ro','Ta'],['Ti','Tu','Te','To'],['Na','Ni','Nu','Ne'],['No','Ya','Yi','Yu'],['Ye','Yo','Bha','Bhi'],['Bhu','Dha','Pha','Dhha'],['Bhe','Bho','Ja','Ji'],['Khi','Khu','Khe','Kho'],['Ga','Gi','Gu','Ge'],['Go','Sa','Si','Su'],['Se','So','Da','Di'],['Du','Tha','Jha','Na'],['De','Do','Cha','Chi']];
+const rashiOf=(nak,pada)=>Math.floor(((nak-1)*4+(pada-1))/9)+1;
+const VARNA=[0,3,2,1,4,3,2,1,4,3,2,1,4]; // rashi -> rank (Brahmin 4)
+const VASH=[null,'C','C','M','J','V','M','M','K','M','C','M','J']; // C quadruped, M human, J water, V wild, K insect
+const VM={C:{C:2,M:1,J:1,V:0,K:1},M:{C:1,M:2,J:.5,V:0,K:1},J:{C:1,M:.5,J:2,V:1,K:1},V:{C:0,M:0,J:0,V:2,K:0},K:{C:1,M:1,J:1,V:0,K:2}};
+const YONI=['Horse','Elephant','Sheep','Serpent','Dog','Cat','Rat','Cow','Buffalo','Tiger','Deer','Monkey','Mongoose','Lion'];
+const YN=[0,1,2,3,3,4,5,2,5,6,6,7,8,9,8,9,10,10,4,11,12,11,13,0,13,7,1]; // by nakshatra index-1
+const YM=[[4,2,2,3,2,2,2,1,0,1,3,3,2,1],[2,4,3,3,2,2,2,2,3,1,2,3,2,0],[2,3,4,2,1,2,1,3,3,1,2,0,3,1],[3,3,2,4,2,1,1,1,1,2,2,2,0,2],[2,2,1,2,4,2,1,2,2,1,0,2,1,1],[2,2,2,1,2,4,0,2,2,1,3,3,2,1],[2,2,1,1,1,0,4,2,2,2,2,2,1,2],[1,2,3,1,2,2,2,4,3,0,3,2,2,1],[0,3,3,1,2,2,2,3,4,1,2,2,2,1],[1,1,1,2,1,1,2,0,1,4,1,1,2,1],[3,2,2,2,0,3,2,3,2,1,4,2,2,1],[3,3,0,2,2,3,2,2,2,1,2,4,3,2],[2,2,3,0,1,2,1,2,2,2,2,3,4,2],[1,0,1,2,1,1,2,1,1,1,1,2,2,4]];
+const LORD=[null,'Ma','Ve','Me','Mo','Su','Me','Ve','Ma','Ju','Sa','Sa','Ju'];
+const FR={Su:{f:['Mo','Ma','Ju'],e:['Ve','Sa']},Mo:{f:['Su','Me'],e:[]},Ma:{f:['Su','Mo','Ju'],e:['Me']},Me:{f:['Su','Ve'],e:['Mo']},Ju:{f:['Su','Mo','Ma'],e:['Me','Ve']},Ve:{f:['Me','Sa'],e:['Su','Mo']},Sa:{f:['Me','Ve'],e:['Su','Mo','Ma']}};
+const rel=(a,b)=>FR[a].f.includes(b)?'f':FR[a].e.includes(b)?'e':'n';
+const GANA='DMRMDMDDRRMMDRDRDRRMMDRRMMD'; // by nakshatra: D deva, M manushya, R rakshasa
+const NADI='AMTTMAAMTTMAAMTTMAAMTTMAAMT'; // A adi, M madhya, T antya
+function koota(g,b){ // g,b = {nak,rashi} groom, bride
+  const out=[];const add=(k,max,pts,note)=>out.push({k,max,pts,note});
+  add('varna',1,VARNA[g.rashi]>=VARNA[b.rashi]?1:0);
+  add('vashya',2,VM[VASH[g.rashi]][VASH[b.rashi]]);
+  const t1=((g.nak-b.nak+27)%27+1)%9,t2=((b.nak-g.nak+27)%27+1)%9,bad=x=>x===3||x===5||x===7;
+  add('tara',3,(bad(t1)?0:1.5)+(bad(t2)?0:1.5));
+  add('yoni',4,YM[YN[g.nak-1]][YN[b.nak-1]]);
+  const lg=LORD[g.rashi],lb=LORD[b.rashi];let gm;
+  if(lg===lb)gm=5;else{const x=[rel(lg,lb),rel(lb,lg)].sort().join('');gm={ff:5,fn:4,nn:3,ef:1,en:.5,ee:0}[x];}
+  add('maitri',5,gm);
+  const a=GANA[g.nak-1],c=GANA[b.nak-1];
+  const gt={DD:6,MM:6,RR:6,DM:6,MD:5,DR:1,RD:0,MR:0,RM:0}[a+c];
+  add('gana',6,gt);
+  const d=(g.rashi-b.rashi+12)%12+1;
+  add('bhakoot',7,[2,12,5,9,6,8].includes(d)?0:7);
+  add('nadi',8,NADI[g.nak-1]===NADI[b.nak-1]?0:8);
+  return out}
+
+const $=id=>document.getElementById(id);
+const TN=[['Pratipada','प्रतिपदा'],['Dwitiya','द्वितीया'],['Tritiya','तृतीया'],['Chaturthi','चतुर्थी'],['Panchami','पञ्चमी'],['Shashthi','षष्ठी'],['Saptami','सप्तमी'],['Ashtami','अष्टमी'],['Navami','नवमी'],['Dashami','दशमी'],['Ekadashi','एकादशी'],['Dwadashi','द्वादशी'],['Trayodashi','त्रयोदशी'],['Chaturdashi','चतुर्दशी']];
+const NKN=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वफाल्गुनी','उत्तरफाल्गुनी','हस्त','चित्रा','स्वाती','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढा','उत्तराषाढा','श्रवण','धनिष्ठा','शतभिषा','पूर्वभाद्रपदा','उत्तरभाद्रपदा','रेवती'];
+const YGE=['Vishkumbha','Priti','Ayushman','Saubhagya','Shobhana','Atiganda','Sukarma','Dhriti','Shula','Ganda','Vriddhi','Dhruva','Vyaghata','Harshana','Vajra','Siddhi','Vyatipata','Variyana','Parigha','Shiva','Siddha','Sadhya','Shubha','Shukla','Brahma','Indra','Vaidhriti'];
+const YGN=['विष्कुम्भ','प्रीति','आयुष्मान्','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान्','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','ऐन्द्र','वैधृति'];
+const KRE=['Bava','Balava','Kaulava','Taitila','Gara','Vanija','Vishti (Bhadra)'],KRN=['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि (भद्रा)'];
+const KSE=['Kimstughna','Shakuni','Chatushpada','Naga'],KSN=['किंस्तुघ्न','शकुनि','चतुष्पद','नाग'];
+const RSE=['Mesha (Aries)','Vrishabha (Taurus)','Mithuna (Gemini)','Karka (Cancer)','Simha (Leo)','Kanya (Virgo)','Tula (Libra)','Vrishchika (Scorpio)','Dhanu (Sagittarius)','Makara (Capricorn)','Kumbha (Aquarius)','Meena (Pisces)'];
+const RSN=['मेष','वृष','मिथुन','कर्कट','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुम्भ','मीन'];
+const WDE=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],WDN=['आइतबार','सोमबार','मङ्गलबार','बुधबार','बिहिबार','शुक्रबार','शनिबार'];
+const RAHU=[8,2,7,5,6,4,3];
+const both=(e,n)=>e+' · '+n;
+const tithiName=n=>{const k=(n-1)%15;if(k===14)return n===15?both('Purnima','पूर्णिमा'):both('Amavasya','औंसी');return both((n<=15?'Shukla ':'Krishna ')+TN[k][0],(n<=15?'शुक्ल ':'कृष्ण ')+TN[k][1])};
+const karanaName=k=>k===0?both(KSE[0],KSN[0]):k>=57?both(KSE[k-56],KSN[k-56]):both(KRE[(k-1)%7],KRN[(k-1)%7]);
+const npt=jd=>new Date((jd-2440587.5)*864e5+PJ.tz*36e5);
+const pad=n=>String(n).padStart(2,'0');
+const hm=jd=>{const d=npt(jd);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+const hmd=(jd,base)=>{const d=npt(jd),b=npt(base);return hm(jd)+(d.getUTCDate()!==b.getUTCDate()?' (+1 day)':'')};
+function panch(y,m,d){const s=sunTimes(y,m,d),r=s.rise;
+  const ti=tithiN(r),na=nakN(r),yo=yogaN(r),ka=karanaK(r),ra=rashiN(r),wd=new Date(Date.UTC(y,m-1,d)).getUTCDay(),part=(s.set-r)/8;
+  return [['Weekday · वार',both(WDE[wd],WDN[wd])],['Tithi · तिथि',tithiName(ti)+'<br><small>until '+hmd(nextChange(tithiN,r,40),r)+'</small>'],['Nakshatra · नक्षत्र',both(NKE[na-1],NKN[na-1])+'<br><small>until '+hmd(nextChange(nakN,r,40),r)+'</small>'],['Yoga · योग',both(YGE[yo-1],YGN[yo-1])+'<br><small>until '+hmd(nextChange(yogaN,r,40),r)+'</small>'],['Karana · करण',karanaName(ka)+'<br><small>until '+hmd(nextChange(karanaK,r,20),r)+'</small>'],['Moon sign · चन्द्र राशि',both(RSE[ra-1],RSN[ra-1])],['Sunrise · सूर्योदय',hm(r)],['Sunset · सूर्यास्त',hm(s.set)],['Rahu Kaal · राहु काल',hm(r+part*(RAHU[wd]-1))+' - '+hm(r+part*RAHU[wd])]]}
+function renderPanch(){const v=$('pd').value;if(!v)return;const [y,m,d]=v.split('-').map(Number);$('pt').innerHTML=panch(y,m,d).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')}
+function pshift(n){const [y,m,d]=$('pd').value.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d+n));$('pd').value=x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate());renderPanch()}
+$('pp').onclick=()=>pshift(-1);$('pn').onclick=()=>pshift(1);$('pd').oninput=renderPanch;
+{const x=new Date();$('pd').value=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}
+renderPanch();
+// tabs
+function tab(n){$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('b1').setAttribute('aria-pressed',n===1);$('b2').setAttribute('aria-pressed',n===2)}
+$('b1').onclick=()=>tab(1);$('b2').onclick=()=>tab(2);
+// ---- matching UI ----
+const SYLLABLES=[];SYL.forEach((a,i)=>a.forEach((s,p)=>SYLLABLES.push({s,nak:i+1,pada:p+1})));
+SYLLABLES.sort((a,b)=>a.s.localeCompare(b.s)||a.nak-b.nak);
+const opts=SYLLABLES.map((x,i)=>'<option value="'+i+'">'+x.s+' ('+NKE[x.nak-1]+', pada '+x.pada+')</option>').join('');
+const ZONES=[['Nepal (5.75)',5.75],['India (5.5)',5.5],['New Zealand winter (12)',12],['New Zealand summer (13)',13],['Australia east (10)',10],['Australia east summer (11)',11],['UK (0)',0],['UAE (4)',4],['Qatar / Saudi (3)',3],['Malaysia (8)',8],['USA east (-5)',-5],['USA west (-8)',-8]];
+function person(id,title){return '<h2>'+title+'</h2><label>Name (full name, or first letter)</label><input id="'+id+'n" autocomplete="off">'+
+ '<label>First sound of name (नामाक्षर)</label><select id="'+id+'s"><option value="-1">Not sure</option>'+opts+'</select>'+
+ '<label>Birth date (AD)</label><input id="'+id+'d" type="date">'+
+ '<label>Birth time</label><input id="'+id+'t" type="time">'+
+ '<label>Place of birth</label><input id="'+id+'p" autocomplete="off" placeholder="e.g. Pokhara">'+
+ '<label>Time zone of birth place</label><select id="'+id+'z">'+ZONES.map(z=>'<option value="'+z[1]+'">'+z[0]+'</option>').join('')+'</select>'}
+$('gm').innerHTML=person('g','Groom (वर)');$('br').innerHTML=person('b','Bride (वधू)');
+for(const id of['g','b']){
+  $(id+'n').oninput=()=>{const nm=$(id+'n').value.toLowerCase().replace(/[^a-z]/g,'');let best=-1,bl=0;SYLLABLES.forEach((x,i)=>{const s=x.s.toLowerCase();if(nm.startsWith(s)&&s.length>bl){bl=s.length;best=i}});$(id+'s').value=best}
+}
+const sidAt=(y,m,d,hh,mm,tz)=>sidMoon((Date.UTC(y,m-1,d,hh,mm)-tz*36e5)/864e5+2440587.5);
+function resolve(id){const nm=$(id+'n').value.trim()||(id==='g'?'Groom':'Bride'),place=$(id+'p').value.trim(),dv=$(id+'d').value;
+  if(dv){const tz=parseFloat($(id+'z').value),tv=$(id+'t').value,[y,m,d]=dv.split('-').map(Number),[hh,mm]=(tv||'12:00').split(':').map(Number);
+    const sm=sidAt(y,m,d,hh,mm,tz),idx=Math.floor(sm/(360/108)),nak=Math.floor(idx/4)+1,pada=idx%4+1,rashi=rashiOf(nak,pada);
+    let warn='';if(!tv){const r0=Math.floor(sidAt(y,m,d,0,0,tz)/30),r1=Math.floor(sidAt(y,m,d,23,59,tz)/30);warn='Birth time not given (noon used).'+(r0!==r1?' The Moon changes sign on this day, so the result may be wrong. Please add the birth time.':'')}
+    return{nm,place,nak,pada,rashi,src:'Birth details',warn}}
+  const si=+$(id+'s').value;if(si<0)return{err:nm};
+  const x=SYLLABLES[si];return{nm,place,nak:x.nak,pada:x.pada,rashi:rashiOf(x.nak,x.pada),src:'Name sound "'+x.s+'"',warn:'Name sound used. This is less accurate than birth details.'}}
+$('rs').onclick=()=>{document.querySelectorAll('#gm input,#br input,#gg,#gb').forEach(i=>i.value='');document.querySelectorAll('#gm select,#br select').forEach(s=>s.selectedIndex=0);$('res').hidden=true};
+const KN={varna:['Varna · वर्ण','Work and ego match'],vashya:['Vashya · वश्य','Attraction and mutual understanding'],tara:['Tara · तारा','Luck and health'],yoni:['Yoni · योनि','Natural and physical match'],maitri:['Graha Maitri · ग्रह मैत्री','Mental friendship'],gana:['Gana · गण (Deva / Manushya / Rakshasa)','Nature and temperament'],bhakoot:['Bhakoot · भकूट','Love and family welfare'],nadi:['Nadi · नाडी','Health and children']};
+const GN={D:'Deva (देव)',M:'Manushya (मनुष्य)',R:'Rakshasa (राक्षस)'},ND={A:'Adi (आदि)',M:'Madhya (मध्य)',T:'Antya (अन्त्य)'};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>String(+n.toFixed(1));
+$('go').onclick=()=>{const g=resolve('g'),b=resolve('b'),o=$('res');
+  if(g.err||b.err){o.hidden=false;o.innerHTML='<div class="card"><div class="warn">Please fill the birth date, or choose the first sound of the name, for '+esc(g.err||b.err)+'.</div></div>';return}
+  const r=koota(g,b),tot=r.reduce((a,x)=>a+x.pts,0);
+  const verdict=tot>=33?'Excellent match':tot>=25?'Good match':tot>=18?'Acceptable match':'Low match';
+  let w='';
+  const by=Object.fromEntries(r.map(x=>[x.k,x]));
+  if(by.nadi.pts===0)w+='<div class="warn"><b>Nadi dosha:</b> both have the same Nadi. Traditionally this is seen as a problem for health and children. Many families ask a pandit about remedies or exceptions.</div>';
+  if(by.bhakoot.pts===0)w+='<div class="warn"><b>Bhakoot dosha:</b> the Moon signs are in a difficult position. Traditionally linked with family welfare. Some books give exceptions.</div>';
+  if(by.gana.pts===0)w+='<div class="warn"><b>Gana mismatch:</b> different temperament types (for example Deva and Rakshasa). Traditionally needs care.</div>';
+  const gg=$('gg').value.trim().toLowerCase(),gb=$('gb').value.trim().toLowerCase();
+  [g,b].forEach(p=>{if(p.warn)w+='<div class="warn">'+esc(p.nm)+': '+p.warn+'</div>'});
+  if(gg&&gb){w+=gg===gb?'<div class="warn"><b>Same gotra:</b> traditionally, people of the same gotra do not marry.</div>':'<div class="good">Gotra is different. Good.</div>'}
+  const P=(p)=>'<tr><td>'+esc(p.nm)+(p.place?'<br><small>'+esc(p.place)+'</small>':'')+'<br><small>'+p.src+'</small></td><td>'+both(RSE[p.rashi-1],RSN[p.rashi-1])+'</td><td>'+both(NKE[p.nak-1],NKN[p.nak-1])+' / pada '+p.pada+'</td><td>'+GN[GANA[p.nak-1]]+'</td><td>'+ND[NADI[p.nak-1]]+'</td></tr>';
+  o.hidden=false;o.innerHTML='<div class="card"><h2>Result</h2><div class="score">'+fmt(tot)+' <small style="font-size:1.1rem">out of 36</small></div><div class="bar"><i style="width:'+(tot/36*100)+'%"></i></div><b>'+verdict+'</b><p class="mini muted">Usually 18 or more is acceptable, 25 or more is good.</p>'+w+
+  '<div style="overflow-x:auto"><table><tr><th>Koota (part)</th><th>Meaning</th><th class="r">Points</th></tr>'+r.map(x=>'<tr><td>'+KN[x.k][0]+'</td><td>'+KN[x.k][1]+'</td><td class="r"><b>'+fmt(x.pts)+'</b> / '+x.max+'</td></tr>').join('')+'</table></div>'+
+  '<h2 style="font-size:1.05rem;margin-top:16px">Moon sign and star used</h2><div style="overflow-x:auto"><table><tr><th>Name</th><th>Moon sign</th><th>Nakshatra</th><th>Gana</th><th>Nadi</th></tr>'+P(g)+P(b)+'</table></div>'+
+  '<button type="button" id="cp" style="color:var(--ink);border-color:#c9d1d0;margin-top:12px">Copy result</button><p class="note">Based on the traditional Ashtakoota (8-part, 36 points) method. Books and pandits differ a little in some tables, so scores can differ by 1 or 2 points. Manglik dosha and the full kundali (which need birth time and place) are not included. This is a cultural guide only, not a promise about the future.</p></div>';
+  $('cp').onclick=async()=>{const t='Marriage matching (PDF HunterR)\n'+g.nm+' + '+b.nm+': '+fmt(tot)+'/36, '+verdict+'\n'+r.map(x=>KN[x.k][0].split(' · ')[0]+' '+fmt(x.pts)+'/'+x.max).join(', ')+'\nhttps://pdfhunterr.com/panchanga.html';try{await navigator.clipboard.writeText(t);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Could not copy'}};
+  o.scrollIntoView({behavior:'smooth'})};
+
+})();
+</script>
+</body>
+</html>

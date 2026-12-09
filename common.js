@@ -130,7 +130,6 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   // App support: lets people install PDF Hunter on their phone.
   const addHead = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); document.head.appendChild(e); };
   addHead('link', {rel: 'manifest', href: 'manifest.webmanifest'});
-  addHead('script', {src: 'ads.js', async: true});
   addHead('link', {rel: 'apple-touch-icon', href: 'apple-touch-icon.png'});
   addHead('meta', {name: 'theme-color', content: '#0b2529'});
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -138,7 +137,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
     items.map(t => '<a href="index.html?tool=' + t.replace(/ /g, '+') + '#tools">' + t + '</a>').join('')).join('') +
-    '<h3>More</h3><button type="button" id="theme-menu"></button><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="patro.html">Patro Plus (Nepali app)</a><a href="apps.html">App Downloads</a><a href="about.html">About</a><a href="privacy.html">Privacy</a>' + (DONATE_URL ? '<a href="' + DONATE_URL + '" target="_blank" rel="noopener">&#9829; Donate</a>' : '') + '<button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
+    '<h3>More</h3><button type="button" id="theme-menu"></button><a href="index.html">Home</a><a href="links.html">Link Finder</a><a href="nepal.html">Nepal Links</a><a href="panchanga.html">Panchanga Patro</a><a href="patro.html">Patro Plus (Nepali app)</a><a href="apps.html">App Downloads</a><a href="about.html">About</a><a href="privacy.html">Privacy</a>' + (DONATE_URL ? '<a href="' + DONATE_URL + '" target="_blank" rel="noopener">&#9829; Donate</a>' : '') + '<button type="button" id="install-menu">Install app</button><a href="app.html">About the app</a><button type="button" id="share-menu">Share</button>';
   document.body.insertAdjacentHTML('afterbegin', `
   <header id="top">
     <button type="button" id="dots" aria-label="All services" aria-expanded="false" aria-controls="menu">&#8942;</button>
