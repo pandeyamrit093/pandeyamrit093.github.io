@@ -59,16 +59,17 @@ async function shrink(file){
   throw Error('That photo is too big.');
 }
 async function share(p){
-  if(!confirm('Share outside Sathi? Check the person who posted is happy with that.'))return;
-  const data={text:p.name+': '+(p.text||'')};
-  try{
-    if(p.photo){const b=await (await fetch(p.photo)).blob(),f=new File([b],'sathi.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[f]}))data.files=[f]}
-    if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.text);toast('Copied.')}
-  }catch(e){if(e.name!=='AbortError')toast('Could not share.')}
+  if(!signedIn())return toast('Sign in first.');
+  if(!confirm('Share to your own feed? Your friends will see it.'))return;
+  const data={name:P.name.slice(0,40),t:TS,text:('Shared from '+p.name+': '+(p.text||'')).slice(0,1000)};if(p.photo)data.photo=p.photo;
+  try{await db.ref('posts/'+uid).push().set(data);toast('Shared to your feed.');load()}catch(e){fail(e)}
 }
 function show(author,id,p,stranger){
   const el=mk('div');el.style.cssText='background:#242526;border-radius:12px;padding:12px;margin:12px 0;overflow-wrap:anywhere';
-  el.append(mk('b',p.name),mk('div',new Date(p.t).toLocaleString()));
+  const head=mk('div','',()=>viewProfile(author,p.name)),pic=mk('img');head.style.cssText='display:flex;gap:8px;align-items:center;cursor:pointer';
+  pic.alt='';pic.style.cssText='width:40px;height:40px;border-radius:50%;object-fit:cover';pic.hidden=true;head.append(pic,mk('b',p.name));
+  getCard(author).then(c=>{if(c&&c.photo&&c.photo.startsWith('data:image/')){pic.src=c.photo;pic.hidden=false}});
+  el.append(head,mk('div',new Date(p.t).toLocaleString()));
   if(p.text){const t=mk('p',p.text);t.style.whiteSpace='pre-wrap';el.append(t)}
   if(p.photo&&p.photo.startsWith('data:image/jpeg;base64,')){const i=mk('img');i.src=p.photo;i.alt='Photo';i.style.cssText='width:100%;border-radius:8px';el.append(i)}
   const bar=mk('p'),list=mk('div'),key=author+'/'+id;let liked=false;
