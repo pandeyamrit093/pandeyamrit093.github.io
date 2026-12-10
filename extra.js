@@ -32,3 +32,52 @@ addEventListener('popstate',()=>{
   guard();
 });
 })();
+
+// Home tabs, messages list, about page, update notice.
+(()=>{
+const VERSION='2';
+const mk=(t,x,fn)=>{const e=document.createElement(t);if(x)e.textContent=x;if(fn)e.onclick=fn;return e};
+const box=mk('div');box.style.cssText='position:fixed;inset:0;z-index:100000;background:#18191a;color:#eee;display:none;overflow-y:auto;padding:16px';
+const sheet=title=>{box.textContent='';box.append(mk('button','🏠 Home',()=>box.style.display='none'),mk('h2',title));box.style.display='block'};
+const about=()=>{sheet('About Sathi Khojak');['साथी खोजक helps friends find each other, especially on trips.','Share your group location, chat, send voice and photos, call for help with SOS, and post to your friends feed.','Your exact group location is shown to your group members. Do not rely on this app as your only help in an emergency: call 111 (NZ) or your local emergency number.','Version '+VERSION].forEach(t=>box.append(mk('p',t)));const a=mk('a','Privacy policy');a.href='privacy.html#friend-finder';a.style.color='#8ab4f8';box.append(a)};
+document.querySelectorAll('header > svg, header h1').forEach(e=>{e.style.cursor='pointer';e.addEventListener('click',about)});
+async function messages(){
+  sheet('Messages');const note=mk('p','Loading…');box.append(note);
+  try{
+    const friends=(await db.ref('friends/'+uid).get()).val()||{};
+    const rows=await Promise.all(Object.entries(friends).map(async([u,name])=>{
+      try{
+        if(!(await db.ref('friends/'+u+'/'+uid).get()).exists())return null;
+        let last=null;(await db.ref('dm/'+(uid<u?uid+'/'+u:u+'/'+uid)).limitToLast(1).get()).forEach(s=>{last=s.val()});
+        return{u,name,last,card:await getCard(u)};
+      }catch(e){return null}
+    }));
+    const list=rows.filter(Boolean).sort((a,b)=>(b.last?.t||0)-(a.last?.t||0));
+    note.textContent=list.length?'':'No friends to message yet. Add friends first.';
+    for(const r of list){
+      const row=mk('div','',()=>{box.style.display='none';openChat(r.u,r.name)});row.style.cssText='display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer';
+      const pic=r.card?.photo?.startsWith('data:image/')?mk('img'):mk('div',(r.name||'?')[0].toUpperCase());if(pic.tagName==='IMG'){pic.src=r.card.photo;pic.alt=''}
+      pic.style.cssText='width:48px;height:48px;flex:none;border-radius:50%;object-fit:cover;background:#3a3b3c;text-align:center;line-height:48px';
+      const words=mk('div');words.append(mk('b',r.name),mk('div',r.last?(r.last.from===uid?'You: ':'')+r.last.text.slice(0,40):'Say hello'));
+      row.append(pic,words);box.append(row);
+    }
+  }catch(e){note.textContent='Could not load messages: '+(e.code||e.message)}
+}
+const nav=mk('nav');nav.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:none;background:#242526;padding:6px 4px calc(6px + env(safe-area-inset-bottom))';
+const tab=(label,fn)=>{const b=mk('button',label,()=>{box.style.display='none';fn()});b.style.cssText='flex:1;background:none;color:#eee;border:0;font-size:13px;padding:8px 0';nav.append(b)};
+tab('🏠 Home',()=>scrollTo({top:0,behavior:'smooth'}));
+tab('💬 Messages',messages);
+tab('👥 Friends',()=>$('hbS').click());
+tab('🗺 Group',()=>code?enter(code):$('qa1').click());
+tab('👤 Me',()=>viewProfile(uid));
+document.body.append(box,nav);
+const home=$('s-home'),sync=()=>{const on=!home.classList.contains('hide')&&$('grp').classList.contains('hide')&&!document.querySelector('main').classList.contains('hide');nav.style.display=on?'flex':'none';document.body.style.paddingBottom=on?'70px':''};
+[home,$('grp'),document.querySelector('main')].forEach(e=>new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['class']}));sync();
+const top=document.querySelector('#grp .top');if(top){const h=mk('button','🏠',()=>show('s-home'));h.setAttribute('aria-label','Back to main home');top.prepend(h)}
+const open=enter;enter=c=>{if(refs.length&&$('gc').textContent!==c)return location.reload();open(c)};
+addEventListener('popstate',()=>{box.style.display='none'});
+const bar=mk('button','New update available. Tap to update.',async()=>{bar.textContent='Updating…';await Promise.all(['sathi.html','feed.js','friends.js','nearby.js','extra.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})));location.reload()});
+bar.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;z-index:100002;display:none';document.body.append(bar);
+const check=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(r.ok&&(await r.text()).trim()!==VERSION)bar.style.display='block'}catch(e){}};
+check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+})();

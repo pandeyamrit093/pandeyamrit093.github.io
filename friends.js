@@ -86,5 +86,6 @@ function talk(u,name){
     line.append(bubble);body.append(line);body.scrollTop=body.scrollHeight;
   },fail);
 }
+window.openChat=(u,name)=>{open();if(panel.style.display==='flex')talk(u,name)};
 auth.onAuthStateChanged(u=>{if(me&&(!u||u.uid!==me))close()});
 })();
