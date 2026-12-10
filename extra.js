@@ -35,7 +35,7 @@ addEventListener('popstate',()=>{
 
 // Home tabs, messages list, about page, update notice.
 (()=>{
-const VERSION='3';
+const VERSION='4';
 const mk=(t,x,fn)=>{const e=document.createElement(t);if(x)e.textContent=x;if(fn)e.onclick=fn;return e};
 const box=mk('div');box.style.cssText='position:fixed;inset:0;z-index:100000;background:#18191a;color:#eee;display:none;overflow-y:auto;padding:16px';
 const sheet=title=>{box.textContent='';box.append(mk('button','🏠 Home',()=>box.style.display='none'),mk('h2',title));box.style.display='block'};

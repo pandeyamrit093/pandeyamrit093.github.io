@@ -66,6 +66,21 @@ function draw(){
     else row(mine[u]+' (waiting)',['Cancel',()=>remove(u)]);
   }
 }
+function shrink(f){return new Promise((ok,no)=>{
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Not an image'))};
+  im.onload=()=>{
+    URL.revokeObjectURL(url);
+    for(const [max,q] of [[900,.7],[720,.6],[560,.5],[420,.45]]){
+      const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const d=c.toDataURL('image/jpeg',q);if(d.length<=130000)return ok(d);
+    }
+    no(new Error('Photo too big'));
+  };
+  im.src=url;
+})}
 function talk(u,name){
   leaveChat();chat=u;
   const path='dm/'+(me<u?me+'/'+u:u+'/'+me);
@@ -77,12 +92,25 @@ function talk(u,name){
   const input=mk('input');input.placeholder='Message';input.maxLength=500;input.style.flex='1';
   const send=()=>{const text=input.value.trim();if(!text)return;input.value='';input.focus();db.ref(path).push({from:me,text,t:TS}).catch(fail)};
   input.onkeydown=e=>{if(e.key==='Enter')send()};
-  bar.append(input,mk('button','Send',send));
+  const file=mk('input');file.type='file';file.accept='image/*';file.multiple=true;file.style.display='none';
+  file.onchange=async()=>{
+    const all=[...file.files],fs=all.slice(0,10);file.value='';if(all.length>10)toast('Max 10 photos at once.');
+    for(const f of fs){
+      try{const photo=await shrink(f);await db.ref(path).push({from:me,text:'\u{1F4F7} Photo',photo,t:TS})}
+      catch(e){toast('Photo not sent: '+(e.code||e.message))}
+    }
+  };
+  bar.append(mk('button','\u{1F4F7}',()=>file.click()),file,input,mk('button','Send',send));
   chatRef=db.ref(path).limitToLast(50);
   chatRef.on('child_added',s=>{
-    const m=s.val(),line=mk('div'),bubble=mk('span',m.text);
+    const m=s.val(),line=mk('div'),bubble=mk('span',m.photo?'':m.text);
     line.style.cssText='margin:6px 0;text-align:'+(m.from===me?'right':'left');
     bubble.style.cssText='display:inline-block;max-width:80%;padding:8px 12px;border-radius:14px;text-align:left;overflow-wrap:anywhere;color:#fff;background:'+(m.from===me?'#0b57d0':'#3a3b3c');
+    if(m.photo&&/^data:image\/jpeg;base64,/.test(m.photo)){
+      const im=document.createElement('img');im.src=m.photo;im.style.cssText='display:block;max-width:100%;max-height:260px;border-radius:10px;cursor:zoom-in';
+      im.onclick=()=>{const o=mk('div');o.style.cssText='position:fixed;inset:0;z-index:100002;background:#000e;display:flex;align-items:center;justify-content:center';const b=document.createElement('img');b.src=m.photo;b.style.cssText='max-width:100%;max-height:100%';o.append(b);o.onclick=()=>o.remove();document.body.append(o)};
+      bubble.append(im);
+    }
     line.append(bubble);body.append(line);body.scrollTop=body.scrollHeight;
   },fail);
 }
