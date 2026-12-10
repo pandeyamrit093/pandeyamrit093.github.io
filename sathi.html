@@ -93,10 +93,36 @@ button.red{background:linear-gradient(135deg,#dc143c,#b00f30)}
 #ovrec{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--card)}#ovrec span{flex:1;color:var(--red);font-weight:600}
 .cm{display:flex;gap:8px;margin:10px 0}.cm .av{width:32px;height:32px;font-size:.8rem}
 .cm .b{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;flex:1;min-width:0}.cm .n{font-size:.72rem;opacity:.75}.cm .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Facebook-style layout */
+:root{--bg:#f0f2f5;--line:#e4e6eb}
+@media(prefers-color-scheme:dark){:root{--bg:#18191a;--card:#242526;--line:#3a3b3c}}
+header{background:var(--card);color:var(--red);border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+header h1{font-size:1.45rem;font-weight:800;letter-spacing:-.3px;color:var(--red)}header small{color:var(--mut);font-size:.7rem;font-weight:600;letter-spacing:0}
+header a.pl{color:var(--mut);font-size:.7rem}
+.hi{display:flex;gap:8px}.ib{position:relative;width:40px;height:40px;border-radius:50%;padding:0;background:var(--bg);color:var(--text);font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.ib .dot{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:99px;background:#e41e3f;color:#fff;font-size:.65rem;line-height:16px;text-align:center;padding:0 4px}
+main{padding-top:8px}
+.card{border-radius:10px;border:0;border-top:0;box-shadow:0 1px 2px rgba(0,0,0,.12);margin:8px 0}
+.card h2{color:var(--text)}
+.card.comp{display:flex;align-items:center;gap:10px;padding:12px}
+.pill{flex:1;text-align:left;background:var(--bg);color:var(--mut);border-radius:99px;padding:11px 14px;font-weight:400;font-size:.95rem;border:1px solid var(--line)}
+.gi{font-size:1.5rem;opacity:.7}
+.qa{display:flex;gap:8px;margin:8px 0}.qa button{flex:1;background:var(--card);color:var(--text);border-radius:10px;padding:10px 4px;font-size:.82rem;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}.qa i{display:block;font-style:normal;font-size:1.4rem;margin-bottom:2px}
+nav{border-top:1px solid var(--line);box-shadow:0 -1px 2px rgba(0,0,0,.06)}
+nav button{position:relative;font-size:.72rem;font-weight:600;padding:8px 4px 6px;border-top:3px solid transparent}nav button i{display:block;font-style:normal;font-size:1.3rem;line-height:1.2}
+nav button.on{color:var(--blue);border-top-color:var(--blue)}@media(prefers-color-scheme:dark){nav button.on{color:#9bb8ff;border-top-color:#9bb8ff}}
+nav .bdg{position:absolute;top:2px;left:calc(50% + 8px)}
+.msg .b{border-radius:18px}
+#ov .ovt{background:var(--card);color:var(--text);border-bottom:1px solid var(--line)}#ov .ovt button{background:var(--bg);color:var(--text)}
+body.app header a.pl{display:none}
+button.sec.ib,.qa button.sec{border:0}.card .pill.sec{border:1px solid var(--line);color:var(--mut)}
+.qa button.sec{color:var(--text)}button.ib.sec{color:var(--text);background:var(--bg)}
+#grp .top{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--line)!important}#grp .top #sh{background:var(--blue);color:#fff}
 </style></head><body>
 <div id="app">
 <header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
-<h1>Sathi Khojak<small>साथी खोजक · Friend Finder</small></h1><a href="index.html">PDF HunterR</a></header>
+<h1>Sathi Khojak<small>साथी खोजक</small></h1><div class="hi"><button type="button" class="sec ib" id="hbS" aria-label="Find nearby">&#128269;</button><button type="button" class="sec ib" id="hbN" aria-label="Notifications">&#128276;<span class="dot hide" id="hbd"></span></button><button type="button" class="sec ib" id="hbM" aria-label="My profile">&#9776;</button></div><a href="index.html" class="pl">PDF HunterR</a></header>
 <main>
 <section id="s-auth" class="hide"><div class="hero"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
 <h1>Sathi Khojak</h1><div class="np">साथी खोजक</div>
@@ -120,8 +146,8 @@ button.red{background:linear-gradient(135deg,#dc143c,#b00f30)}
 <label>Photo (optional)</label><div class="row" style="align-items:center"><div class="av" id="pav" style="flex:none">?</div><input id="pf" type="file" accept="image/*" style="flex:1"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ok" type="checkbox" style="margin-top:4px"><span>I am 18 or older. I agree to share my live location and messages with the group I join. I can leave at any time. <a href="privacy.html#friend-finder">Privacy</a></span></label>
 <div class="row"><button id="psave">Save and continue</button></div></div></section>
-<section id="s-home" class="hide"><div class="card"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
-<div class="card"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><label>Group key (only if your invite link had one)</label><input id="jk" type="text" maxlength="22" autocomplete="off" style="font-size:.85rem"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
+<section id="s-home" class="hide"><div class="card comp"><div class="av" id="hav">?</div><button type="button" class="sec pill" id="hpill">Start a trip with friends&hellip;</button><span class="gi" aria-hidden="true">&#128444;</span></div><div class="qa"><button type="button" class="sec" id="qa1"><i>&#128101;</i>Create group</button><button type="button" class="sec" id="qa2"><i>&#128273;</i>Join group</button><button type="button" class="sec" id="qa3"><i>&#128205;</i>Nearby</button></div><div class="card" id="cgc"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
+<div class="card" id="jgc"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><label>Group key (only if your invite link had one)</label><input id="jk" type="text" maxlength="22" autocomplete="off" style="font-size:.85rem"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
 <div class="card"><h2>Nearby people</h2><p class="note">Find people within 1 km who chose to be visible, send a request, and share exact locations only after they accept. This comes in the next update.</p><div class="row"><button class="sec" id="nb">Find nearby</button></div></div>
 <div class="warn"><b>Please read.</b> This app helps you find friends, but it can fail: no signal, a dead battery, or the screen turned off. Never trust it alone for safety. Agree a meeting point and a plan with your group.</div></section>
 </main>
@@ -132,7 +158,7 @@ button.red{background:linear-gradient(135deg,#dc143c,#b00f30)}
 <input id="pcam" type="file" accept="image/*" capture="environment" class="hide"><input id="pgal" type="file" accept="image/*" class="hide">
 <div id="rec" class="hide"><span>&#9679; Recording <b id="rt">0s / 8s</b></span><button type="button" id="rcx" class="sec">Cancel</button><button type="button" id="rsd">Send</button></div></div>
 <div id="mepane" class="hide"></div><div id="pc" class="hide"></div><button id="sos" class="red" aria-label="Call for help">SOS</button></div>
-<nav><button data-v="map" class="on">Map</button><button data-v="ppl">People</button><button data-v="chat">Chat<span class="bdg hide" id="cb"></span></button><button data-v="mepane">Me</button></nav></section>
+<nav><button data-v="map" class="on"><i>&#128506;</i>Map</button><button data-v="ppl"><i>&#128101;</i>People</button><button data-v="chat"><i>&#128172;</i>Chat<span class="bdg hide" id="cb"></span></button><button data-v="mepane"><i>&#9776;</i>Me</button></nav></section>
 </div><div id="ov" class="hide"><div class="ovt"><button type="button" id="ovx">&larr; Back</button><b id="ovn"></b></div><div id="ovb"><img id="ovi" alt=""><div id="ovm"></div><h2 style="margin-top:10px">Comments</h2><div id="ovc"></div></div>
 <div id="ovrec" class="hide"><span>&#9679; Recording <b id="ovrt">0s / 8s</b></span><button type="button" id="ovrx" class="sec">Cancel</button><button type="button" id="ovrs">Send</button></div>
 <form id="ovf"><button type="button" id="ovmic" class="sec" aria-label="Record voice comment">&#127908;</button><input id="ovin" type="text" maxlength="300" placeholder="Write a comment…" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div><div id="toast"></div>
@@ -329,4 +355,12 @@ if(t.id==='so'){signOutNow();return}if(t.id==='lv')leave();else if(t.id==='en')e
 else if(t.id==='okb'){db.ref('groups/'+code+'/found/'+uid).remove();db.ref('groups/'+code+'/sos/'+uid).remove()}
 else if(t.id==='rd'){const v=prompt('Alert me when someone is farther than how many metres? (0 = off, max 5000)',radius||'');if(v===null)return;const n=Math.max(0,Math.min(5000,+v||0));db.ref('groups/'+code+'/radius').set(n).catch(()=>toast('Could not save.'))}});
 function route2(){fillProfile();document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide');show('s-start')}
+
+function fbSync(){const a=$('hav');if(!a)return;a.innerHTML=P&&P.photo?'<img src="'+esc(P.photo)+'" alt="">':esc(((P&&P.name)||'?').trim()[0]||'?').toUpperCase()}
+(function(){const o=show;show=function(id){o(id);if(id==='s-home')fbSync()};
+$('hpill').onclick=$('qa1').onclick=()=>{$('cgc').scrollIntoView({behavior:'smooth',block:'center'})};
+$('qa2').onclick=()=>{$('jgc').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('jc').focus(),400)};
+$('qa3').onclick=$('hbS').onclick=()=>toast('Nearby people is coming in the next update.');
+$('hbN').onclick=()=>toast('No new notifications.');
+$('hbM').onclick=()=>{if(!$('s-home').classList.contains('hide'))$('ep').click()};})();
 </script></body></html>
