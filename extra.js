@@ -35,7 +35,7 @@ addEventListener('popstate',()=>{
 
 // Home tabs, messages list, about page, update notice.
 (()=>{
-const VERSION='2';
+const VERSION='3';
 const mk=(t,x,fn)=>{const e=document.createElement(t);if(x)e.textContent=x;if(fn)e.onclick=fn;return e};
 const box=mk('div');box.style.cssText='position:fixed;inset:0;z-index:100000;background:#18191a;color:#eee;display:none;overflow-y:auto;padding:16px';
 const sheet=title=>{box.textContent='';box.append(mk('button','🏠 Home',()=>box.style.display='none'),mk('h2',title));box.style.display='block'};
@@ -80,4 +80,44 @@ const bar=mk('button','New update available. Tap to update.',async()=>{bar.textC
 bar.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;z-index:100002;display:none';document.body.append(bar);
 const check=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(r.ok&&(await r.text()).trim()!==VERSION)bar.style.display='block'}catch(e){}};
 check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+})();
+
+// Phone back button and notifications page.
+(()=>{
+const mk=(t,x,fn)=>{const e=document.createElement(t);if(x)e.textContent=x;if(fn)e.onclick=fn;return e};
+const page=mk('div');page.style.cssText='position:fixed;inset:0;z-index:100000;background:#18191a;color:#eee;display:none;overflow-y:auto;padding:16px';
+document.body.append(page);
+async function collect(){
+  const list=[],get=async p=>{try{return await db.ref(p).get()}catch(e){return null}};
+  Object.values((await get('freq/'+uid))?.val()||{}).forEach(r=>list.push({t:r.t,text:r.name+' sent you a friend request.',go:()=>$('hbS').click()}));
+  const ids=[];(await get('posts/'+uid))?.forEach(s=>{ids.push(s.key)});
+  await Promise.all(ids.slice(-20).map(async id=>{(await get('comments/'+uid+'/'+id))?.forEach(s=>{const c=s.val();if(c.uid!==uid)list.push({t:c.t,text:c.name+' commented on your post: '+c.text})})}));
+  const friends=(await get('friends/'+uid))?.val()||{};
+  await Promise.all(Object.entries(friends).map(async([u,name])=>{(await get('dm/'+(uid<u?uid+'/'+u:u+'/'+uid)+''))?.forEach(s=>{const m=s.val();if(m.from===u)list.push({t:m.t,text:name+' sent you a message.',key:u,go:()=>openChat(u,name)})})}));
+  const seen={};return list.sort((a,b)=>b.t-a.t).filter(n=>!n.key||(!seen[n.key]&&(seen[n.key]=1))).slice(0,30);
+}
+const seenAt=()=>+localStorage.getItem('sathi-n-'+uid)||0;
+async function open(){
+  page.textContent='';const note=mk('p','Loading…');
+  page.append(mk('button','🏠 Home',()=>page.style.display='none'),mk('h2','Notifications'),note);page.style.display='block';
+  const list=await collect(),old=seenAt();
+  note.textContent=list.length?'':'No notifications yet.';
+  list.forEach(n=>{const row=mk('div',n.text,()=>{if(n.go){page.style.display='none';n.go()}});row.style.cssText='padding:12px;margin:8px 0;border-radius:10px;overflow-wrap:anywhere;background:'+(n.t>old?'#263951':'#242526');row.append(mk('div',new Date(n.t).toLocaleString()));page.append(row)});
+  localStorage.setItem('sathi-n-'+uid,Date.now());$('hbd').classList.add('hide');
+}
+$('hbN').onclick=open;
+const dot=async()=>{if(!uid||document.hidden||$('s-home').classList.contains('hide'))return;const l=await collect();$('hbd').classList.toggle('hide',!(l[0]&&l[0].t>seenAt()))};
+setTimeout(dot,4000);setInterval(dot,60000);
+addEventListener('popstate',()=>{page.style.display='none'});
+// Android app: back goes to the previous screen; press twice on home to leave.
+const app=window.Capacitor?.Plugins?.App;let last=0;
+if(app)app.addListener('backButton',()=>{
+  const over=[...document.body.children].filter(e=>['100000','100001'].includes(e.style.zIndex)&&e.style.display!=='none').sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];
+  if(over){if(over.style.display==='flex')over.querySelector('button').click();else over.style.display='none'}
+  else if(!$('ov').classList.contains('hide'))closePost();
+  else if(!$('grp').classList.contains('hide'))show('s-home');
+  else if(!$('s-start').classList.contains('hide')&&P.ok)show('s-home');
+  else if(Date.now()-last<2000)app.exitApp();
+  else{last=Date.now();toast('Press back again to leave the app.')}
+});
 })();
