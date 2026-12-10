@@ -68,6 +68,7 @@ function draw(){
     }else if(asked){add('Accept',()=>accept(u));add('Decline',()=>end(u))}
     else if(mine[u]){row.append('Waiting ');add('Cancel',()=>end(u))}
     else{row.append('within about 1 km ');add('Send request',()=>ask(u))}
+    add('Add friend',()=>{const n=label.textContent.trim().slice(0,40);db.ref().update({['friends/'+me+'/'+u]:n,['freq/'+me+'/'+u]:null,['freq/'+u+'/'+me]:{name:P.name.slice(0,40),t:TS}}).then(()=>toast('Done. Your friend must open Friends & messages and tap Accept.')).catch(fail)});
     add('Block',()=>block(u));add('Report',()=>report(u));
     box.append(row);
   }
