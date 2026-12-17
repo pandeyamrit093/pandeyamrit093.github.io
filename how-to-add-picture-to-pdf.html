@@ -43,6 +43,11 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card span{display:block;color:#4d5f63;font-size:.92rem}
 footer{margin-top:40px;font-size:.9rem;color:var(--muted)}
 @media(min-width:1000px){body{font-size:18px}h1{font-size:2.4rem}}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.share span{font-weight:600}
+.share-btn{display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
+.share-btn:hover{background:var(--accent);color:var(--on)}
+.share-msg{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -80,9 +85,13 @@ Bottom right, bottom left, top right, top left, or centre.</p>
 <p><strong>How big will it be?</strong><br>
 You choose small, medium, large or very large. Medium is selected to start.</p>
 <p><a class="button" href="index.html?tool=Add+picture+to+PDF#tools">Add picture to PDF now</a></p>
+<div class="share"><span>Share this guide:</span><a class="share-btn" href="https://wa.me/?text=How%20to%20Add%20a%20Picture%20or%20Logo%20to%20a%20PDF%20Free%20Online%20%E2%80%94%20free%2C%20no%20sign-up%20https%3A//pdfhunterr.com/how-to-add-picture-to-pdf.html" target="_blank" rel="noopener">WhatsApp</a><a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//pdfhunterr.com/how-to-add-picture-to-pdf.html" target="_blank" rel="noopener">Facebook</a><button type="button" class="share-btn share-copy" data-url="https://pdfhunterr.com/how-to-add-picture-to-pdf.html">Copy link</button><span class="share-msg" role="status"></span></div>
 <footer>
 <p><a href="guides.html">All guides</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">About the creator</a></p>
 </footer>
 </main>
+<script>
+document.querySelectorAll('.share-copy').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-url');var msg=b.parentNode.querySelector('.share-msg');function done(){if(msg)msg.textContent='Link copied!'}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){fallback()})}else{fallback()}function fallback(){var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){if(msg)msg.textContent=u}document.body.removeChild(ta)}})});
+</script>
 </body>
 </html>
