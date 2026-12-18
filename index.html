@@ -221,10 +221,14 @@ button{font:inherit;cursor:pointer}
 const $=id=>document.getElementById(id);
 // PDF.js is loaded only when a tool needs to draw PDF pages.
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/';
+const prog=(pct,label)=>{const e=document.getElementById('msg');if(e)e.textContent='Working… '+Math.round(pct)+'%'+(label?' — '+label:'')};
 async function openPDF(file){
   const lib=await import(PDFJS+'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';
-  return lib.getDocument({data:await file.arrayBuffer()}).promise;
+  let doc;try{doc=await lib.getDocument({data:await file.arrayBuffer()}).promise}
+  catch(e){throw Error(/password/i.test(e.name+' '+e.message)?'This PDF has a password. Use Unlock PDF first.':'This PDF cannot be opened. It may be damaged.')}
+  if(doc.numPages>100)throw Error('The limit is 100 pages for this tool.');
+  return doc;
 }
 const live={
  'Page numbers':{accept:'.pdf',help:'Write a number on every page.'},
@@ -353,7 +357,7 @@ function pages(text,total){
   }
   return out;
 }
-const jpg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+const jpg=(c,q)=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('This page is too big for your phone. Try a smaller file.')),'image/jpeg',q));
 const kb=n=>Math.max(1,Math.round(n/1024))+' KB';
 // Only offer a result when it is really smaller than the original.
 function offerSmaller(data,size,file,ext,type){
@@ -363,8 +367,9 @@ function offerSmaller(data,size,file,ext,type){
   offer(data,file.name.replace(/\.[^.]+$/,'')+'-small.'+ext,type);
 }
 async function compressImage(file,q){
-  const img=await createImageBitmap(file),k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
-  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  let img;try{img=await createImageBitmap(file)}catch(e){throw Error(file.name+' is not a picture this browser can read.')}
+  const k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
   const blob=await jpg(c,q);offerSmaller(blob,blob.size,file,'jpg','image/jpeg');
 }
@@ -378,8 +383,10 @@ async function resizeConvert(file,resize){
   }
   const fmt=$('img-fmt').value,type={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[fmt],c=document.createElement('canvas');c.width=w;c.height=h;
   const x=c.getContext('2d');x.imageSmoothingQuality='high';if(fmt==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(img,0,0,w,h);
+  if(w*h>64e6)throw Error(file.name+' is too big. Resize it smaller first.');
   const blob=await new Promise(r=>c.toBlob(r,type,.92));
-  if(!blob||blob.type!==type)throw Error('This browser cannot save '+fmt.toUpperCase()+'. Pick JPG or PNG.');
+  if(!blob)throw Error(file.name+' could not be saved. Try a smaller picture.');
+  if(blob.type!==type)throw Error('This browser cannot save '+fmt.toUpperCase()+'. Pick JPG or PNG.');
   const line=document.createElement('p');line.textContent=file.name+': '+img.width+'x'+img.height+' → '+w+'x'+h+' ('+kb(blob.size)+')';$('out').append(line);
   offer(blob,file.name.replace(/\.[^.]+$/,'')+(resize?'-'+w+'px':'-converted')+'.'+fmt,type);
 }
@@ -397,7 +404,7 @@ async function imageToText(files){
         for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i),b=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(3,2200/b.width)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvas:c,viewport:v}).promise;pics.push([f.name+' page '+i,c])}
       }else{
         let img;try{img=await createImageBitmap(f)}catch(e){throw Error(f.name+' is not a picture this browser can read.')}
-        const k=Math.min(2,2600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        const k=Math.min(2,2600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
         const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);pics.push([f.name,c]);
       }
       for(const [name,c] of pics){label='Reading '+name;const {data}=await w.recognize(c);parts.push((files.length>1||pics.length>1?'--- '+name+' ---\n':'')+(data.text||'').trim())}
@@ -413,8 +420,10 @@ async function imageToText(files){
 async function compressPDF(file,q){
   const doc=await openPDF(file);
   const out=await PDFLib.PDFDocument.create();
+  const scale=q>.7?2:q>.55?1.5:1.1;
   for(let i=1;i<=doc.numPages;i++){
-    const p=await doc.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:1.5}),c=document.createElement('canvas');
+    prog(5+90*(i-1)/doc.numPages,'page '+i+' of '+doc.numPages);
+    const p=await doc.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(scale,2200/size.width)}),c=document.createElement('canvas');
     c.width=v.width;c.height=v.height;
     await p.render({canvas:c,viewport:v}).promise;
     const img=await out.embedJpg(await (await jpg(c,q)).arrayBuffer());
@@ -426,7 +435,7 @@ async function compressPDF(file,q){
 const pad=$('pad'),ink=pad.getContext('2d');let drawing=false,signed=false;
 function wipe(){ink.clearRect(0,0,pad.width,pad.height);signed=false;setSig(null);$('sigfile').value='';$('sig-name').value=''}
 const at=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
-pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);ink.lineWidth=5;ink.lineCap='round';ink.strokeStyle='#0b2a6f';ink.beginPath();ink.moveTo(...at(e))};
+pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);ink.lineWidth=5;ink.lineCap='round';ink.strokeStyle=$('sig-colour').value||'#0b2a6f';ink.beginPath();ink.moveTo(...at(e));ink.lineTo(...at(e));ink.stroke();signed=true};
 pad.onpointermove=e=>{if(!drawing)return;ink.lineTo(...at(e));ink.stroke();signed=true};
 pad.onpointerup=pad.onpointercancel=()=>{if(drawing&&signed){$('sigfile').value='';setSig(trim(pad))}drawing=false};
 $('wipe').onclick=wipe;
@@ -593,13 +602,15 @@ async function toExcel(file){
   if(!window.JSZip)await addScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
   const pdf=await openPDF(file),sheets=[];let found=false;
   for(let i=1;i<=pdf.numPages;i++){
+    prog(5+90*(i-1)/pdf.numPages,'page '+i+' of '+pdf.numPages);
     const rows=tableFrom((await (await pdf.getPage(i)).getTextContent()).items);
     if(rows.length)found=true;
     sheets.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15" defaultColWidth="18"/><sheetData>'+rows.map((r,y)=>'<row r="'+(y+1)+'">'+r.map((v,x)=>{
       if(v===undefined)return '';
       const ref=colName(x)+(y+1);
       // Plain numbers become numbers; codes with leading zeros and very long digits stay as text.
-      return /^-?(0|[1-9]\d{0,2}(,\d{3})+|[1-9]\d*)(\.\d+)?$/.test(v)&&v.replace(/\D/g,'').length<=15?'<c r="'+ref+'"><v>'+v.replace(/,/g,'')+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
+      const clean=v.replace(/^[$£€]/,'').replace(/%$/,'').replace(/^\((.*)\)$/,'-$1');
+      return /^-?(0|[1-9]\d{0,2}(,\d{3})+|[1-9]\d*)(\.\d+)?$/.test(clean)&&clean.replace(/\D/g,'').length<=15?'<c r="'+ref+'"><v>'+(parseFloat(clean.replace(/,/g,''))/(v.endsWith('%')?100:1))+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
     }).join('')+'</row>').join('')+'</sheetData></worksheet>');
   }
   if(!found)throw Error('No text found. This looks like a scanned PDF.');
@@ -672,6 +683,7 @@ async function wordToPDF(file){
       line.items.push(item);line.w+=item.w;line.h=Math.max(line.h,item.h);
     };
     for(const run of all(p,'r')){
+      if(kid(kid(run,'rPr'),'vanish'))continue;
       const r=look(kid(run,'rPr'),look(null,base.run));
       for(const e of run.children){
         if(e.nodeName==='w:t'||e.nodeName==='w:tab'){
@@ -689,7 +701,7 @@ async function wordToPDF(file){
           if(e.getAttribute('w:type')==='page'){if(line.items.length)push();lines.push({newPage:true,items:[],w:0,h:0})}else push();
         }else if(e.nodeName==='w:drawing'){
           const blip=e.getElementsByTagName('a:blip')[0],ext=e.getElementsByTagName('wp:extent')[0];if(!blip||!ext)continue;
-          const rel=[...rels.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===blip.getAttribute('r:embed'));
+          const rel=rels?[...rels.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===blip.getAttribute('r:embed')):null;
           const part=rel&&zip.file(('word/'+rel.getAttribute('Target')).replace('word//',''));if(!part)continue;
           let img;try{img=await createImageBitmap(await part.async('blob'))}catch(err){continue}
           let w=ext.getAttribute('cx')/12700,h=ext.getAttribute('cy')/12700;const k=Math.min(1,room/w,(H-T-B)/h);
@@ -762,7 +774,8 @@ async function toSlides(file){
   if(!window.PptxGenJS)await addScript('https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js');
   const pdf=await openPDF(file),deck=new PptxGenJS();let W,H;
   for(let i=1;i<=pdf.numPages;i++){
-    const p=await pdf.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:1.5}),c=document.createElement('canvas');
+    prog(5+90*(i-1)/pdf.numPages,'page '+i+' of '+pdf.numPages);
+    const p=await pdf.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(2,2000/size.width)}),c=document.createElement('canvas');
     c.width=v.width;c.height=v.height;await p.render({canvas:c,viewport:v}).promise;
     // The first page sets the slide shape; other pages are fitted inside it.
     if(i===1){W=10;H=10*size.height/size.width;deck.defineLayout({name:'PDF',width:W,height:H});deck.layout='PDF'}
@@ -823,7 +836,7 @@ function formatNumber(n,code){
   const plain=code.split(';')[0].replace(/\[\$([^\]-]*)[^\]]*\]/g,'$1').replace(/\[[^\]]*\]|_.|\*./g,'').replace(/\\/g,'');
   const bare=plain.replace(/"[^"]*"/g,'');
   if(/[ymdhs]/i.test(bare)){
-    const d=new Date(Math.round((n-25569)*86400000)),two=v=>String(v).padStart(2,'0');
+    const d=new Date(Math.round(((n<61?n+1:n)-25569)*86400000)),two=v=>String(v).padStart(2,'0');
     const date=/[yd]/i.test(bare)?two(d.getUTCDate())+'/'+two(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():'';
     const time=/[hs]/i.test(bare)?two(d.getUTCHours())+':'+two(d.getUTCMinutes()):'';
     return (date+' '+time).trim()||(two(d.getUTCMonth()+1)+'/'+d.getUTCFullYear());
@@ -935,9 +948,9 @@ async function excelToPDF(file){
 async function pptToPDF(file){
   const zip=await openZip(file,'pptx'),pres=await zip.xml('ppt/presentation.xml');
   if(!pres)throw Error('This is not a PowerPoint .pptx file.');
-  const EMU=12700,size=tags(pres,'sldSz')[0],W=size.getAttribute('cx')/EMU,H=size.getAttribute('cy')/EMU;
+  const EMU=12700,size=tags(pres,'sldSz')[0];if(!size)throw Error('This PowerPoint file is damaged.');const W=size.getAttribute('cx')/EMU,H=size.getAttribute('cy')/EMU;
   const presRels=await relations(zip,'ppt/presentation.xml');
-  const slides=tags(pres,'sldId').map(s=>presRels[s.getAttribute('r:id')].path);
+  const slides=tags(pres,'sldId').filter(s=>s.getAttribute('show')!=='0').map(s=>presRels[s.getAttribute('r:id')]&&presRels[s.getAttribute('r:id')].path).filter(Boolean);
   if(slides.length>100)throw Error('The limit is 100 slides.');
   const out=await PDFLib.PDFDocument.create();
   const load=async path=>path?{xml:await zip.xml(path),rels:await relations(zip,path)}:null;
@@ -1080,7 +1093,7 @@ async function pptToPDF(file){
               for(const tc of [...row.children].filter(c=>c.localName==='tc')){
                 const span=+(tc.getAttribute('gridSpan')||1),w=widths.slice(col,col+span).reduce((a,n)=>a+n,0);
                 if(!tc.getAttribute('hMerge'))cells.push({tc,x,w});
-                x+=widths[col]||0;col++;
+                x+=w;col+=span;
               }
               const h=Math.max(row.getAttribute('h')/EMU*t.sy,...cells.map(c=>writeText(child(c.tc,'txBody'),{x:0,y:0,w:c.w,h:0},[],'other',false)));
               for(const c of cells){
@@ -1549,7 +1562,7 @@ async function saveEdits(){
 // Page numbers, written the right way up even on turned pages.
 async function addNumbers(file){
   const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-  const first=Math.max(0,Math.floor(Number($('num-start').value)||1)),[fx,fy]=$('num-spot').value.split(',').map(Number),size=11,m=24;
+  const rawStart=$('num-start').value.trim(),first=rawStart===''?1:Math.max(0,Math.floor(Number(rawStart)||0)),[fx,fy]=$('num-spot').value.split(',').map(Number),size=11,m=24;
   doc.getPages().forEach((page,i)=>{
     const turn=((page.getRotation().angle%360)+360)%360,box=page.getCropBox(),side=turn%180;
     const W=side?box.height:box.width,H=side?box.width:box.height,text=String(first+i);
@@ -1560,12 +1573,13 @@ async function addNumbers(file){
   offer(await doc.save(),'pdf-hunter-numbered.pdf','application/pdf');
 }
 async function deletePages(file){
-  const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),total=doc.getPageCount();
+  const src=await PDFLib.PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false}),total=src.getPageCount();
   if(!$('range').value.trim())throw Error('Type the pages to remove, for example 2,4-5.');
-  const gone=[...new Set(pages($('range').value,total))].sort((a,b)=>b-a);
-  if(gone.length>=total)throw Error('That removes every page. Keep at least one.');
-  gone.forEach(i=>doc.removePage(i));
-  offer(await doc.save(),'pdf-hunter-pages-removed.pdf','application/pdf');
+  const gone=new Set(pages($('range').value,total));
+  if(gone.size>=total)throw Error('That removes every page. Keep at least one.');
+  const out=await PDFLib.PDFDocument.create();
+  (await out.copyPages(src,src.getPageIndices().filter(i=>!gone.has(i)))).forEach(p=>out.addPage(p));
+  offer(await out.save(),file.name.replace(/\.[^.]+$/,'')+'-pages-removed.pdf','application/pdf');
 }
 // Watermark: one word, turned 45 degrees, centred on every page (also on turned pages).
 async function watermark(file){
@@ -1585,7 +1599,7 @@ async function watermark(file){
 // Crop PDF: moves the page edges in. Percent is of the page as you see it, also on turned pages.
 async function cropPDF(file){
   const t=+$('cr-t').value||0,b=+$('cr-b').value||0,l=+$('cr-l').value||0,r=+$('cr-r').value||0;
-  if([t,b,l,r].some(v=>v<0))throw Error('Use 0 or more.');
+  if([t,b,l,r].some(v=>v<0||v>45))throw Error('Use 0 to 45 for each side.');
   if(t+b>=90||l+r>=90)throw Error('That cuts too much. Top plus bottom, and left plus right, must stay under 90.');
   if(!(t||b||l||r))throw Error('Type a number above 0 for at least one side.');
   const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer());
@@ -1596,20 +1610,24 @@ async function cropPDF(file){
       180:{L:r/100*w,R:l/100*w,T:b/100*h,B:t/100*h},
       270:{R:t/100*w,B:r/100*h,L:b/100*w,T:l/100*h}}[turn];
     const x=box.x+m.L,y=box.y+m.B,nw=w-m.L-m.R,nh=h-m.T-m.B;
-    page.setCropBox(x,y,nw,nh);page.setMediaBox(x,y,nw,nh);
+    page.setCropBox(x,y,nw,nh);page.setMediaBox(x,y,nw,nh);try{page.setTrimBox(x,y,nw,nh);page.setBleedBox(x,y,nw,nh);page.setArtBox(x,y,nw,nh)}catch(e){}
   }
   offer(await doc.save(),'pdf-hunter-cropped.pdf','application/pdf');
 }
 async function bwPDF(file){
   const doc=await openPDF(file),out=await PDFLib.PDFDocument.create(),bw=$('bw-mode').value==='bw';
   for(let i=1;i<=doc.numPages;i++){
-    const p=await doc.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(2,2000/size.width)}),c=document.createElement('canvas');
+    prog(5+90*(i-1)/doc.numPages,'page '+i+' of '+doc.numPages);
+    const p=await doc.getPage(i),size=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(2,2000/size.width,2600/size.height)}),c=document.createElement('canvas');
     c.width=v.width;c.height=v.height;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
     await p.render({canvas:c,viewport:v}).promise;
     const im=g.getImageData(0,0,c.width,c.height),d=im.data;
-    for(let k=0;k<d.length;k+=4){let y=.299*d[k]+.587*d[k+1]+.114*d[k+2];if(bw)y=y>150?255:0;d[k]=d[k+1]=d[k+2]=y}
+    const hist=new Array(256).fill(0);for(let k=0;k<d.length;k+=4)hist[Math.round(.299*d[k]+.587*d[k+1]+.114*d[k+2])]++;
+    let sum=0;hist.forEach((n,i)=>sum+=n*i);let sumB=0,wB=0,max=0,thr=150;const tot=c.width*c.height;
+    hist.forEach((n,i)=>{wB+=n;if(!wB||wB===tot)return;sumB+=n*i;const mB=sumB/wB,mF=(sum-sumB)/(tot-wB),between=wB*(tot-wB)*(mB-mF)*(mB-mF);if(between>max){max=between;thr=i}});
+    for(let k=0;k<d.length;k+=4){let y=.299*d[k]+.587*d[k+1]+.114*d[k+2];if(bw)y=y>thr?255:0;d[k]=d[k+1]=d[k+2]=y}
     g.putImageData(im,0,0);
-    const img=await out.embedJpg(await (await jpg(c,bw?.9:.8)).arrayBuffer());
+    const img=bw?await out.embedPng(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()):await out.embedJpg(await (await jpg(c,.8)).arrayBuffer());
     out.addPage([size.width,size.height]).drawImage(img,{x:0,y:0,width:size.width,height:size.height});
   }
   const data=await out.save();const q=document.createElement('p');q.textContent=file.name+': '+kb(file.size)+' → '+kb(data.length);$('out').append(q);
@@ -1622,7 +1640,7 @@ async function addPicture(files){
   const doc=await PDFLib.PDFDocument.load(await pdfs[0].arrayBuffer());
   // Always embed as PNG so transparent logos stay transparent; other pictures are redrawn through a canvas.
   const bmp=await createImageBitmap(pics[0]).catch(()=>{throw Error(pics[0].name+' is not a picture this browser can read.')});
-  const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;cv.getContext('2d').drawImage(bmp,0,0);
+  const kk=Math.min(1,1600/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bmp.width*kk));cv.height=Math.max(1,Math.round(bmp.height*kk));cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
   const img=await doc.embedPng(await (await new Promise(r=>cv.toBlob(r,'image/png'))).arrayBuffer());
   const list=doc.getPages(),rel=+$('ap-size').value,pos=$('ap-pos').value,m=24;
   (($('ap-pages').value==='first')?list.slice(0,1):list).forEach(page=>{
@@ -1639,14 +1657,15 @@ async function addPicture(files){
 async function redactPDF(file){
   const esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),kinds=[];
   if($('rd-mail').checked)kinds.push(['email',/[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi]);
-  if($('rd-phone').checked)kinds.push(['phone',/\+?\(?\d[\d\s().-]{6,}\d/g,m=>{const n=m.replace(/\D/g,'').length;return n>=8&&n<=15&&/[\s().+-]/.test(m)}]);
-  if($('rd-num').checked)kinds.push(['number',/\d(?:[ -]?\d){8,18}/g]);
+  if($('rd-phone').checked)kinds.push(['phone',/\+?\(?\d[\d\s().-]{6,}\d/g,m=>{const n=m.replace(/\D/g,'').length;return n>=8&&/[\s().+-]/.test(m)&&!/^\d{4}-\d{2}-\d{2}$/.test(m.trim())&&!/^\d{2}-\d{2}-\d{4}$/.test(m.trim())}]);
+  if($('rd-num').checked)kinds.push(['number',/\d(?:[ -]?\d){8,}/g]);
   const words=$('rd-words').value.split(',').map(w=>w.trim()).filter(Boolean);
-  if(words.length)kinds.push(['word',new RegExp(words.map(esc).join('|'),'gi')]);
+  if(words.length)kinds.push(['word',new RegExp('(?<![A-Za-z0-9])(?:'+words.map(esc).join('|')+')(?![A-Za-z0-9])','gi')]);
   if(!kinds.length)throw Error('Tick at least one thing to hide, or type a word.');
   const pdf=await openPDF(file),src=await PDFLib.PDFDocument.load(await file.arrayBuffer()),out=await PDFLib.PDFDocument.create();
   const count={},hitPages=[],thumbs=[],mctx=document.createElement('canvas').getContext('2d');let noText=0;
   for(let i=1;i<=pdf.numPages;i++){
+    prog(5+90*(i-1)/pdf.numPages,'page '+i+' of '+pdf.numPages);
     const page=await pdf.getPage(i),base=page.getViewport({scale:1}),sc=Math.min(2.2,2200/base.width),vp=page.getViewport({scale:sc});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
     await page.render({canvas:c,viewport:vp}).promise;
@@ -1706,7 +1725,8 @@ async function removeInfo(file){
   const {PDFName}=PDFLib,doc=await PDFLib.PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false});
   const found=[],info=doc.context.lookup(doc.context.trailerInfo.Info);
   if(info&&info.keys){for(const k of [...info.keys()]){const v=info.get(k);found.push(k.decodeText?k.decodeText():String(k).replace('/',''));info.delete(k)}}
-  if(doc.catalog.has(PDFName.of('Metadata'))){doc.catalog.delete(PDFName.of('Metadata'));found.push('XMP')}
+  if(doc.catalog.has(PDFName.of('Metadata'))){const ref=doc.catalog.get(PDFName.of('Metadata'));doc.catalog.delete(PDFName.of('Metadata'));try{doc.context.delete(ref)}catch(e){}found.push('XMP')}
+  if(doc.catalog.has(PDFName.of('PieceInfo'))){doc.catalog.delete(PDFName.of('PieceInfo'));found.push('PieceInfo')}
   const p=document.createElement('p');p.textContent=found.length?'Removed: '+found.join(', ')+'.':'This PDF had no hidden details.';$('out').append(p);
   offer(await doc.save({useObjectStreams:false}),'pdf-hunter-clean.pdf','application/pdf');
 }
@@ -1718,14 +1738,19 @@ async function toText(file){
     if(t)pagesText.push(t);
   }
   if(!pagesText.length)throw Error('No text found. This looks like a scanned PDF. Try Image to text.');
-  offer(pagesText.join('\n\n')+'\n',file.name.replace(/\.[^.]+$/,'')+'.txt','text/plain');
+  offer('\uFEFF'+pagesText.join('\n\n')+'\n',file.name.replace(/\.[^.]+$/,'')+'.txt','text/plain;charset=utf-8');
 }
 async function rotateImage(file){
+  const a=+$('ri-turn').value,flip=$('ri-flip').value;
+  if(!a&&flip==='none')throw Error('Choose a turn or a flip first.');
   let img;try{img=await createImageBitmap(file)}catch(e){throw Error(file.name+' is not a picture this browser can read.')}
-  const a=+$('ri-turn').value,flip=$('ri-flip').value,swap=a%180!==0,c=document.createElement('canvas');c.width=swap?img.height:img.width;c.height=swap?img.width:img.height;
-  const x=c.getContext('2d'),png=/png/i.test(file.type);if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  if(img.width*img.height>64e6)throw Error(file.name+' is too big.');
+  const swap=a%180!==0,c=document.createElement('canvas');c.width=swap?img.height:img.width;c.height=swap?img.width:img.height;
+  const head=new Uint8Array(await file.slice(0,4).arrayBuffer()),png=head[0]===0x89&&head[1]===0x50;
+  const x=c.getContext('2d');if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
   x.translate(c.width/2,c.height/2);x.rotate(a*Math.PI/180);x.scale(flip==='h'?-1:1,flip==='v'?-1:1);x.drawImage(img,-img.width/2,-img.height/2);
   const type=png?'image/png':'image/jpeg',blob=await new Promise(r=>c.toBlob(r,type,.92));
+  if(!blob)throw Error(file.name+' could not be saved. Try a smaller picture.');
   offer(blob,file.name.replace(/\.[^.]+$/,'')+'-rotated.'+(png?'png':'jpg'),type);
 }
 // Turn each page into a picture in a new PDF (used to unlock, and to rescue damaged files).
@@ -1741,8 +1766,10 @@ async function redraw(pdf){
 }
 async function unlockPDF(file){
   const lib=await import(PDFJS+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';
-  let pdf;
-  try{pdf=await lib.getDocument({data:await file.arrayBuffer(),password:$('pass').value}).promise}
+  let pdf;const bytes=await file.arrayBuffer();
+  try{await lib.getDocument({data:bytes.slice(0)}).promise;throw Error('This PDF has no password. It is already unlocked.')}catch(e){if(!/password/i.test(e.name+' '+e.message))throw e}
+  if(!$('pass').value)throw Error('Type the PDF password first.');
+  try{pdf=await lib.getDocument({data:bytes,password:$('pass').value}).promise}
   catch(e){throw Error(e.name==='PasswordException'?'That password is not correct.':'This PDF cannot be opened.')}
   offer(await redraw(pdf),file.name.replace(/\.[^.]+$/,'')+'-unlocked.pdf','application/pdf');
 }
@@ -1768,8 +1795,8 @@ async function toMarkdown(file){
   // The size used by the most letters is ordinary text; bigger lines become headings.
   const count={};for(const l of lines)count[Math.round(l.size)]=(count[Math.round(l.size)]||0)+l.text.length;
   const usual=Number(Object.keys(count).sort((a,b)=>count[b]-count[a])[0]);
-  const md=lines.map(l=>l.size>usual*1.6?'\n# '+l.text+'\n':l.size>usual*1.2?'\n## '+l.text+'\n':l.text.replace(/^[•●▪◦‣]\s*/,'- ')).join('\n');
-  offer(md.replace(/\n{3,}/g,'\n\n').trim()+'\n',file.name.replace(/\.[^.]+$/,'')+'.md','text/markdown');
+  const md=lines.map(l=>l.size>usual*1.6?'\n# '+l.text+'\n':l.size>usual*1.2?'\n## '+l.text+'\n':l.text.replace(/^[•●▪◦‣]\s*/,'- ').replace(/^([#>-])/,'\\$1')).join('\n');
+  offer('\uFEFF'+md.replace(/\n{3,}/g,'\n\n').trim()+'\n',file.name.replace(/\.[^.]+$/,'')+'.md','text/markdown;charset=utf-8');
 }
 // Scan to PDF: photos are collected one after another, then each becomes an A4 page.
 let shots=[];
@@ -1804,7 +1831,7 @@ $('cam-snap').onclick=()=>{
 };
 $('scan-open').onclick=()=>{if(shots.length)openWS(0);else $('scan-cam').click()};
 $('scan-undo').onclick=()=>{shots.pop();clearOut();showShots()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cam').hidden)camStop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cam').hidden){camStop();retakeIdx=null;if(shots.length)wsShow();else document.body.style.overflow=''}});
 // ===== Professional scanner: crop with draggable corners, filters, page strip, retake, reorder =====
 const meta=f=>f._m||(f._m={rot:0,quad:null,look:$('scan-clean').checked?'clean':'color'});
 async function workOf(f){
@@ -2021,7 +2048,7 @@ function warpPage(c,q){
   }
   og.putImageData(out,0,0);return o;
 }
-async function scanToPDF(){
+async function scanToPDF(){prog(5,'making PDF');
   const out=await PDFLib.PDFDocument.create();
   for(const f of shots){
     const c=await renderShot(f,2000),land=c.width>c.height,W=land?842:595,H=land?595:842,s=Math.min((W-12)/c.width,(H-12)/c.height);
@@ -2106,10 +2133,10 @@ async function fillForm(file){
     else if(rec.kind==='check')now?field.check():field.uncheck();
     else if(rec.kind==='radio'){if(now)field.select(now)}
     else now?field.select(now):field.clear();
+    rec.was=now;
   }
-  let data;try{data=await formDoc.save()}catch(e){await openForm();throw Error('Only English letters, numbers and common symbols can be typed into forms.')}
+  let data;try{data=await formDoc.save()}catch(e){/* keep typed values */throw Error('Only English letters, numbers and common symbols can be typed into forms.')}
   offer(data,file.name.replace(/\.[^.]+$/,'')+'-filled.pdf','application/pdf');
-  await openForm();
 }
 // Sign PDF: a typed name in a handwriting style.
 async function typedSignature(){
@@ -2124,11 +2151,12 @@ async function typedSignature(){
   ink.clearRect(0,0,pad.width,pad.height);signed=false;$('sigfile').value='';setSig(trim(c));
 }
 $('sig-name').oninput=$('sig-style').onchange=$('sig-colour').onchange=typedSignature;
+$('img-fmt').onchange=()=>$('img-fmt').dataset.touched=1;
 $('run').onclick=async()=>{
   clearOut();const f=[...$('files').files];
   if(current==='Scan to PDF'?!shots.length:!f.length){$('msg').textContent='Choose a file first.';return}
   if(current==='Merge PDF'&&f.length<2){$('msg').textContent='Choose at least two PDFs.';return}
-  $('run').disabled=true;$('msg').textContent='Working…';
+  $('run').disabled=true;$('files').disabled=true;document.querySelectorAll('.tool').forEach(b=>b.disabled=true);$('msg').textContent='Working… 0%';
   try{
     if(current==='PDF to Word')await toWord(f[0]);
     else if(current==='Page numbers')await addNumbers(f[0]);
@@ -2139,7 +2167,7 @@ $('run').onclick=async()=>{
     else if(current==='Add picture to PDF')await addPicture(f);
     else if(current==='Remove PDF info')await removeInfo(f[0]);
     else if(current==='PDF to text')await toText(f[0]);
-    else if(current==='Rotate image'){for(const file of f)await rotateImage(file)}
+    else if(current==='Rotate image'){for(let i=0;i<f.length;i++){prog(i/f.length*100,'file '+(i+1)+' of '+f.length);await rotateImage(f[i])}}
     else if(current==='Watermark PDF')await watermark(f[0]);
     else if(current==='Scan to PDF')await scanToPDF();
     else if(current==='Unlock PDF')await unlockPDF(f[0]);
@@ -2156,33 +2184,41 @@ $('run').onclick=async()=>{
     else if(current==='Sign PDF')await sign(f[0]);
     else if(current==='Image to text')await imageToText(f);
     else if(current==='Resize image'||current==='Convert image'){
-      for(const file of f)await resizeConvert(file,current==='Resize image');
+      for(let i=0;i<f.length;i++){prog(i/f.length*100,'file '+(i+1)+' of '+f.length);await resizeConvert(f[i],current==='Resize image')}
     }else if(current==='Compress image'){
-      for(const file of f)await compressImage(file,+$('level').value);
+      for(let i=0;i<f.length;i++){prog(i/f.length*100,'file '+(i+1)+' of '+f.length);await compressImage(f[i],+$('level').value)}
     }else if(current==='Compress PDF'){
       await compressPDF(f[0],+$('level').value);
     }else if(current==='PDF to JPG'){
-      const doc=await openPDF(f[0]);
+      const doc=await openPDF(f[0]),png=$('img-fmt').value==='png',imgs=[];
       for(let i=1;i<=doc.numPages;i++){
-        const p=await doc.getPage(i),v=p.getViewport({scale:+$('pdf-scale').value}),c=document.createElement('canvas');
+        prog(5+90*(i-1)/doc.numPages,'page '+i+' of '+doc.numPages);
+        const p=await doc.getPage(i),base=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(+$('pdf-scale').value,4000/base.width,4000/base.height)}),c=document.createElement('canvas');
         c.width=v.width;c.height=v.height;
         await p.render({canvas:c,viewport:v}).promise;
-        const png=$('img-fmt').value==='png';
-        offer(await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.92)),'page-'+i+(png?'.png':'.jpg'),png?'image/png':'image/jpeg');
+        const blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.92));
+        if(!blob)throw Error('Page '+i+' is too big to save as a picture.');
+        imgs.push([blob,'page-'+String(i).padStart(2,'0')+(png?'.png':'.jpg')]);
       }
+      if(imgs.length>1){if(!window.JSZip)await addScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');const z=new JSZip();imgs.forEach(([b,n])=>z.file(n,b));offer(await z.generateAsync({type:'blob'}),f[0].name.replace(/\.[^.]+$/,'')+'-pages.zip','application/zip')}
+      else offer(imgs[0][0],imgs[0][1],png?'image/png':'image/jpeg');
     }else{
+      if(!['Merge PDF','Split PDF','Reorder pages','Rotate pages','JPG to PDF'].includes(current))throw Error('Unknown tool.');
       const {PDFDocument}=PDFLib,out=await PDFDocument.create();
       for(const file of f){
         const bytes=await file.arrayBuffer();
         if(current==='JPG to PDF'){
-          const png=new Uint8Array(bytes)[0]===0x89;
-          const img=await(png?out.embedPng(bytes):out.embedJpg(bytes));
-          out.addPage([img.width,img.height]).drawImage(img,{x:0,y:0,width:img.width,height:img.height});
-        }else{
+          let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw Error(file.name+' is not a JPG or PNG picture this browser can read.')}
+          const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;cv.getContext('2d').drawImage(bmp,0,0);
+          const img=await out.embedJpg(await (await jpg(cv,.92)).arrayBuffer());
+          const landscape=bmp.width>bmp.height,W=landscape?842:595,H=landscape?595:842,k=Math.min(W/bmp.width,H/bmp.height);
+          out.addPage([W,H]).drawImage(img,{x:(W-bmp.width*k)/2,y:(H-bmp.height*k)/2,width:bmp.width*k,height:bmp.height*k});
+        }else if(['Merge PDF','Split PDF','Reorder pages','Rotate pages'].includes(current)){
           const src=await PDFDocument.load(bytes);
           const total=src.getPageCount();
           const keep=current==='Split PDF'||current==='Reorder pages'?pages($('range').value,total):src.getPageIndices();
           if(current==='Reorder pages'&&(keep.length!==total||new Set(keep).size!==total))throw Error('List each page from 1 to '+total+' once.');
+          if(current==='Split PDF'&&new Set(keep).size!==keep.length)throw Error('Each page can be listed only once.');
           (await out.copyPages(src,keep)).forEach(p=>{
             if(current==='Rotate pages')p.setRotation(PDFLib.degrees((p.getRotation().angle+Number($('turn').value))%360));
             out.addPage(p);
@@ -2191,9 +2227,9 @@ $('run').onclick=async()=>{
       }
       offer(await out.save(),'pdf-hunter.pdf','application/pdf');
     }
-    $('msg').textContent='Done.';window.askFeedback?.(current,$('out'));
+    $('msg').textContent='Done. 100%';try{window.askFeedback?.(current,$('out'))}catch(e){}
   }catch(e){$('msg').textContent='Could not create the file. '+e.message}
-  $('run').disabled=false;
+  finally{$('run').disabled=false;$('files').disabled=false;document.querySelectorAll('.tool').forEach(b=>b.disabled=false)}
 };
 // Background: crumpled balls and torn, scribbled sheets. Fixed seed keeps the layout stable.
 let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
