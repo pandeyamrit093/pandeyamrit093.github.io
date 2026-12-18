@@ -454,6 +454,10 @@ const ready=()=>{if(!signedIn()){toast('Sign in with email or Google first. Frie
 const fuzz=n=>Math.round(n*100)/100; /* about 1.1 km grid */
 const approx=m=>{const km=m/1000;if(km<0.75)return 'under 1 km away';if(km<2)return '~'+(Math.round(km*2)/2)+' km away';return '~'+Math.round(km)+' km away'};
 const pairId=(a,b)=>[a,b].sort().join('_');
+/* Ring inbox: caller writes finder/ring/$callee/$caller so the callee
+   rings anywhere in the app, without needing to list friends or open chat. */
+function clearRing(other){try{db.ref('finder/ring/'+uid+'/'+other).remove().catch(()=>{})}catch(e){}}
+async function sendRing(other){try{await db.ref('finder/ring/'+other+'/'+uid).set({callerName:(P.name||'').slice(0,40),status:'ringing',t:firebase.database.ServerValue.TIMESTAMP});return true}catch(e){return false}}
 /* ---- live 1-to-1 video call (WebRTC, accepted chat only) ----
    Signalling: finder/calls/$pair {caller,callee,callerName,status,offer,answer,ice,t}
    Free public STUN only, no TURN: some strict networks will fail to connect. */
@@ -558,7 +562,7 @@ function watchCall(other){
    if(chatWith!==c.caller){chatWith=c.caller;$f('ffchat').classList.remove('hide');
     $f('ffct').textContent='Chat with '+(c.callerName||'friend');}
    showCallBox(true);
-   callStatus('Incoming video call from '+(c.callerName||'your friend')+'…');startRinging(c.callerName);
+   callStatus('Incoming video call from '+(c.callerName||'your friend')+'…');if(!ringInt&&!vibInt)startRinging(c.callerName);
    clearTimeout(ringTimer);
    ringTimer=setTimeout(()=>{if(incomingCall&&incomingCall.pair===pair){cleanupCall();toast('Missed video call.')}},30000);
   }
@@ -570,7 +574,7 @@ function watchCall(other){
   else if(c.status==='ended'&&(callPair===pair||(incomingCall&&incomingCall.pair===pair))){
    if(pc)toast('Video call ended.');cleanupCall();
   }
- },()=>{delete callWatchers[pair];setTimeout(()=>watchCall(other),5000)});
+ },()=>{delete callWatchers[pair];setTimeout(()=>watchCall(other),2000)});
 }
 async function ensureCallMeta(other){
  const pair=pairId(uid,other);
@@ -606,7 +610,7 @@ async function startCall(other,name){
   try{await db.ref('finder/calls/'+pair).remove()}catch(e){}
   await db.ref('finder/calls/'+pair).set({caller:uid,callee:other,callerName:(P.name||'').slice(0,40),
    status:'ringing',offer:{type:offer.type,sdp:offer.sdp},t:firebase.database.ServerValue.TIMESTAMP});
-  callReady=true;localIceQ.forEach(it=>db.ref('finder/calls/'+pair+'/ice').push(it).catch(()=>{}));localIceQ=[];
+  callReady=true;const rang=await sendRing(other);if(!rang)callStatus('Calling… (ring signal could not be sent; friend must open the fresh link and keep it open)');localIceQ.forEach(it=>db.ref('finder/calls/'+pair+'/ice').push(it).catch(()=>{}));localIceQ=[];
  }catch(e){return callFail('Video call could not start: '+((e&&e.name==='NotAllowedError')?'camera or microphone was blocked. Allow them for this site, then tap Video call again.':((e&&e.message)||e)))}
  callStatus('Calling… waiting for them to accept. Keep this page open.');
  clearTimeout(ringTimer);
@@ -625,7 +629,7 @@ async function acceptCall(){
  if(!incomingCall)return;
  const pair=incomingCall.pair,other=incomingCall.other,offer=incomingCall.offer;
  if(blocks[other]){cleanupCall();return toast('You blocked this person.')}
- callPair=pair;callOther=other;callRole='callee';callReady=true;incomingCall=null;clearTimeout(ringTimer);
+ callPair=pair;callOther=other;callRole='callee';callReady=true;incomingCall=null;clearTimeout(ringTimer);stopRinging();clearRing(other);
  showCallBox(false);callStatus('Connecting…');
  try{
   await makePc(pair);
@@ -635,7 +639,7 @@ async function acceptCall(){
  }catch(e){cleanupCall();toast('Video call could not connect. Allow camera and microphone.')}
 };
 async function declineCall(){
- const pair=incomingCall&&incomingCall.pair;cleanupCall();
+ const pair=incomingCall&&incomingCall.pair,other=incomingCall&&incomingCall.other;cleanupCall();if(other)clearRing(other);
  if(pair){try{await db.ref('finder/calls/'+pair+'/status').set('declined')}catch(e){}}
 };
 $f('ffaccept').onclick=acceptCall;$f('ffbanneraccept').onclick=acceptCall;
@@ -706,6 +710,7 @@ function listen(){
  db.ref('finder/friends/'+uid).on('value',s=>{friends=s.val()||{};renderFriends();Object.keys(friends).forEach(u=>watchCall(u))});
  db.ref('finder/inbox/'+uid).on('value',s=>{inbox=s.val()||{};renderReqs();renderPeople();Object.keys(inbox).forEach(u=>{if(inbox[u].status==='accepted')watchCall(u)})});
  db.ref('friends/'+uid).on('value',s=>{Object.keys(s.val()||{}).forEach(u=>watchCall(u))},()=>{});
+ db.ref('finder/ring/'+uid).on('value',s=>{const v=s.val()||{};Object.keys(v).forEach(u=>{if(v[u]&&v[u].status==='ringing'&&Date.now()-(v[u].t||0)<35000)watchCall(u);else clearRing(u)})},()=>{});
  /* outgoing accepted requests appear under the other person's inbox; also watch own sent via chats meta is skipped: sender opens chat after accept by tapping person again (status read from their inbox is not visible), so sender checks pair meta */
 }
 setInterval(()=>{if(signedIn()&&!listening)listen()},2000);
@@ -883,4 +888,4 @@ var iv=setInterval(function(){tries++;
  if(tries>120)clearInterval(iv);
 },500);})();
 </script>
-<script src="nearby.js"></script><script src="friends.js?v=20261219call2"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219update"></script></body></html>
+<script src="nearby.js"></script><script src="friends.js?v=20261219ring"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219ring"></script></body></html>
