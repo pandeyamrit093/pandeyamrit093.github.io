@@ -307,11 +307,24 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   // A tool calls this after it finishes, to ask how it went.
   window.askFeedback = (tool, where) => {
     about = tool;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'link'; b.textContent = 'How did it go? Give feedback';
-    b.style.cssText = 'display:block;margin-top:10px;color:#9c3012;text-decoration:underline';
-    b.onclick = () => form.scrollIntoView({behavior: 'smooth'});
-    where.append(b);
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:14px;padding:12px;border:1px solid #d8c9a3;border-radius:12px;background:#fffaf0;color:#222';
+    box.innerHTML = '<strong>⭐ How many stars would you give ' + tool + '?</strong><div class="fb-stars" style="font-size:38px;letter-spacing:5px;margin:4px 0"></div><textarea rows="2" maxlength="500" placeholder="Tell us what you like, or what we should fix (optional)" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="fb-send" style="margin-top:8px;padding:9px 16px;border-radius:9px;border:0;background:#0b6e4f;color:#fff;font-weight:700;cursor:pointer">Send feedback</button> <button type="button" class="fb-skip" style="background:none;border:0;text-decoration:underline;cursor:pointer">No thanks</button><p class="fb-msg" style="margin:6px 0 0"></p>';
+    let n = 0; const stars = box.querySelector('.fb-stars');
+    for (let i = 1; i <= 5; i++) { const b = document.createElement('button'); b.type='button'; b.textContent='☆'; b.setAttribute('aria-label', i + ' star' + (i>1?'s':'')); b.style.cssText='background:none;border:0;font-size:38px;cursor:pointer;padding:2px'; b.onclick=()=>{n=i;[...stars.children].forEach((x,j)=>{x.textContent=j<n?'★':'☆';x.style.color=j<n?'#f5a623':'inherit'})}; stars.append(b); }
+    box.querySelector('.fb-skip').onclick = () => box.remove();
+    box.querySelector('.fb-send').onclick = async () => {
+      const m = box.querySelector('.fb-msg');
+      if (!n) { m.textContent = 'Please tap a star first.'; return; }
+      const fd = new FormData();
+      fd.append('_subject', 'PDF Hunter feedback: ' + tool + ' — ' + n + ' stars');
+      fd.append('tool', tool); fd.append('stars', n + ' / 5');
+      fd.append('message', box.querySelector('textarea').value.trim() || '(no message)');
+      m.textContent = 'Sending…';
+      try { const r = await fetch('https://formsubmit.co/ajax/' + FEEDBACK_EMAIL, {method:'POST', headers:{Accept:'application/json'}, body:fd}); if (!r.ok) throw Error(); m.textContent = '🙏 Thank you for ' + n + ' star' + (n>1?'s':'') + '! Your feedback was sent.'; }
+      catch (e) { m.textContent = 'Could not send. Please try again later.'; }
+    };
+    where.append(box);
   };
   form.onsubmit = async e => {
     e.preventDefault();
