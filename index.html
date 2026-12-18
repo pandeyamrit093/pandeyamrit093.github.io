@@ -252,7 +252,7 @@ const live={
  'Excel to PDF':{accept:'.xlsx',help:'Turns each sheet of an .xlsx file into pages with a grid. Charts and pictures are left out, and text in the PDF cannot be selected. Check the result before using it.'},
  'PowerPoint to PDF':{accept:'.pptx',help:'Turns each slide of a .pptx file into a page, with text, pictures, simple shapes and tables. Charts, diagrams and effects are not shown, and the layout may differ. Text in the PDF cannot be selected.'},
  'Protect PDF':{accept:'.pdf',help:'Add a password needed to open the PDF. Keep the password safe, because it cannot be recovered.'},
- 'PDF to Word':{accept:'.pdf',help:'Copies the text into a Word file. Pictures, tables and layout are not kept. Scanned pages have no text to copy.'},
+ 'PDF to Word':{accept:'.pdf',help:'Copies text and pictures/logos into a Word file, keeping page order. Exact layout may differ. Scanned pages have no text to copy.'},
  'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
  'Edit PDF':{accept:'.pdf',help:'Click a line to change it: delete, type or select words. Each line is edited on its own and text does not move to the next line. A similar font is used. Old words are covered, not erased from the file, so do not use this to hide private information.'},
@@ -548,19 +548,46 @@ async function toWord(file){
     }).filter(l=>l.s);
     if(lines.length)found=true;
     // Join wrapped lines into paragraphs; blank gap or bigger font starts a new one.
-    let para=null;const flush=()=>{if(para)children.push(para);para=null};
+    let para=null;const pageItems=[];const flush=()=>{if(para)pageItems.push(para);para=null};
     for(let j=0;j<lines.length;j++){
       const l=lines[j],prev=lines[j-1];
       const gap=prev?prev.y-l.y:0,newPara=!para||gap>l.h*1.9||Math.abs(l.h-para.h)>1.5;
-      if(newPara){flush();para={s:l.s,h:l.h}}
+      if(newPara){flush();para={s:l.s,h:l.h,y:l.y,x:l.x}}
       else para.s+=(para.s.endsWith('-')?'':' ')+l.s;
     }
     flush();
+    // Extract pictures/logos so they appear in Word too, in page order.
+    try{
+      const ops=await page.getOperatorList(),OPS=pdfjsLib.OPS;let matrix=[1,0,0,1,0,0];const stack=[];
+      for(let k=0;k<ops.fnArray.length;k++){
+        const fn=ops.fnArray[k],args=ops.argsArray[k];
+        if(fn===OPS.save)stack.push(matrix.slice());
+        else if(fn===OPS.restore)matrix=stack.pop()||matrix;
+        else if(fn===OPS.transform){const m=args;matrix=[m[0]*matrix[0]+m[1]*matrix[2],m[0]*matrix[1]+m[1]*matrix[3],m[2]*matrix[0]+m[3]*matrix[2],m[2]*matrix[1]+m[3]*matrix[3],m[4]*matrix[0]+m[5]*matrix[2]+matrix[4],m[4]*matrix[1]+m[5]*matrix[3]+matrix[5]]}
+        else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
+          const img=fn===OPS.paintInlineImageXObject?args[0]:await new Promise(r=>{try{page.objs.get(args[0],r)}catch(e){r(null)}});
+          if(img&&img.width>8&&img.height>8){
+            const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const ctx=cv.getContext('2d'),id=ctx.createImageData(img.width,img.height);
+            const d=img.data,kind=img.kind;
+            for(let px=0,src=0;px<id.data.length;px+=4){
+              if(kind===1){const v=d[src>>3]>>(7-(src&7))&1?255:0;id.data[px]=id.data[px+1]=id.data[px+2]=v;id.data[px+3]=255;src++}
+              else if(kind===2){id.data[px]=d[src];id.data[px+1]=d[src+1];id.data[px+2]=d[src+2];id.data[px+3]=255;src+=3}
+              else{id.data[px]=d[src];id.data[px+1]=d[src+1];id.data[px+2]=d[src+2];id.data[px+3]=d[src+3];src+=4}
+            }
+            ctx.putImageData(id,0,0);
+            const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+            if(blob)pageItems.push({image:await blob.arrayBuffer(),y:matrix[5]+Math.abs(matrix[3]),x:matrix[4],w:Math.min(620,Math.max(40,Math.abs(matrix[0])*1.33)),h:Math.max(20,Math.abs(matrix[3])*1.33)});
+          }
+        }
+      }
+    }catch(e){}
+    pageItems.sort((a,b)=>b.y-a.y||a.x-b.x);children.push(...pageItems);
     if(i<pdf.numPages)children.push({pageBreak:true});
   }
   if(!found)throw Error('No text found. This looks like a scanned PDF.');
   const paras=children.map(c=>c.pageBreak?new docx.Paragraph({children:[new docx.PageBreak()]})
-    :new docx.Paragraph({spacing:{after:160,line:360},children:[new docx.TextRun({text:c.s,font:'Calibri',size:Math.round(Math.min(32,Math.max(22,c.h*2))),bold:c.h>=14})]}));
+    :c.image?new docx.Paragraph({spacing:{after:160},children:[new docx.ImageRun({data:c.image,type:'png',transformation:{width:Math.round(c.w),height:Math.round(c.h)}})]})
+    :new docx.Paragraph({spacing:{after:160,line:360},indent:{left:Math.max(0,Math.round((c.x-72)*20))},children:[new docx.TextRun({text:c.s,font:'Calibri',size:Math.round(Math.min(32,Math.max(22,c.h*2))),bold:c.h>=14})]}));
   const doc=new docx.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134}}},children:paras}]});
   offer(await docx.Packer.toBlob(doc),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
