@@ -7,7 +7,7 @@
 // Next release: bump CURRENT here and version in friend-version.json
 // (keep json version = CURRENT + 1 to prompt existing copies once).
 (function () {
-  var CURRENT = 5;
+  var CURRENT = 6;
   var KEY = 'ff-update-version';
   var DISMISS_KEY = 'ff-update-dismissed';
   function stored(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
@@ -18,6 +18,8 @@
     if (ffv && ffv > stored(KEY)) store(KEY, ffv);
   } catch (e) {}
   var shown = false;
+  function marker(){if(document.getElementById('ff-version-marker'))return;var m=document.createElement('div');m.id='ff-version-marker';m.textContent='Friend Finder v7';m.style.cssText='position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100015;background:rgba(0,0,0,.55);color:#fff;font:12px system-ui;padding:3px 8px;border-radius:999px;pointer-events:none';document.body.append(m);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',marker);else marker();
   function banner(info) {
     if (shown || document.getElementById('ff-update-banner')) return;
     shown = true;

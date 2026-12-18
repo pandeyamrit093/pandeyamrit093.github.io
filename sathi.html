@@ -154,7 +154,7 @@ nav button{font-size:14px;padding:10px 2px 8px;min-height:64px}nav button i{font
 </style></head><body>
 <div id="app">
 <header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
-<h1>Sathi Khojak<small>साथी खोजक · Friend Finder Nearby</small></h1><div class="hi"><button type="button" class="sec ib" id="hbS" aria-label="Find nearby">&#128269;</button><button type="button" class="sec ib" id="hbN" aria-label="Notifications">&#128276;<span class="dot hide" id="hbd"></span></button><button type="button" class="sec ib" id="hbM" aria-label="My profile">&#9776;</button></div><a href="index.html" class="pl">PDF HunterR</a></header>
+<h1>Sathi Khojak<small>साथी खोजक · Friend Finder Nearby</small></h1><div class="hi"><button type="button" class="sec ib" id="hbS" aria-label="Find nearby">&#128269;</button><button type="button" class="sec ib" id="hbN" aria-label="Notifications">&#128276;<span class="dot hide" id="hbd"></span></button><button type="button" class="sec ib" id="hbM" aria-label="My profile">&#9776;</button></div><a href="index.html" class="pl">PDF HunterR</a><div id="ff-version" style="text-align:center;font-size:13px;opacity:.75;padding:2px 0 6px">Friend Finder v7 · 2026.12.19-same</div></header>
 <main>
 <section id="s-auth" class="hide"><div class="hero"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
 <h1>Sathi Khojak</h1><div class="np">साथी खोजक · Friend Finder Nearby</div>
@@ -266,7 +266,8 @@ let gkey=null,graw='',keyReady=Promise.resolve(),encOn=false,plain={},voiceLoade
 const HK=(location.hash.match(/k=([A-Za-z0-9_-]{22})/)||[])[1]||'';
 function show(id){['s-auth','s-start','s-home'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('grp').classList.add('hide');document.querySelector('header').classList.remove('hide');document.querySelector('main').classList.remove('hide')}
 function fillProfile(){$('pn').value=P.name||'';$('pb').value=P.bio||'';$('pd').value=P.dob||'';$('pnat').value=P.nat||'';$('pct').value=P.contact||'';$('psc').checked=!!P.sc;$('pav').innerHTML=P.photo?'<img src="'+esc(P.photo)+'">':'?'}
-function route(){if(!uid)return;if(!P.ok||!P.name||!P.dob){fillProfile();show('s-start')}else if(!code)show('s-home');else enter(code)}
+let firstRoute=true;const WANT_GROUP=new URLSearchParams(location.search).get('group')==='1'||!!HK;
+function route(){if(!uid)return;const first=firstRoute;firstRoute=false;if(!P.ok||!P.name||!P.dob){fillProfile();show('s-start')}else if(!code||(first&&!WANT_GROUP))show('s-home');else enter(code)}
 async function loadProfile(){try{const v=(await db.ref('users/'+uid).get()).val();if(v){P=Object.assign(P,{name:v.name||P.name||'',bio:v.bio||'',photo:v.photo||'',nat:v.nat||'',contact:v.contact||'',sc:!!v.sc,dob:v.dob||'',ok:!!v.ok});localStorage.setItem('sathi-p',JSON.stringify(P))}}catch(e){}}
 async function afterLogin(u){uid=u.uid;acct=u;if(P.uid&&P.uid!==uid){P={};code='';try{localStorage.removeItem('sathi-p');localStorage.removeItem('sathi-g')}catch(e){}}P.uid=uid;await loadProfile();route()}
 const ageOf=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return null;const b=new Date(+m[1],+m[2]-1,+m[3]),n=new Date();if(isNaN(b)||b>n)return null;let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a>120?null:a};
@@ -953,4 +954,4 @@ var iv=setInterval(function(){tries++;
  if(tries>120)clearInterval(iv);
 },500);})();
 </script>
-<script src="nearby.js"></script><script src="friends.js?v=20261219callvoice"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219callvoice"></script></body></html>
+<script src="nearby.js?v=20261219same"></script><script src="friends.js?v=20261219same"></script><script src="extra.js?v=20261219same"></script><script src="feed.js?v=20261219same"></script><script src="friend-update.js?v=20261219same"></script></body></html>
