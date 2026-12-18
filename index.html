@@ -179,6 +179,19 @@ button{font:inherit;cursor:pointer}
 .wz-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wz-nav button{border:2px solid #0b2529;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.5em 1.1em;min-height:44px}
 @media(max-width:520px){#wiz-open{gap:10px;padding:12px}#wiz-open strong{font-size:1rem}#wiz-open small{font-size:.9rem}#wiz-open .wz-go{padding:.45em .8em;font-size:.92rem}.wz-opts,.wz-results{grid-template-columns:1fr}}
+#trust{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 20px;padding:0;list-style:none}
+#trust li{border:2px solid var(--gold);border-radius:99px;padding:.45em .95em;font-weight:700;background:#0b252966}
+#install-card{display:flex;align-items:center;gap:14px;background:var(--paper);color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:14px 16px;margin:0 0 20px;box-shadow:0 6px 20px #0007}
+#install-card[hidden]{display:none}
+#install-card .ic-icon{font-size:1.9rem;line-height:1;flex:none}
+#install-card .ic-text{min-width:0;flex:1}
+#install-card strong{display:block;font-size:1.12rem;line-height:1.3}
+#install-card small{display:block;font-size:.95rem;line-height:1.4;margin-top:2px}
+#install-go{flex:none;border:0;background:#0b2529;color:#fff;font:inherit;font-weight:700;border-radius:99px;padding:.6em 1.15em;white-space:nowrap;min-height:44px;cursor:pointer}
+#install-dismiss{flex:none;border:0;border-radius:50%;width:44px;height:44px;background:transparent;color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer}
+#install-steps{margin:10px 0 0;padding-left:1.3em;line-height:1.55}
+#install-steps[hidden]{display:none}
+@media(max-width:520px){#install-card{gap:10px;padding:12px}#install-card strong{font-size:1rem}#install-card small{font-size:.9rem}#install-go{padding:.5em .8em;font-size:.92rem}#trust li{font-size:.92rem}}
 #lang-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #lang-row h1{margin:0}
 #lang-toggle{display:flex;flex:none;border:2px solid var(--gold);border-radius:99px;overflow:hidden;background:#0b2529}
@@ -230,6 +243,12 @@ button{font:inherit;cursor:pointer}
     <div id="smart-results" aria-label="Best matching tools"></div>
     <div id="smart-none" hidden><b>No tool matched that.</b> Try one of these:<br><button type="button" data-q="edit my PDF">Edit my PDF</button><button type="button" data-q="edit my ID card photo">Edit a photo / ID card</button><button type="button" data-q="make PDF smaller">Make PDF smaller</button><button type="button" data-q="combine PDFs">Combine PDFs</button></div>
   </div>
+  <ul id="trust" aria-label="Why PDF Hunter is safe and free">
+    <li id="trust-1">&#128274; Files never leave your phone</li>
+    <li id="trust-2">&#128683; No sign-up</li>
+    <li id="trust-3">&#127475;&#127487; Made in NZ</li>
+    <li id="trust-4">&#127381; Free</li>
+  </ul>
   <button type="button" id="wiz-open" aria-expanded="false" aria-controls="wizard">
     <span class="wz-icon" aria-hidden="true">&#129517;</span>
     <span class="wz-text"><strong>Not sure which tool? Answer 2&ndash;3 taps</strong><small>Tell us what you have and what you want &mdash; we pick the tool for you. No sign-up.</small></span>
@@ -250,6 +269,13 @@ button{font:inherit;cursor:pointer}
     <span class="hh-text"><strong>Hunter Help &mdash; chat anonymously, get help with your PDF</strong><small>Ask other users, share screenshots step by step. No sign-up, nickname only.</small></span>
     <span class="hh-go">Chat now &rarr;</span>
   </a>
+  <div id="install-card">
+    <span class="ic-icon" aria-hidden="true">&#128241;</span>
+    <span class="ic-text"><strong id="install-title">Install PDF Hunter app</strong><small id="install-sub">Add it to your home screen. Works offline, no app store needed.</small>
+    <ol id="install-steps" hidden></ol></span>
+    <button type="button" id="install-go">Install</button>
+    <button type="button" id="install-dismiss" aria-label="Hide install card">&#10005;</button>
+  </div>
   <div id="quick" hidden>
     <div class="quick-row" id="quick-favs" hidden>
       <div class="quick-head"><h2 id="fav-title">&#11088; Favourites</h2><button type="button" class="quick-clear" id="clear-favs" aria-label="Clear all favourite tools">Clear</button></div>
@@ -331,7 +357,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="help.html" style="color:var(--gold)">Hunter Help</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218ne1"></script>
+<script src="common.js?v=20261218app1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -482,7 +508,12 @@ const UI={
   dropT:'\u{1F4E5} Drop your file',dropN:'We will suggest the right tool. Your file stays on your device \u2014 nothing is uploaded.',
   wizBack:'\u2190 Back',wizRestart:'\u21BB Start again',bestTool:'Best tool for you',tapTool:'Tap a tool to open it.',step:(a)=>'Step '+a+' of about 3',
   hhCard:'Chat anonymously and get help with your PDF. No sign-up, nickname only.',
-  pass:'Password',pass2:'Type the password again'},
+  pass:'Password',pass2:'Type the password again',
+  trust:['\u{1F512} Files never leave your phone','\u{1F6AB} No sign-up','\u{1F1F3}\u{1F1FF} Made in NZ','\u{1F193} Free'],
+  instT:'Install PDF Hunter app',instS:'Add it to your home screen. Works offline, no app store needed.',instGo:'Install',instHide:'Hide install card',
+  instAndroid:['Open this page in Chrome.','Tap the three dots (top right).','Tap \u201CInstall app\u201D or \u201CAdd to Home screen\u201D.','Tap \u201CInstall\u201D. The icon is now on your screen.'],
+  instIos:['Use Safari (the blue compass).','Tap the Share button (square with arrow up).','Scroll down and tap \u201CAdd to Home Screen\u201D.','Tap \u201CAdd\u201D. The icon is now on your screen.'],
+  instOther:['Use Chrome or Edge.','Click the install icon at the right end of the address bar.','Or open the three dots menu and choose \u201CInstall PDF Hunter\u201D.']},
  ne:{back:'\u2190 किताबमा फर्कनुहोस्',title:'तपाईं के गर्न चाहनुहुन्छ?',label:'३६ वटा निःशुल्क उपकरण खोज्नुहोस्',ph:'तपाईं के गर्न चाहनुहुन्छ? जस्तै: मेरो PDF सम्पादन गर्नु छ',clear:'मेटाउनुहोस्',
   hint:'आफ्नै शब्दमा लेख्नुहोस्: \u201Cमेरो ID कार्ड सम्पादन\u201D, \u201CPDF सानो बनाउने\u201D, \u201Cफोटोबाट PDF\u201D \u2014 वा अरूसँग च्याट गर्न \u201Cमद्दत चाहियो\u201D लेख्नुहोस्। तपाईं यो पेजमा <b>जहाँ पनि फाइल छोड्न</b> वा टाँस्न (Ctrl+V) सक्नुहुन्छ, हामी सही उपकरण सुझाउँछौं। थप सेवाहरू माथिको \u22EE मेनुमा छन्।',
   none:'<b>कुनै उपकरण मिलेन।</b> यीमध्ये एउटा प्रयास गर्नुहोस्:<br>',noneBtns:['मेरो PDF सम्पादन','फोटो / ID कार्ड सम्पादन','PDF सानो बनाउने','PDF जोड्ने'],
@@ -493,7 +524,12 @@ const UI={
   dropT:'\u{1F4E5} फाइल यहाँ छोड्नुहोस्',dropN:'हामी सही उपकरण सुझाउँछौं। तपाईंको फाइल तपाईंको फोनमै रहन्छ \u2014 केही अपलोड हुँदैन।',
   wizBack:'\u2190 पछाडि',wizRestart:'\u21BB फेरि सुरु गर्नुहोस्',bestTool:'तपाईंका लागि सबैभन्दा राम्रो उपकरण',tapTool:'खोल्न उपकरणमा छुनुहोस्।',step:(a)=>'चरण '+a+' / करिब ३',
   hhCard:'नाम नदिई च्याट गर्नुहोस् र PDF मा मद्दत पाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',
-  pass:'पासवर्ड',pass2:'पासवर्ड फेरि लेख्नुहोस्'}};
+  pass:'पासवर्ड',pass2:'पासवर्ड फेरि लेख्नुहोस्',
+  trust:['\u{1F512} फाइल तपाईंको फोनबाट बाहिर जाँदैन','\u{1F6AB} साइन-अप चाहिँदैन','\u{1F1F3}\u{1F1FF} न्युजिल्यान्डमा बनेको','\u{1F193} निःशुल्क'],
+  instT:'PDF Hunter एप इन्स्टल गर्नुहोस्',instS:'होम स्क्रिनमा राख्नुहोस्। अफलाइन पनि चल्छ, एप स्टोर चाहिँदैन।',instGo:'इन्स्टल',instHide:'इन्स्टल कार्ड लुकाउनुहोस्',
+  instAndroid:['यो पेज Chrome मा खोल्नुहोस्।','माथि दायाँ तीन थोप्ला छुनुहोस्।','\u201CInstall app\u201D वा \u201CAdd to Home screen\u201D छुनुहोस्।','\u201CInstall\u201D छुनुहोस्। आइकन तपाईंको स्क्रिनमा आउँछ।'],
+  instIos:['Safari (नीलो कम्पास) प्रयोग गर्नुहोस्।','Share बटन (माथि तीर भएको बाकस) छुनुहोस्।','तल सारेर \u201CAdd to Home Screen\u201D छुनुहोस्।','\u201CAdd\u201D छुनुहोस्। आइकन तपाईंको स्क्रिनमा आउँछ।'],
+  instOther:['Chrome वा Edge प्रयोग गर्नुहोस्।','ठेगाना बारको दायाँ छेउको इन्स्टल आइकन थिच्नुहोस्।','वा तीन थोप्ला मेनुबाट \u201CInstall PDF Hunter\u201D छान्नुहोस्।']}};
 const ui=()=>UI[lang];
 const NE_WIZ={
  'What do you have?':'तपाईंसँग के छ?','What do you want to do with your PDF?':'तपाईं PDF सँग के गर्न चाहनुहुन्छ?',
@@ -540,6 +576,10 @@ function applyLang(){
   document.querySelector('#hunter-help strong').textContent=u.hhT;
   document.querySelector('#hunter-help small').textContent=u.hhS;
   document.querySelector('#hunter-help .hh-go').textContent=u.hhGo;
+  u.trust.forEach((t,i)=>{const e=$('trust-'+(i+1));if(e)e.textContent=t});
+  $('install-title').textContent=u.instT;$('install-sub').textContent=u.instS;$('install-go').textContent=u.instGo;
+  $('install-dismiss').setAttribute('aria-label',u.instHide);
+  if(!$('install-steps').hidden)showInstallSteps();
   $('fav-title').textContent=u.fav;$('recent-title').textContent=u.recent;
   $('clear-favs').textContent=u.clear;$('clear-recents').textContent=u.clear;
   $('drop-title').textContent=u.dropT;$('drop-note').textContent=u.dropN;
@@ -2970,6 +3010,27 @@ addEventListener('keydown',e=>{if(!$('home').hidden){e.preventDefault();goTools(
 $('home-btn').onclick=()=>location.hash='book';
 addEventListener('hashchange',route);route();
 // Link Finder can open one tool directly, e.g. index.html?tool=Merge+PDF#tools
+// Install card (#5): reuse common.js installApp (beforeinstallprompt + help),
+// with inline fallback steps if it is unavailable. Hidden when installed or dismissed.
+function showInstallSteps(){
+  const ua=navigator.userAgent,u=ui();
+  const steps=/iphone|ipad|ipod/i.test(ua)?u.instIos:/android/i.test(ua)?u.instAndroid:u.instOther;
+  const ol=$('install-steps');ol.textContent='';
+  steps.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.append(li)});
+  ol.hidden=false;
+}
+(function(){
+  const card=$('install-card');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let dismissed=0;try{dismissed=+localStorage.getItem('ph-install-dismissed')||0}catch(e){}
+  if(standalone||Date.now()-dismissed<30*24*60*60*1000)card.hidden=true;
+  addEventListener('appinstalled',()=>{card.hidden=true});
+  $('install-dismiss').onclick=()=>{card.hidden=true;try{localStorage.setItem('ph-install-dismissed',String(Date.now()))}catch(e){}};
+  $('install-go').onclick=()=>{
+    if(typeof window.installApp==='function')window.installApp();
+    else showInstallSteps();
+  };
+})();
 $('lang-en').onclick=()=>setLang('en');$('lang-ne').onclick=()=>setLang('ne');applyLang();
 const wanted=new URLSearchParams(location.search).get('tool');
 if(location.hash!=='#book'&&Object.hasOwn(live,wanted))pick(wanted);
