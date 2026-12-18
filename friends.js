@@ -6,6 +6,7 @@ home.append(mk('h2','Friends'),mk('p','Find friends by name and send private mes
 home.lastChild.className='sec';card.before(home);
 const panel=mk('div');panel.style.cssText='position:fixed;inset:0;z-index:100000;background:#18191a;color:#eee;display:none;flex-direction:column;padding:12px;gap:8px';
 const top=mk('div'),title=mk('b'),body=mk('div'),bar=mk('div');
+top.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
 body.style.cssText='flex:1;overflow-y:auto';bar.style.cssText='display:flex;gap:8px';
 panel.append(top,body,bar);document.body.append(panel);
 const TS=firebase.database.ServerValue.TIMESTAMP;
@@ -85,7 +86,14 @@ function talk(u,name){
   leaveChat();chat=u;
   const path='dm/'+(me<u?me+'/'+u:u+'/'+me);
   top.textContent='';
-  top.append(mk('button','Back',draw),' ',mk('b',name+' '),
+  const callBtn=mk('button','\u{1F4F9} Video call',()=>{
+    if(window.startFriendVideoCall)window.startFriendVideoCall(u,name);
+    else toast('Video call is loading. Wait a few seconds and tap again.');
+  });
+  callBtn.style.cssText='background:#1b7a3d;color:#fff;font-weight:700;min-height:52px;padding:12px 16px;border-radius:12px';
+  if(window.watchFriendCall)window.watchFriendCall(u);
+  const who=mk('b',name+' ');who.style.cssText='flex:1;min-width:90px;overflow-wrap:anywhere';
+  top.append(mk('button','Back',draw),who,callBtn,
     mk('button','Block',()=>{if(confirm('Block this person?'))db.ref('block/'+me+'/'+u).set(true).then(()=>remove(u)).then(draw).catch(fail)}),' ',
     mk('button','Report',()=>{const why=prompt('What happened?');if(why)db.ref('report/'+me+'/'+u).set({why:why.slice(0,300),t:TS}).then(()=>toast('Report saved.')).catch(fail)}));
   body.textContent='';bar.textContent='';
