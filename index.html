@@ -551,6 +551,7 @@ async function toWord(file){
     if(lines.length)found=true;
     // Join wrapped lines into paragraphs; blank gap or bigger font starts a new one.
     const pageItems=lines.map(l=>({s:l.s,h:l.h,y:l.y,x:l.x,pageH:vp.height,pageW:vp.width}));
+    try{const sc=2,cv=document.createElement('canvas');cv.width=vp.width*sc;cv.height=vp.height*sc;await page.render({canvasContext:cv.getContext('2d'),viewport:page.getViewport({scale:sc})}).promise;const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(bl)pageItems.unshift({exact:await bl.arrayBuffer(),y:1e9,x:0})}catch(e){}
     // Extract pictures/logos so they appear in Word too, in page order.
     try{
       const ops=await page.getOperatorList(),OPS=pdfjsLib.OPS;let matrix=[1,0,0,1,0,0];const stack=[];
@@ -582,8 +583,9 @@ async function toWord(file){
   if(!found)throw Error('No text found. This looks like a scanned PDF.');
   prog(92,'making Word file');
   const paras=children.map(c=>c.pageBreak?new docx.Paragraph({children:[new docx.PageBreak()]})
-    :c.image?new docx.Paragraph({children:[new docx.ImageRun({data:c.image,type:'png',transformation:{width:Math.max(20,Math.round(c.iw*1.33)),height:Math.max(10,Math.round(c.ih*1.33))},floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(c.x*12700)},verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:Math.round((c.pageH-c.y)*12700)}}})]})
-    :new docx.Paragraph({frame:{type:'absolute',width:Math.round((c.pageW-c.x)*20),height:Math.round(c.h*24),anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},position:{x:Math.round(c.x*20),y:Math.round((c.pageH-c.y-c.h)*20)}},spacing:{after:0,line:240},children:[new docx.TextRun({text:c.s,font:'Calibri',size:Math.round(Math.max(14,c.h*2)),bold:c.h>=11})]}));
+    :c.exact?new docx.Paragraph({spacing:{after:200},children:[new docx.ImageRun({data:c.exact,type:'png',transformation:{width:794,height:1123}})]})
+    :c.image?new docx.Paragraph({children:[]})
+    :new docx.Paragraph({spacing:{after:60,line:300},indent:{left:Math.max(0,Math.round((c.x-72)*20))},children:[new docx.TextRun({text:c.s,font:'Calibri',size:Math.round(Math.max(20,Math.min(28,c.h*2))),bold:c.h>=13})]}));
   const doc=new docx.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:0,right:0,bottom:0,left:0}}},children:paras}]});
   prog(98,'almost done');offer(await docx.Packer.toBlob(doc),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
