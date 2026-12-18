@@ -155,6 +155,30 @@ button{font:inherit;cursor:pointer}
 #drop-close{flex:none;border:0;border-radius:50%;width:44px;height:44px;background:#0b2529;color:#fff;font-size:1.15rem;line-height:1}
 #drop-suggest p{margin:8px 0 12px}
 #drop-suggest .chip{font-size:1rem}
+
+#wiz-open{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:inherit;border:3px dashed var(--gold);border-radius:16px;padding:12px 16px;margin:0 0 20px;font:inherit;cursor:pointer}
+#wiz-open .wz-icon{font-size:1.7rem;line-height:1;flex:none}
+#wiz-open .wz-text{min-width:0;flex:1}
+#wiz-open strong{display:block;font-size:1.08rem;line-height:1.3}
+#wiz-open small{display:block;font-size:.95rem;line-height:1.4;margin-top:2px;opacity:.92}
+#wiz-open .wz-go{flex:none;background:var(--gold);color:var(--ink);font-weight:700;border-radius:99px;padding:.55em 1.1em;white-space:nowrap}
+#wizard{background:var(--paper);color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:16px;margin:0 0 20px;box-shadow:0 6px 20px #0007}
+#wizard[hidden]{display:none}
+.wz-head{display:flex;align-items:flex-start;gap:10px}
+.wz-head h2{font-size:1.25rem;margin:0;flex:1;min-width:0}
+#wiz-close{flex:none;border:0;border-radius:50%;width:44px;height:44px;background:#0b2529;color:#fff;font-size:1.15rem;line-height:1}
+#wiz-step{margin:6px 0 0;opacity:.8;font-weight:600}
+#wiz-note{margin:8px 0 12px}
+.wz-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.wz-opt{border:2px solid var(--gold);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-weight:700;text-align:left;padding:14px;min-height:56px;overflow-wrap:anywhere}
+.wz-opt:hover{filter:brightness(.97)}
+.wz-opt small{display:block;font-weight:400;margin-top:3px;line-height:1.35}
+.wz-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.wz-results .tool-wrap:first-child .tool{outline:3px solid var(--gold)}
+.wz-best{font-weight:700;margin:0 0 10px}
+.wz-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.wz-nav button{border:2px solid #0b2529;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.5em 1.1em;min-height:44px}
+@media(max-width:520px){#wiz-open{gap:10px;padding:12px}#wiz-open strong{font-size:1rem}#wiz-open small{font-size:.9rem}#wiz-open .wz-go{padding:.45em .8em;font-size:.92rem}.wz-opts,.wz-results{grid-template-columns:1fr}}
 @media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}#hunter-help{gap:10px;padding:12px}#hunter-help strong{font-size:1rem}#hunter-help small{font-size:.9rem}#hunter-help .hh-go{padding:.45em .8em;font-size:.92rem}}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
@@ -200,6 +224,21 @@ button{font:inherit;cursor:pointer}
     <p id="smart-status" role="status" aria-live="polite"></p>
     <div id="smart-results" aria-label="Best matching tools"></div>
     <div id="smart-none" hidden><b>No tool matched that.</b> Try one of these:<br><button type="button" data-q="edit my PDF">Edit my PDF</button><button type="button" data-q="edit my ID card photo">Edit a photo / ID card</button><button type="button" data-q="make PDF smaller">Make PDF smaller</button><button type="button" data-q="combine PDFs">Combine PDFs</button></div>
+  </div>
+  <button type="button" id="wiz-open" aria-expanded="false" aria-controls="wizard">
+    <span class="wz-icon" aria-hidden="true">&#129517;</span>
+    <span class="wz-text"><strong>Not sure which tool? Answer 2&ndash;3 taps</strong><small>Tell us what you have and what you want &mdash; we pick the tool for you. No sign-up.</small></span>
+    <span class="wz-go">Start &rarr;</span>
+  </button>
+  <div id="wizard" hidden role="region" aria-label="Tool finder wizard">
+    <div class="wz-head"><h2 id="wiz-title">What do you have?</h2><button type="button" id="wiz-close" aria-label="Close tool finder">&#10005;</button></div>
+    <p id="wiz-step" role="status" aria-live="polite"></p>
+    <p id="wiz-note"></p>
+    <div id="wiz-body"></div>
+    <div class="wz-nav">
+      <button type="button" id="wiz-back" hidden>&larr; Back</button>
+      <button type="button" id="wiz-restart" hidden>&#8635; Start again</button>
+    </div>
   </div>
   <a id="hunter-help" href="help.html" aria-label="Hunter Help: chat anonymously and get help with your PDF">
     <span class="hh-icon" aria-hidden="true">&#128172;</span>
@@ -287,7 +326,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="help.html" style="color:var(--gold)">Hunter Help</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218drop1"></script>
+<script src="common.js?v=20261218wiz1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -2636,6 +2675,107 @@ document.addEventListener('paste',e=>{
   e.preventDefault();
   showDropSuggest(files.map((f,i)=>f.name&&f.name!=='image.png'?f:new File([f],'pasted-picture-'+(i+1)+'.'+((f.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:f.type})));
 });
+
+// Tool finder wizard: 2-3 taps for beginners. No sign-up; files stay on the device.
+const wizR=(best,alts,why)=>({result:[best,...alts],why});
+const wizQ=(title,opts,note)=>({title,opts,note:note||''});
+const WIZARD=wizQ('What do you have?',[
+ ['\u{1F4C4} A PDF file',wizQ('What do you want to do with your PDF?',[
+   ['\u270F\uFE0F Edit the words',wizR('Edit PDF',['PDF to Word','JPG / Scanned PDF to Editable'],'Edit PDF lets you tap a line and change the words right on the page.')],
+   ['\u{1F58A}\uFE0F Sign it',wizR('Sign PDF',['Edit PDF'],'Draw your signature and drag it to the right place.')],
+   ['\u{1F4DD} Fill in a form',wizR('Fill PDF form',['Edit PDF','Sign PDF'],'For PDFs that already have form boxes to fill in.')],
+   ['\u{1F4E6} Make it smaller',wizR('Compress PDF',['Black and white PDF'],'Compress PDF makes the file smaller so it is easier to send.')],
+   ['\u{1F504} Change it to another type',wizQ('Change your PDF to what?',[
+     ['Word (editable document)',wizR('PDF to Word',['JPG / Scanned PDF to Editable'],'Keeps the exact page look, and the words stay editable.')],
+     ['Excel (table / numbers)',wizR('PDF to Excel',['PDF to text'],'Best for simple tables. Check the columns after.')],
+     ['PowerPoint (slides)',wizR('PDF to PowerPoint',['PDF to JPG'],'Each page becomes one slide.')],
+     ['Pictures (JPG / PNG)',wizR('PDF to JPG',['Compress PDF'],'You get one picture for each page.')],
+     ['Plain text',wizR('PDF to text',['PDF to Markdown','Image to text'],'Saves just the words in a .txt file.')],
+     ['Markdown',wizR('PDF to Markdown',['PDF to text'],'Text with larger words as headings.')]
+   ])],
+   ['\u{1F4DA} Join, split or fix pages',wizQ('What about the pages?',[
+     ['Join PDFs into one',wizR('Merge PDF',['Split PDF'],'Choose two or more PDFs and they become one file.')],
+     ['Keep only some pages',wizR('Split PDF',['Delete pages'],'Type the pages you want to keep, like 1-3,5.')],
+     ['Remove some pages',wizR('Delete pages',['Split PDF'],'Type the pages to remove, like 2,4-5.')],
+     ['Change page order',wizR('Reorder pages',['Rotate pages'],'Type every page number in the new order.')],
+     ['Turn pages the right way',wizR('Rotate pages',['Crop PDF'],'Turn every page 90, 180 or 270 degrees.')],
+     ['Cut off empty edges',wizR('Crop PDF',['Compress PDF'],'Cuts the empty edges off every page.')],
+     ['Add page numbers',wizR('Page numbers',['Watermark PDF'],'Writes a number on every page.')],
+     ['It will not open / is damaged',wizR('Repair PDF',['Unlock PDF'],'Tries to rebuild a damaged PDF.')]
+   ])],
+   ['\u{1F512} Protect it or hide private details',wizQ('What do you need?',[
+     ['Add a password',wizR('Protect PDF',['Redact PDF'],'Adds a password needed to open the PDF.')],
+     ['Remove a password I know',wizR('Unlock PDF',['Protect PDF'],'For your own PDF, when you know the password.')],
+     ['Hide private details for good',wizR('Redact PDF',['Remove PDF info'],'Covers emails, phone and ID numbers with black boxes.')],
+     ['Remove hidden file details',wizR('Remove PDF info',['Redact PDF'],'Clears title, author and dates hidden inside the file.')],
+     ['Write DRAFT across pages',wizR('Watermark PDF',['Page numbers'],'Writes a word across every page.')]
+   ])],
+   ['\u{1F4F7} It is a scan — make words editable',wizR('JPG / Scanned PDF to Editable',['Image to text','PDF to Word'],'Reads the words in the scan so you can edit them. Check names and numbers after.')],
+   ['\u{1F5BC}\uFE0F Put a picture or logo on it',wizR('Add picture to PDF',['Edit PDF'],'Add a logo, stamp or photo to your PDF.')]
+ ],'Tap one. Your file stays on your device — nothing is uploaded.')],
+ ['\u{1F4F7} A photo or scan',wizQ('What do you want to do with your photo?',[
+   ['\u{1F4C4} Make it a PDF',wizR('JPG to PDF',['Scan to PDF'],'Each photo becomes one page of a PDF.')],
+   ['\u270F\uFE0F Edit the words in it (ID card, letter)',wizR('JPG / Scanned PDF to Editable',['Image to text'],'Reads the words so you can change them. Check names, numbers and dates after.')],
+   ['\u{1F524} Get the words as text',wizR('Image to text',['JPG / Scanned PDF to Editable'],'Reads the English words in the photo for you to copy.')],
+   ['\u{1F4E6} Make it smaller or change it',wizQ('Change your photo how?',[
+     ['Make the file smaller',wizR('Compress image',['Resize image'],'Smaller JPG copies, easier to send.')],
+     ['Change its size',wizR('Resize image',['Compress image'],'Make it smaller or bigger by width or percent.')],
+     ['Change type (JPG / PNG / WebP)',wizR('Convert image',['Compress image'],'Change pictures to JPG, PNG or WebP.')],
+     ['Turn or flip it',wizR('Rotate image',['Resize image'],'Turn or flip pictures the right way up.')]
+   ])],
+   ['\u{1F5BC}\uFE0F Put it into a PDF',wizR('Add picture to PDF',['JPG to PDF'],'Choose one PDF and one picture together.')]
+ ],'Tap one. Your photo stays on your device — nothing is uploaded.')],
+ ['\u{1F4BC} Word, Excel or PowerPoint',wizQ('Which file do you have?',[
+   ['Word (.docx)',wizR('Word to PDF',['JPG / Scanned PDF to Editable'],'Turns your Word file into a PDF.')],
+   ['Excel (.xlsx)',wizR('Excel to PDF',['PDF to Excel'],'Turns each sheet into PDF pages.')],
+   ['PowerPoint (.pptx)',wizR('PowerPoint to PDF',['PDF to PowerPoint'],'Turns each slide into a PDF page.')]
+ ],'Tap one. Your file stays on your device — nothing is uploaded.')],
+ ['\u{1F331} Nothing yet',wizQ('What do you want to make?',[
+   ['\u{1F4F8} Scan paper with my camera',wizR('Scan to PDF',['JPG to PDF'],'Take a photo of each page and get one PDF.')],
+   ['\u{1F4C4} A PDF from photos on my phone',wizR('JPG to PDF',['Scan to PDF'],'Pick your photos and each becomes a page.')],
+   ['\u{1F524} Words from a photo or screenshot',wizR('Image to text',['JPG / Scanned PDF to Editable'],'Reads the words so you can copy them.')]
+ ],'Tap one to begin. No sign-up, and files stay on your device.')]
+],'No sign-up. Your files stay on your device — nothing is uploaded.');
+let wizStack=[];
+function wizRender(){
+  const node=wizStack[wizStack.length-1],body=$('wiz-body');body.textContent='';
+  $('wiz-back').hidden=wizStack.length<2;
+  $('wiz-restart').hidden=wizStack.length<2;
+  if(node.result){
+    $('wiz-title').textContent='Best tool for you';
+    $('wiz-step').textContent='Tap a tool to open it.';
+    $('wiz-note').textContent=node.why||'';
+    const grid=document.createElement('div');grid.className='wz-results';
+    node.result.forEach((t,i)=>{
+      const card=toolCard(t,(i===0?'\u2B50 Best match. ':'Also try: ')+live[t].help.split('.')[0]+'.');
+      card.querySelector('.tool').addEventListener('click',closeWizard);
+      grid.append(card);
+    });
+    body.append(grid);syncStars();
+  }else{
+    $('wiz-title').textContent=node.title;
+    $('wiz-step').textContent='Step '+wizStack.length+' of about 3';
+    $('wiz-note').textContent=node.note||'';
+    const grid=document.createElement('div');grid.className='wz-opts';
+    for(const [label,next] of node.opts){
+      const b=document.createElement('button');b.type='button';b.className='wz-opt';b.textContent=label;
+      b.onclick=()=>{wizStack.push(next);wizRender();$('wizard').scrollIntoView({behavior:'smooth',block:'center'})};
+      grid.append(b);
+    }
+    body.append(grid);
+  }
+}
+function openWizard(){
+  wizStack=[WIZARD];$('wizard').hidden=false;$('wiz-open').setAttribute('aria-expanded','true');
+  wizRender();$('wizard').scrollIntoView({behavior:'smooth',block:'center'});
+  const first=$('wiz-body').querySelector('button');if(first)first.focus({preventScroll:true});
+}
+function closeWizard(){$('wizard').hidden=true;$('wiz-open').setAttribute('aria-expanded','false')}
+$('wiz-open').onclick=()=>$('wizard').hidden?openWizard():closeWizard();
+$('wiz-close').onclick=()=>{closeWizard();$('wiz-open').focus()};
+$('wiz-back').onclick=()=>{if(wizStack.length>1){wizStack.pop();wizRender()}};
+$('wiz-restart').onclick=()=>{wizStack=[WIZARD];wizRender()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wizard').hidden)closeWizard()});
 // Background: crumpled balls and torn, scribbled sheets. Fixed seed keeps the layout stable.
 let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 function shape(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
