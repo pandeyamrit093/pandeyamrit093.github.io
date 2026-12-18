@@ -105,7 +105,7 @@ button{font:inherit;cursor:pointer}
 #panel input[type=number]:not(#new-size){font-size:1.1em;min-height:44px;padding:6px 10px;border:2px solid #17262a;border-radius:10px;background:#fff;color:#17262a}
 #turn-row{display:block;margin:0 0 12px}
 #level-row{display:block;margin:0 0 12px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tabs{display:none!important}/* top tabs removed: secondary pages live in the ⋮ side menu */
 .tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
 .tabs a[aria-current]{background:var(--gold);color:var(--ink)}
 #place{margin-bottom:12px}#place label{display:inline-block;margin:8px 16px 0 0}#page{width:5em}#words{width:100%}
@@ -115,10 +115,10 @@ button{font:inherit;cursor:pointer}
 #sig{position:absolute;cursor:move;touch-action:none;user-select:none;outline:2px dashed #e4572e}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
 #out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
-#smart{margin:14px 0 20px}
+#smart{display:block!important;margin:14px 0 20px;width:100%}
 #smart label{font-weight:700;display:block;margin-bottom:8px}
 #smart-row{display:flex;gap:8px;align-items:stretch}
-#smart-q{flex:1;min-width:0;font:inherit;font-size:1.15rem;padding:.85em 1em;border:3px solid var(--gold);border-radius:99px;background:#fff;color:var(--ink)}
+#smart-q{display:block;flex:1;min-width:0;width:100%;min-height:58px;font:inherit;font-size:1.15rem;padding:.85em 1em;border:3px solid var(--gold);border-radius:99px;background:#fff;color:var(--ink);box-shadow:0 4px 16px #0006}
 #smart-clear{flex:none;border:0;border-radius:99px;padding:0 1.2em;background:var(--gold);color:var(--ink);font-weight:700}
 #smart-hint{margin:8px 4px 0;opacity:.9}
 #smart-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
@@ -126,7 +126,7 @@ button{font:inherit;cursor:pointer}
 #smart-results .tool{outline:3px solid var(--gold)}
 #smart-none{margin-top:14px;background:var(--paper);color:var(--ink);border-radius:12px;padding:16px}
 #smart-none button{border:0;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:700;padding:.5em 1.1em;margin:4px 4px 0 0}
-@media(max-width:520px){#smart-q{font-size:1rem;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}}
+@media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
   #tools .grid{grid-template-columns:repeat(4,1fr);gap:1em}
@@ -162,9 +162,9 @@ button{font:inherit;cursor:pointer}
     <button class="link" id="home-btn">← Back to the book</button>
   <div id="pdf-view">
   <h1>What do you want to do?</h1>
-  <div id="smart">
+  <div id="smart" style="display:block;width:100%">
     <label for="smart-q">Search 36 free tools</label>
-    <div id="smart-row"><input id="smart-q" type="search" autocomplete="off" placeholder="What do you want to do? e.g. I want to edit my PDF" aria-describedby="smart-hint smart-status"><button type="button" id="smart-clear" hidden>Clear</button></div>
+    <div id="smart-row"><input id="smart-q" type="search" style="display:block;width:100%;min-height:58px" autocomplete="off" placeholder="What do you want to do? e.g. I want to edit my PDF" aria-describedby="smart-hint smart-status"><button type="button" id="smart-clear" hidden>Clear</button></div>
     <p id="smart-hint">Type in your own words: &ldquo;edit my ID card&rdquo;, &ldquo;make my PDF smaller&rdquo;, &ldquo;photo to PDF&rdquo;. More services are in the &#8942; menu at the top.</p>
     <p id="smart-status" role="status" aria-live="polite"></p>
     <div id="smart-results" aria-label="Best matching tools"></div>
@@ -235,7 +235,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js"></script>
+<script src="common.js?v=20261218search2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);

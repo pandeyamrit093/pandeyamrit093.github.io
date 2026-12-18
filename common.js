@@ -6,6 +6,9 @@ const FEEDBACK_EMAIL = 'crouter90@gmail.com';
 const DONATE_URL = 'https://ko-fi.com/pdfhunterr';
 const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github.io/issues/new';
 (() => {
+  // Homepage: secondary pages live only in the ⋮ side menu. Remove any top
+  // tabs left over from an older cached homepage.
+  if (document.getElementById('pdf-view')) document.querySelectorAll('.tabs').forEach(t => t.remove());
   const style = document.createElement('style');
   style.textContent = `
   body{padding-bottom:calc(max(52px,5.9vmin) + 32px)!important}
@@ -133,7 +136,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addHead('script', {src: 'ads.js', async: true});
   addHead('link', {rel: 'apple-touch-icon', href: 'apple-touch-icon.png'});
   addHead('meta', {name: 'theme-color', content: '#0b2529'});
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js?v=20261218search2').then(r => r.update()).catch(() => {});
   let installEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
@@ -159,6 +162,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
 
   <nav id="menu" aria-label="All services" hidden><button type="button" id="menu-close" aria-label="Close">&times;</button>${list}</nav>`);
   const $id = id => document.getElementById(id);
+  if (document.getElementById('smart-q')) $id('find').hidden = true;
   const menu = open => {
     $id('menu').hidden = $id('shade').hidden = !open;
     $id('dots').setAttribute('aria-expanded', open);

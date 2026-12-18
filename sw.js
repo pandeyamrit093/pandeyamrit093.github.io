@@ -1,6 +1,6 @@
 // PDF Hunter app: keeps the pages and the PDF tools available without internet.
-const CACHE = 'pdf-hunter-v19';
-const FILES = ['./', 'index.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'patro.html', 'panchanga.html', 'patro.webmanifest', 'patro-icon-192.png', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js'];
+const CACHE = 'pdf-hunter-v20';
+const FILES = ['./', 'index.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'patro.html', 'panchanga.html', 'patro.webmanifest', 'patro-icon-192.png', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js?v=20261218search2'];
 // Code libraries the tools need. The main ones are saved when the app is installed.
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
@@ -10,7 +10,7 @@ const LIBS = [
 const LIB_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all([
-    ...FILES.map(f => c.add(f).catch(() => {})),
+    ...FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => {})),
     ...LIBS.map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {}))
   ])).then(() => self.skipWaiting()));
 });
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   // Own pages: newest copy when online, saved copy when offline. Always answer with something, never with nothing.
   e.respondWith((async () => {
     try {
-      const r = await fetch(req);
+      const r = await fetch(req, {cache: 'no-cache'});
       if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)).catch(() => {}); }
       return r;
     } catch (err) {
