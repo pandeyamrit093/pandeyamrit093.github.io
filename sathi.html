@@ -60,7 +60,7 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 
 .msg .vp{background:rgba(127,127,127,.22);color:inherit;border:0;padding:8px 12px}
 .pin{position:relative;width:44px;height:44px}.pin .av{border:3px solid var(--blue);box-shadow:0 2px 6px #0007}.pin.me .av{border-color:#1b7a3d}.pin.old .av{filter:grayscale(1);border-color:#888}
 .pin span{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#fff;color:#111;border-radius:6px;padding:0 5px;font-size:11px;white-space:nowrap;box-shadow:0 1px 3px #0005}
-#toast{position:fixed;left:12px;right:12px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:10px 12px;z-index:5000;display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:10px 12px;z-index:100010;display:none;box-shadow:0 4px 20px #0008}
 
 /* look and feel */
 body{background:radial-gradient(1100px 480px at 50% -140px,#ffd9e0 0,transparent 62%),var(--bg);background-attachment:fixed}
@@ -578,20 +578,27 @@ async function ensureCallMeta(other){
  const s=[uid,other].sort();
  try{await db.ref('finder/chats/'+pair+'/meta').set({a:s[0],b:s[1],t:firebase.database.ServerValue.TIMESTAMP});return true}catch(e){return false}
 }
+function callFail(msg){cleanupCall();showCallBox(false);callStatus(msg);toast(msg)}
 async function startCall(other,name){
- if(!other)return toast('Open an accepted chat first, then tap Video call.');
- if(!chatWith)return toast('Open an accepted chat first, then tap Video call.');
- if(!signedIn())return toast('Sign in with email or Google first.');
- if(blocks[other])return toast('You blocked this person.');
- if(pc)return toast('A video call is already going.');
- if(!(navigator.mediaDevices&&window.RTCPeerConnection))return toast('Video calling is not supported on this browser.');
+ /* Always show the call box first: a tap must never look like nothing happened.
+    Friends chat passes `other` directly; chatWith is only set by the ff chat,
+    so it must not be required here. */
+ showCallBox(false);callStatus('Starting video call…');
+ try{
+ if(!other)return callFail('Open a friend chat first, then tap Video call.');
+ chatWith=other;
+ if(!signedIn())return callFail('Sign in with email or Google first, then tap Video call again.');
+ if(blocks[other])return callFail('You blocked this person. Unblock them before calling.');
+ if(pc)return callFail('A video call is already going. Tap End call first.');
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.RTCPeerConnection))return callFail('Video calling is not supported on this browser. Try Chrome.');
  if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
  chatWith=other;$f('ffchat').classList.remove('hide');
  $f('ffct').textContent='Chat with '+(name||((people[other]||{}).name)||((inbox[other]||{}).name)||'friend');
  const pair=pairId(uid,other);
  callPair=pair;callOther=other;callRole='caller';watchCall(other);showCallBox(false);
- callStatus('Calling… waiting for them to accept.');
- if(!(await ensureCallMeta(other))){cleanupCall();return toast('Video call could not start yet. Both people must accept each other as friends, then try again.')}
+ callStatus('Checking you are both friends…');
+ if(!(await ensureCallMeta(other)))return callFail('Video call could not start yet. Both people must accept each other as friends, then try again.');
+ callStatus('Allow camera and microphone if asked…');
  watchCall(other);
  try{
   await makePc(pair);
@@ -600,7 +607,8 @@ async function startCall(other,name){
   await db.ref('finder/calls/'+pair).set({caller:uid,callee:other,callerName:(P.name||'').slice(0,40),
    status:'ringing',offer:{type:offer.type,sdp:offer.sdp},t:firebase.database.ServerValue.TIMESTAMP});
   callReady=true;localIceQ.forEach(it=>db.ref('finder/calls/'+pair+'/ice').push(it).catch(()=>{}));localIceQ=[];
- }catch(e){cleanupCall();return toast('Video call could not start. Allow camera and microphone, and check Friend Finder rules are published.')}
+ }catch(e){return callFail('Video call could not start: '+((e&&e.name==='NotAllowedError')?'camera or microphone was blocked. Allow them for this site, then tap Video call again.':((e&&e.message)||e)))}
+ callStatus('Calling… waiting for them to accept. Keep this page open.');
  clearTimeout(ringTimer);
  ringTimer=setTimeout(async()=>{
   if(callPair!==pair||callRole!=='caller')return;
@@ -608,6 +616,7 @@ async function startCall(other,name){
    if(c&&c.status==='ringing'){await db.ref('finder/calls/'+pair+'/status').set('ended');toast('No answer. Video call ended.');cleanupCall()}}
   catch(e){cleanupCall()}
  },30000);
+ }catch(e){callFail('Video call could not start: '+((e&&e.message)||e))}
 }
 $f('ffcall').onclick=()=>startCall(chatWith);
 window.startFriendVideoCall=(other,name)=>startCall(other,name);
@@ -874,4 +883,4 @@ var iv=setInterval(function(){tries++;
  if(tries>120)clearInterval(iv);
 },500);})();
 </script>
-<script src="nearby.js"></script><script src="friends.js?v=20261219call"></script><script src="extra.js"></script><script src="feed.js"></script></body></html>
+<script src="nearby.js"></script><script src="friends.js?v=20261219call2"></script><script src="extra.js"></script><script src="feed.js"></script></body></html>

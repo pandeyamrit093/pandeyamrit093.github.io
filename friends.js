@@ -87,8 +87,12 @@ function talk(u,name){
   const path='dm/'+(me<u?me+'/'+u:u+'/'+me);
   top.textContent='';
   const callBtn=mk('button','\u{1F4F9} Video call',()=>{
-    if(window.startFriendVideoCall)window.startFriendVideoCall(u,name);
-    else toast('Video call is loading. Wait a few seconds and tap again.');
+    callBtn.textContent='\u{1F4F9} Calling…';
+    const reset=()=>{callBtn.textContent='\u{1F4F9} Video call'};
+    if(window.startFriendVideoCall){
+      try{Promise.resolve(window.startFriendVideoCall(u,name)).catch(e=>toast('Video call could not start: '+((e&&e.message)||e))).finally(()=>setTimeout(reset,3000))}
+      catch(e){reset();toast('Video call could not start: '+((e&&e.message)||e))}
+    }else{reset();toast('Video call is still loading. Wait a few seconds, refresh this page, then tap again.')}
   });
   callBtn.style.cssText='background:#1b7a3d;color:#fff;font-weight:700;min-height:52px;padding:12px 16px;border-radius:12px';
   if(window.watchFriendCall)window.watchFriendCall(u);
