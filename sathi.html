@@ -149,8 +149,12 @@ button.sec.ib,.qa button.sec{border:0}.card .pill.sec{border:1px solid var(--lin
 <section id="s-home" class="hide"><div class="card comp"><div class="av" id="hav">?</div><button type="button" class="sec pill" id="hpill">Start a trip with friends&hellip;</button><span class="gi" aria-hidden="true">&#128444;</span></div><div class="qa"><button type="button" class="sec" id="qa1"><i>&#128101;</i>Create group</button><button type="button" class="sec" id="qa2"><i>&#128273;</i>Join group</button><button type="button" class="sec" id="qa3"><i>&#128205;</i>Nearby</button></div><div class="card" id="cgc"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
 <div class="card" id="jgc"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><label>Group key (only if your invite link had one)</label><input id="jk" type="text" maxlength="22" autocomplete="off" style="font-size:.85rem"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
 <div class="card"><h2>Nearby people</h2><p class="note">Find people within 1 km who chose to be visible, send a request, and share exact locations only after they accept.</p><div class="row"><button class="sec" id="nb">Find nearby</button></div></div>
+<div id="ffcallbanner" class="hide" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#b00020;color:#fff;padding:14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.4)">
+<b id="ffbannertext">Incoming video call</b>
+<div class="row" style="justify-content:center;margin-top:8px"><button id="ffbanneraccept">&#128249; Accept</button><button class="sec" id="ffbannerdecline">Decline</button></div>
+</div>
 <div class="card" id="ffcard"><span id="friend-finder"></span><h2>&#127909; Friend Finder &mdash; nearby people + private chat</h2>
-<p class="note">See people near you with <b>approximate distance only</b> (like &ldquo;~2 km away&rdquo;). Your exact location is never shown &mdash; only a rounded area is shared. Send a chat request, and chat only after both people accept. Inside that private chat, if someone asks, you can share a 5&ndash;10 second video with that person only &mdash; there is no public intro video.</p>
+<p class="note">See people near you with <b>approximate distance only</b> (like &ldquo;~2 km away&rdquo;). Your exact location is never shown &mdash; only a rounded area is shared. Send a chat request, and chat only after both people accept. Inside that private chat, if someone asks, you can share a 5&ndash;10 second video with that person only, or start a free live video call after both accept &mdash; there is no public intro video.</p>
 <div class="warn"><b>Safety first.</b> 18+ only. Never share your home address, phone, bank or ID details. If you meet, meet in a public place and tell a friend. Block or report anyone who makes you uncomfortable.</div>
 <label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ff18" type="checkbox" style="margin-top:4px"><span>I confirm I am 18 or older and I agree to show my approximate area (not exact location) to other signed-in Friend Finder users.</span></label>
 <div class="row"><label style="flex:1">Show people within
@@ -161,12 +165,26 @@ button.sec.ib,.qa button.sec{border:0}.card .pill.sec{border:1px solid var(--lin
 <p class="note" id="ffst">You are hidden until you tap Find nearby people.</p>
 <h3 style="margin:14px 0 6px">People near you</h3>
 <div id="fflist"><p class="note">No search yet.</p></div>
+<h3 style="margin:14px 0 6px">My friends</h3>
+<div id="fffriends"><p class="note">No friends yet. Open an accepted chat and tap Add friend.</p></div>
 <h3 style="margin:14px 0 6px">Chat requests</h3>
 <div id="ffreq"><p class="note">No requests yet.</p></div>
 <div id="ffchat" class="hide" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px">
 <b id="ffct"></b>
 <div id="ffmsgs" style="max-height:320px;overflow:auto;margin:8px 0"></div>
 <form id="ffcform" style="display:flex;gap:8px"><input id="ffcinput" type="text" maxlength="500" placeholder="Write a message&hellip;" autocomplete="off" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit"><button>Send</button></form>
+<div class="row"><button class="sec" id="ffaddfriend">&#128101; Add friend</button></div>
+<div class="row"><button id="ffcall">&#128249; Video call</button></div>
+<div id="ffcallbox" class="hide" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#000;color:#fff">
+<p id="ffcallst" style="margin:0 0 8px"></p>
+<div style="position:relative">
+<video id="ffremote" autoplay playsinline style="width:100%;max-height:420px;border-radius:12px;background:#111"></video>
+<video id="fflocal" autoplay playsinline muted style="position:absolute;right:8px;bottom:8px;width:28%;max-width:140px;border-radius:10px;background:#222;border:2px solid #fff"></video>
+</div>
+<div class="row" id="ffincoming"><button id="ffaccept">&#128249; Accept video call</button><button class="sec" id="ffdecline">Decline</button></div>
+<div class="row" id="ffcontrols"><button class="sec" id="ffmute">Mute</button><button class="sec" id="ffcamoff">Camera off</button><button class="red" id="ffendcall">End call</button></div>
+<p class="note" style="color:#ddd">Live video is phone-to-phone and free. Some networks or countries (for example parts of the UAE) block video calls, so a call may not connect there.</p>
+</div>
 <div class="row"><button class="sec" id="ffvideo">&#127909; Share video</button><label class="sec" style="flex:1;text-align:center;border:1px solid var(--blue);border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer">Upload video<input id="fffile" type="file" accept="video/mp4,video/webm,video/quicktime" class="hide"></label></div>
 <video id="ffprev" class="hide" controls playsinline style="width:100%;max-height:320px;border-radius:12px;background:#000"></video>
 <div class="row"><button id="ffsendvid" class="hide">Send video to this person</button><button class="sec hide" id="ffcancelvid">Cancel</button></div>
@@ -362,6 +380,187 @@ const ph='<div class="pin '+(u===uid?'me ':'')+(old?'old':'')+'">'+av(m)+'<span>
 if(!mk[u]){const mm=L.marker(ll,{icon:L.divIcon({className:'',iconSize:[44,44],iconAnchor:[22,22],html:ph})}).addTo(map);mm.on('click',()=>openCard(u));mk[u]={m:mm,c:L.circle(ll,{radius:l.acc||10,weight:1,color:'#003893',fillOpacity:.08}).addTo(map),h:ph}}else{mk[u].m.setLatLng(ll);if(mk[u].h!==ph){mk[u].h=ph;mk[u].m.setIcon(L.divIcon({className:'',iconSize:[44,44],iconAnchor:[22,22],html:ph}))}mk[u].c.setLatLng(ll).setRadius(l.acc||10)}}
 for(const u in mk)if(!seen[u]){mk[u].m.remove();mk[u].c.remove();delete mk[u]}
 if(!fitted&&pts.length){fitted=true;pts.length>1?map.fitBounds(pts,{padding:[50,50],maxZoom:17}):map.setView(pts[0],16)}}
+
+/* ---- live 1-to-1 video call (WebRTC, accepted chat only) ----
+   Signalling: finder/calls/$pair {caller,callee,callerName,status,offer,answer,ice,t}
+   Free public STUN only, no TURN: some strict networks will fail to connect. */
+const STUN={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+let pc=null,localStream=null,callPair=null,callOther=null,callRole=null,ringTimer=null,iceRef=null,pendingIce=[],incomingCall=null,callReady=false,localIceQ=[];
+const callWatchers={};
+
+let ringCtx=null,ringInt=null,vibInt=null,callNotif=null;
+function startRinging(name){
+ stopRinging();
+ try{
+  ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const beep=()=>{if(!ringCtx)return;const o=ringCtx.createOscillator(),g=ringCtx.createGain();
+   o.frequency.value=880;o.connect(g);g.connect(ringCtx.destination);
+   g.gain.setValueAtTime(0.15,ringCtx.currentTime);
+   g.gain.exponentialRampToValueAtTime(0.001,ringCtx.currentTime+0.7);
+   o.start();o.stop(ringCtx.currentTime+0.75)};
+  beep();ringInt=setInterval(beep,1600);
+ }catch(e){}
+ if(navigator.vibrate){navigator.vibrate([400,200,400,200,400]);vibInt=setInterval(()=>navigator.vibrate([400,200,400]),2000)}
+ $f('ffbannertext').textContent='📹 Incoming video call from '+(name||'your friend');
+ $f('ffcallbanner').classList.remove('hide');
+ if(window.Notification&&Notification.permission==='granted'){
+  try{callNotif=new Notification('Incoming video call',{body:(name||'Your friend')+' is calling you on Sathi Friend Finder',tag:'ff-call'})}catch(e){}
+ }
+}
+function stopRinging(){
+ clearInterval(ringInt);ringInt=null;clearInterval(vibInt);vibInt=null;
+ if(navigator.vibrate)navigator.vibrate(0);
+ if(ringCtx){try{ringCtx.close()}catch(e){}ringCtx=null}
+ if(callNotif){try{callNotif.close()}catch(e){}callNotif=null}
+ const b=$f('ffcallbanner');if(b)b.classList.add('hide');
+}
+function callStatus(t){$f('ffcallst').textContent=t}
+function showCallBox(incoming){
+ $f('ffcallbox').classList.remove('hide');
+ $f('ffincoming').classList.toggle('hide',!incoming);
+ $f('ffcontrols').classList.toggle('hide',!!incoming);
+}
+function cleanupCall(){
+ stopRinging();
+ clearTimeout(ringTimer);ringTimer=null;
+ if(iceRef){iceRef.off();iceRef=null}
+ if(pc){try{pc.close()}catch(e){}pc=null}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+ pendingIce=[];localIceQ=[];callReady=false;callPair=null;callOther=null;callRole=null;incomingCall=null;
+ ['fflocal','ffremote'].forEach(id=>{const v=$f(id);v.srcObject=null});
+ $f('ffcallbox').classList.add('hide');
+ $f('ffmute').textContent='Mute';$f('ffcamoff').textContent='Camera off';
+}
+async function endCall(notify){
+ const pair=callPair||(incomingCall&&incomingCall.pair);
+ cleanupCall();
+ if(notify&&pair&&signedIn()){try{await db.ref('finder/calls/'+pair+'/status').set('ended')}catch(e){}}
+}
+function attachIce(pair){
+ if(iceRef)iceRef.off();
+ iceRef=db.ref('finder/calls/'+pair+'/ice');
+ iceRef.on('child_added',async snap=>{
+  const c=snap.val();if(!c||c.from===uid||!c.candidate)return;
+  let cand;try{cand=JSON.parse(c.candidate)}catch(e){return}
+  if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(cand)}catch(e){}}
+  else pendingIce.push(cand);
+ });
+}
+async function flushIce(){
+ if(!pc||!pc.remoteDescription)return;
+ const q=pendingIce;pendingIce=[];
+ for(const cand of q){try{await pc.addIceCandidate(cand)}catch(e){}}
+}
+async function makePc(pair){
+ localStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:true});
+ $f('fflocal').srcObject=localStream;
+ pc=new RTCPeerConnection(STUN);
+ localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ pc.ontrack=e=>{if(e.streams&&e.streams[0])$f('ffremote').srcObject=e.streams[0]};
+ pc.onicecandidate=e=>{
+  if(!e.candidate||callPair!==pair)return;
+  const item={from:uid,candidate:JSON.stringify(e.candidate.toJSON()),t:firebase.database.ServerValue.TIMESTAMP};
+  if(callReady)db.ref('finder/calls/'+pair+'/ice').push(item).catch(()=>{});
+  else localIceQ.push(item);
+ };
+ pc.onconnectionstatechange=()=>{
+  if(!pc)return;
+  if(pc.connectionState==='connected')callStatus('Video call connected.');
+  else if(pc.connectionState==='failed'){toast('Video call could not connect. This network may block video calls.');endCall(true)}
+  else if(pc.connectionState==='disconnected')callStatus('Connection lost… trying to reconnect.');
+ };
+ attachIce(pair);
+}
+function watchCall(other){
+ if(!signedIn()||!other||other===uid||blocks[other])return;
+ const pair=pairId(uid,other);
+ if(callWatchers[pair])return;
+ const ref=db.ref('finder/calls/'+pair);callWatchers[pair]=ref;
+ ref.on('value',async snap=>{
+  const c=snap.val();if(!c)return;
+  if(blocks[c.caller]||blocks[c.callee])return;
+  if(c.status==='ringing'&&c.callee===uid&&!pc){
+   if(Date.now()-(c.t||0)>30000){try{await ref.child('status').set('ended')}catch(e){}return}
+   incomingCall={pair:pair,other:c.caller,offer:c.offer};
+   if(chatWith!==c.caller){chatWith=c.caller;$f('ffchat').classList.remove('hide');
+    $f('ffct').textContent='Chat with '+(c.callerName||'friend');}
+   showCallBox(true);
+   callStatus('Incoming video call from '+(c.callerName||'your friend')+'…');startRinging(c.callerName);
+   $f('ffcallbox').scrollIntoView({behavior:'smooth',block:'center'});
+   clearTimeout(ringTimer);
+   ringTimer=setTimeout(()=>{if(incomingCall&&incomingCall.pair===pair){cleanupCall();toast('Missed video call.')}},30000);
+  }
+  else if(c.status==='accepted'&&callRole==='caller'&&callPair===pair&&pc&&c.answer&&!pc.remoteDescription){
+   clearTimeout(ringTimer);
+   try{await pc.setRemoteDescription(c.answer);await flushIce();callStatus('Connecting…')}catch(e){toast('Video call could not connect.');endCall(true)}
+  }
+  else if(c.status==='declined'&&callPair===pair&&callRole==='caller'){toast('Video call declined.');cleanupCall()}
+  else if(c.status==='ended'&&(callPair===pair||(incomingCall&&incomingCall.pair===pair))){
+   if(pc)toast('Video call ended.');cleanupCall();
+  }
+ });
+}
+$f('ffcall').onclick=async()=>{
+ if(!chatWith)return toast('Open an accepted chat first, then tap Video call.');
+ if(!signedIn())return toast('Sign in with email or Google first.');
+ if(blocks[chatWith])return toast('You blocked this person.');
+ if(pc)return toast('A video call is already going.');
+ if(!(navigator.mediaDevices&&window.RTCPeerConnection))return toast('Video calling is not supported on this browser.');
+ if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
+ const other=chatWith,pair=pairId(uid,other);
+ callPair=pair;callOther=other;callRole='caller';watchCall(other);showCallBox(false);
+ callStatus('Calling… waiting for them to accept.');
+ try{
+  await makePc(pair);
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  try{await db.ref('finder/calls/'+pair).remove()}catch(e){}
+  await db.ref('finder/calls/'+pair).set({caller:uid,callee:other,callerName:(P.name||'').slice(0,40),
+   status:'ringing',offer:{type:offer.type,sdp:offer.sdp},t:firebase.database.ServerValue.TIMESTAMP});
+  callReady=true;localIceQ.forEach(it=>db.ref('finder/calls/'+pair+'/ice').push(it).catch(()=>{}));localIceQ=[];
+ }catch(e){cleanupCall();return toast('Video call could not start. Allow camera and microphone, and check Friend Finder rules are published.')}
+ clearTimeout(ringTimer);
+ ringTimer=setTimeout(async()=>{
+  if(callPair!==pair||callRole!=='caller')return;
+  try{const c=(await db.ref('finder/calls/'+pair).get()).val();
+   if(c&&c.status==='ringing'){await db.ref('finder/calls/'+pair+'/status').set('ended');toast('No answer. Video call ended.');cleanupCall()}}
+  catch(e){cleanupCall()}
+ },30000);
+};
+async function acceptCall(){
+ if(!incomingCall)return;
+ const pair=incomingCall.pair,other=incomingCall.other,offer=incomingCall.offer;
+ if(blocks[other]){cleanupCall();return toast('You blocked this person.')}
+ callPair=pair;callOther=other;callRole='callee';callReady=true;incomingCall=null;clearTimeout(ringTimer);
+ showCallBox(false);callStatus('Connecting…');
+ try{
+  await makePc(pair);
+  await pc.setRemoteDescription(offer);await flushIce();
+  const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+  await db.ref('finder/calls/'+pair).update({status:'accepted',answer:{type:answer.type,sdp:answer.sdp}});
+ }catch(e){cleanupCall();toast('Video call could not connect. Allow camera and microphone.')}
+};
+async function declineCall(){
+ const pair=incomingCall&&incomingCall.pair;cleanupCall();
+ if(pair){try{await db.ref('finder/calls/'+pair+'/status').set('declined')}catch(e){}}
+};
+$f('ffaccept').onclick=acceptCall;$f('ffbanneraccept').onclick=acceptCall;
+$f('ffdecline').onclick=declineCall;$f('ffbannerdecline').onclick=declineCall;
+$f('ffendcall').onclick=()=>endCall(true);
+$f('ffmute').onclick=()=>{
+ if(!localStream)return;const t=localStream.getAudioTracks()[0];if(!t)return;
+ t.enabled=!t.enabled;$f('ffmute').textContent=t.enabled?'Mute':'Unmute';
+};
+$f('ffcamoff').onclick=()=>{
+ if(!localStream)return;const t=localStream.getVideoTracks()[0];if(!t)return;
+ t.enabled=!t.enabled;$f('ffcamoff').textContent=t.enabled?'Camera off':'Camera on';
+};
+
+$f('ffaddfriend').onclick=async()=>{
+ if(!chatWith)return toast('Open an accepted chat first, then tap Add friend.');
+ if(!signedIn())return toast('Sign in with email or Google first.');
+ try{await db.ref('finder/friends/'+uid+'/'+chatWith).set(true);toast('Added to your friends.');watchCall(chatWith)}
+ catch(e){toast('Could not add friend. '+(e.message||e))}
+};
 document.addEventListener('click',async e=>{const t=e.target;
 if(t.dataset&&t.dataset.q!=null&&t.dataset.q!==''){sendMsg(QK[+t.dataset.q]);return}
 if(t.dataset&&t.dataset.cp){cardAction(t.dataset.cp);return}
@@ -395,7 +594,7 @@ $('hbM').onclick=()=>{if(!$('s-home').classList.contains('hide'))$('ep').click()
 (function(){
 const $f=id=>document.getElementById(id);
 const MAXV=3400000; /* data-URL chars, about 2.5 MB video */
-let myPos=null,visible=false,people={},blocks={},inbox={},chatWith=null,chatRef=null,pendingVideo=null,rec=null,listening=false;
+let myPos=null,visible=false,people={},blocks={},inbox={},friends={},chatWith=null,chatRef=null,pendingVideo=null,rec=null,listening=false;
 const signedIn=()=>!!(uid&&acct&&!acct.isAnonymous);
 const ready=()=>{if(!signedIn()){toast('Sign in with email or Google first. Friend Finder is not for anonymous users.');return false}
  if(!P||!P.ok||!P.name){toast('Finish your profile first (name and date of birth, 18+).');return false}
@@ -426,6 +625,18 @@ function renderPeople(){
   +'<div class="m"><b>'+esc(x.p.name||'Someone')+'</b><span>'+esc(x.p.bio||'')+'</span><span>'+approx(x.d)+' &middot; active '+ago(x.p.t)+'</span></div>'
   +'<div>'+btn+'</div></div>'}).join('');
 }
+
+function renderFriends(){
+ const box=$f('fffriends');if(!box)return;
+ const keys=Object.keys(friends).filter(u=>friends[u]&&!blocks[u]);
+ if(!keys.length){box.innerHTML='<p class="note">No friends yet. Open an accepted chat and tap Add friend.</p>';return}
+ const now=Date.now();
+ box.innerHTML=keys.map(u=>{const p=people[u]||{},on=!!(p.visible&&now-(p.t||0)<15*60*1000);
+  const nm=p.name||(inbox[u]||{}).name||'Friend';
+  return '<div class="person"><div class="av">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':esc(nm[0].toUpperCase()))+'</div>'
+  +'<div class="m"><b>'+esc(nm)+'</b><span>'+(on?'🟢 Online':'⚪ Offline')+'</span></div>'
+  +'<div><button data-ffchat="'+esc(u)+'">Chat / call</button> <button class="sec" data-ffunfriend="'+esc(u)+'">Remove</button></div></div>'}).join('');
+}
 function renderReqs(){
  const box=$f('ffreq'),keys=Object.keys(inbox).filter(u=>!blocks[u]);
  if(!keys.length){box.innerHTML='<p class="note">No requests yet.</p>';return}
@@ -436,11 +647,13 @@ function renderReqs(){
 }
 function listen(){
  if(listening||!signedIn())return;listening=true;
- db.ref('finder/presence').on('value',s=>{people=s.val()||{};renderPeople()},e=>setStatus('Nearby list could not load. '+(e.message||e)));
- db.ref('finder/blocks/'+uid).on('value',s=>{blocks=s.val()||{};renderPeople();renderReqs()});
- db.ref('finder/inbox/'+uid).on('value',s=>{inbox=s.val()||{};renderReqs();renderPeople()});
+ db.ref('finder/presence').on('value',s=>{people=s.val()||{};renderPeople();renderFriends()},e=>setStatus('Nearby list could not load. '+(e.message||e)));
+ db.ref('finder/blocks/'+uid).on('value',s=>{blocks=s.val()||{};renderPeople();renderReqs();renderFriends()});
+ db.ref('finder/friends/'+uid).on('value',s=>{friends=s.val()||{};renderFriends();Object.keys(friends).forEach(u=>watchCall(u))});
+ db.ref('finder/inbox/'+uid).on('value',s=>{inbox=s.val()||{};renderReqs();renderPeople();Object.keys(inbox).forEach(u=>{if(inbox[u].status==='accepted')watchCall(u)})});
  /* outgoing accepted requests appear under the other person's inbox; also watch own sent via chats meta is skipped: sender opens chat after accept by tapping person again (status read from their inbox is not visible), so sender checks pair meta */
 }
+setInterval(()=>{if(signedIn()&&!listening)listen()},2000);
 $f('ffrad').onchange=renderPeople;
 $f('ffgo').onclick=()=>{
  if(!ready())return;
@@ -534,6 +747,7 @@ async function openChat(other){
    ||'<p class="note">Say hello. Remember: meet in a public place if you meet in person.</p>';
   $f('ffmsgs').scrollTop=$f('ffmsgs').scrollHeight;
  },e=>toast('Chat could not open yet. The other person must accept first.'));
+ watchCall(other);
  $f('ffchat').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function sendChat(text,type){
@@ -552,7 +766,7 @@ $f('ffemail').onclick=()=>{
  if(!confirm('Share '+v+' with this person? They will be able to email you outside Sathi Khojak.'))return;
  sendChat(v,'email');
 };
-$f('ffclose').onclick=()=>{clearPendingVideo();chatWith=null;if(chatRef)chatRef.off();$f('ffchat').classList.add('hide')};
+$f('ffclose').onclick=()=>{endCall(true);clearPendingVideo();chatWith=null;if(chatRef)chatRef.off();$f('ffchat').classList.add('hide')};
 $f('ffblock').onclick=async()=>{
  if(!chatWith)return;
  if(!confirm('Block this person? They will disappear from your nearby list and requests.'))return;
@@ -566,7 +780,7 @@ $f('ffreport').onclick=async()=>{
   toast('Report sent. Thank you. You can also block this person.')}catch(e){toast('Report could not be sent. '+(e.message||e))}
 };
 document.addEventListener('click',async e=>{
- const t=e.target.closest?e.target.closest('[data-ffreq],[data-ffacc],[data-ffdec],[data-ffchat],[data-ffdelmsg]'):null;
+ const t=e.target.closest?e.target.closest('[data-ffreq],[data-ffacc],[data-ffdec],[data-ffchat],[data-ffdelmsg],[data-ffunfriend]'):null;
  if(!t||!ready())return;
  if(t.dataset.ffreq){
   const other=t.dataset.ffreq;
@@ -583,6 +797,10 @@ document.addEventListener('click',async e=>{
   try{await db.ref('finder/inbox/'+uid+'/'+t.dataset.ffdec+'/status').set('declined')}catch(err){toast('Could not decline. '+(err.message||err))}
  }
  if(t.dataset.ffchat)openChat(t.dataset.ffchat);
+ if(t.dataset.ffunfriend){
+  try{await db.ref('finder/friends/'+uid+'/'+t.dataset.ffunfriend).remove();toast('Friend removed.')}
+  catch(err){toast('Could not remove friend. '+(err.message||err))}
+ }
  if(t.dataset.ffdelmsg){
   if(!chatWith)return;
   if(!confirm('Delete your video message from this chat?'))return;
