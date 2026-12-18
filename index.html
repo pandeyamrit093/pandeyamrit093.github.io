@@ -35,10 +35,10 @@ button{font:inherit;cursor:pointer}
 #home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;padding:24px 16px;perspective:1600px;overflow:hidden;position:relative;isolation:isolate}
 #mess{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #go{position:relative}
-.book{--w:min(44vw,300px);position:relative;width:var(--w);height:calc(var(--w)*1.38);transform-style:preserve-3d;animation:shift 1.4s .5s ease forwards}
+.book{--w:min(44vw,300px);position:relative;width:var(--w);height:calc(var(--w)*1.38);transform-style:preserve-3d;transform:translateX(50%)}
 .page,.flip{position:absolute;inset:0}
 .page{background:var(--paper);color:var(--ink);border-radius:0 8px 8px 0;display:flex;flex-direction:column;justify-content:center;padding:9%;box-shadow:0 20px 40px #0006}
-.flip{transform-origin:left;transform-style:preserve-3d;animation:open 1.4s .5s ease forwards}
+.flip{transform-origin:left;transform-style:preserve-3d;transform:rotateY(-180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9%}
 .front{background:var(--cover);border-radius:0 8px 8px 0;font:800 clamp(1.2rem,5vw,2.4rem) Fraunces,Georgia,serif;color:#fff}
 .back{background:var(--paper);color:var(--ink);transform:rotateY(180deg);border-radius:8px 0 0 8px;border-right:2px solid #0002}
@@ -53,8 +53,8 @@ button{font:inherit;cursor:pointer}
 .page .line.offline{margin-top:.9em}
 .line.offline a{display:inline-block;background:var(--cover);color:#fff;font-weight:700;padding:.45em 1em;border-radius:99px;text-decoration:none;box-shadow:0 .2em .5em #0004}
 
-.line{clip-path:inset(0 100% 0 0);animation:write .8s steps(18) forwards;animation-delay:var(--d);margin:.35em 0;font-size:clamp(.75rem,2.6vw,1.05rem)}
-#go{background:var(--gold);color:var(--ink);border:0;border-radius:99px;padding:.8em 2.6em;font-weight:600;font-size:1.2rem;opacity:0;visibility:hidden;animation:show .5s 6.2s forwards}
+.line{clip-path:inset(0 0 0 0);margin:.35em 0;font-size:clamp(.75rem,2.6vw,1.05rem)}
+#home{cursor:pointer}#go{background:var(--gold);color:var(--ink);border:0;border-radius:99px;padding:.8em 2.6em;font-weight:600;font-size:1.2rem;opacity:1;visibility:visible}
 /* Large screens: the book and its writing scale with the window; phones keep their layout. */
 @media(min-width:800px) and (min-height:500px){
   .book{--w:min(32vw,48vh)}
@@ -105,9 +105,6 @@ button{font:inherit;cursor:pointer}
 #panel input[type=number]:not(#new-size){font-size:1.1em;min-height:44px;padding:6px 10px;border:2px solid #17262a;border-radius:10px;background:#fff;color:#17262a}
 #turn-row{display:block;margin:0 0 12px}
 #level-row{display:block;margin:0 0 12px}
-.tabs{display:none!important}/* top tabs removed: secondary pages live in the ⋮ side menu */
-.tabs a{color:var(--light);text-decoration:none;font-weight:600;padding:.5em 1.4em;border:1px solid var(--gold);border-radius:99px}
-.tabs a[aria-current]{background:var(--gold);color:var(--ink)}
 #place{margin-bottom:12px}#place label{display:inline-block;margin:8px 16px 0 0}#page{width:5em}#words{width:100%}
 #pad{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:3/1;background:#fff;border:2px dashed #667;border-radius:8px;touch-action:none}
 #sheet{position:relative;overflow:hidden;max-width:600px;border:1px solid #889;background:#fff;line-height:0}
@@ -140,25 +137,27 @@ button{font:inherit;cursor:pointer}
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PDF HunterR", "url": "https://pdfhunterr.com/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "description": "Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amrit Pandey"}, "featureList": ["Compress PDF", "Compress image", "Black and white PDF", "Resize image", "Convert image", "Rotate image", "Image to text", "JPG / Scanned PDF to Editable", "Merge PDF", "Split PDF", "Rotate pages", "Reorder pages", "Delete pages", "Crop PDF", "Page numbers", "Repair PDF", "Scan to PDF", "JPG to PDF", "Word to PDF", "Excel to PDF", "PowerPoint to PDF", "PDF to JPG", "PDF to Word", "PDF to Excel", "PDF to PowerPoint", "PDF to Markdown", "PDF to text", "Edit PDF", "Fill PDF form", "Sign PDF", "Redact PDF", "Add picture to PDF", "Watermark PDF", "Remove PDF info", "Protect PDF", "Unlock PDF"]}</script>
 </head>
 <body>
-<main id="home">
+<main id="home" hidden aria-label="PDF Hunter book cover. Tap anywhere to open tools">
   <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">PDF HunterR: free online PDF tools</h1>
   <svg id="mess" aria-hidden="true"></svg>
     <div class="book">
     <div class="page">
-      <p class="line step" style="--d:2.8s"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
-      <p class="line step" style="--d:3.5s"><span class="n">2</span><span>36 tools. Free. No sign-up.</span></p>
-      <p class="line step" style="--d:4.2s"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
-      <p class="line step" style="--d:4.9s"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
-      <p class="line offline" style="--d:5.6s"><a href="app.html">&#8595; Install the app to work offline</a></p>
+      <p class="line step"><span class="n">1</span><span>Your files <b>never leave your device.</b></span></p>
+      <p class="line step"><span class="n">2</span><span>36 tools. Free. No sign-up.</span></p>
+      <p class="line step"><span class="n">3</span><span>Merge. Edit. Sign. Convert. Compress.</span></p>
+      <p class="line step"><span class="n">4</span><span><strong>Hunt down every PDF problem.</strong></span></p>
+      <p class="line offline"><a href="app.html">&#8595; Install the app to work offline</a></p>
     </div>
     <div class="flip">
       <div class="face front">PDF</div>
-      <div class="face back"><svg class="blogo" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><h1 class="word line" style="--d:1.9s">PDF<br><b>Hunter</b><i class="rr" aria-label="capital R">R</i></h1></div>
+      <div class="face back"><svg class="blogo" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3h22l10 10v32H7z" fill="#fbfaf4"/><path d="M29 3v10h10" fill="#c9d6d3"/><rect x="11" y="9" width="12" height="4" rx="2" fill="#e4572e"/><circle cx="22" cy="28" r="10" fill="#ffc857" stroke="#e4572e" stroke-width="4"/><path d="M30 36l12 10" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/></svg><h1 class="word line">PDF<br><b>Hunter</b><i class="rr" aria-label="capital R">R</i></h1></div>
     </div>
   </div>
   <button id="go">Let's Go</button>
 </main>
-<section id="tools" hidden>
+<script>if(location.hash==="#book")document.getElementById("home").hidden=false;</script>
+<section id="tools">
+<script>if(location.hash==="#book")document.getElementById("tools").hidden=true;</script>
     <button class="link" id="home-btn">← Back to the book</button>
   <div id="pdf-view">
   <h1>What do you want to do?</h1>
@@ -235,7 +234,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218search2"></script>
+<script src="common.js?v=20261218fast"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -2500,7 +2499,11 @@ function torn(g){
 [[17,26],[83,31],[15,57],[84,62],[48,5],[52,95],[4,92],[96,93]].forEach(([x,y],i)=>(i%3?ball:torn)(place(x,y)));
 $('mess').style.opacity=.6;
 function route(){const book=location.hash==='#book';$('home').hidden=!book;$('tools').hidden=book;scrollTo(0,0)}
-$('go').onclick=()=>location.hash='tools';
+function goTools(){if(location.hash==='#tools')route();else location.hash='tools'}
+$('go').onclick=goTools;
+$('home').addEventListener('pointerdown',e=>{e.preventDefault();goTools()});
+$('home').addEventListener('click',e=>{e.preventDefault();goTools()},true);
+addEventListener('keydown',e=>{if(!$('home').hidden){e.preventDefault();goTools()}});
 $('home-btn').onclick=()=>location.hash='book';
 addEventListener('hashchange',route);route();
 // Link Finder can open one tool directly, e.g. index.html?tool=Merge+PDF#tools

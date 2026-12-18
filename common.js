@@ -136,7 +136,18 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   addHead('script', {src: 'ads.js', async: true});
   addHead('link', {rel: 'apple-touch-icon', href: 'apple-touch-icon.png'});
   addHead('meta', {name: 'theme-color', content: '#0b2529'});
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js?v=20261218search2').then(r => r.update()).catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloaded || sessionStorage.getItem('ph-sw-fast')) return;
+      swReloaded = true; sessionStorage.setItem('ph-sw-fast', '1'); location.reload();
+    });
+    navigator.serviceWorker.register('sw.js?v=20261218fast', {updateViaCache: 'none'}).then(r => {
+      const wake = w => { if (w) w.postMessage({type: 'SKIP_WAITING'}); };
+      wake(r.waiting); r.addEventListener('updatefound', () => wake(r.installing));
+      return r.update();
+    }).catch(() => {});
+  }
   let installEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
   const list = Object.entries(groups).map(([g, items]) => '<h3>' + g + '</h3>' +
@@ -259,7 +270,7 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
     n.textContent = text; n.hidden = false; clearTimeout(n.t); n.t = setTimeout(() => { n.hidden = true; }, 9000);
   }
   // Search button: finds a tool or page by name or by what it does.
-  const words = {'Redact PDF': 'blackout black out hide private censor email phone number remove sensitive secret', 'Black and white PDF': 'grey gray grayscale ink photocopy save ink', 'Add picture to PDF': 'logo stamp image photo insert put', 'Crop PDF': 'trim cut edges margins white border', 'Remove PDF info': 'metadata author title privacy clean hidden details', 'PDF to text': 'txt plain words extract copy', 'Rotate image': 'turn flip mirror photo picture', 'Image to text': 'ocr read words scan photo copy text screenshot', 'Delete pages': 'remove erase cut pages', 'Watermark PDF': 'stamp draft confidential text mark', 'Resize image': 'photo picture smaller bigger width height pixels', 'Convert image': 'photo picture jpg png webp change format', 'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About me': 'creator amrit'};
+  const words = {'Redact PDF': 'blackout black out hide private censor email phone number remove sensitive secret', 'Black and white PDF': 'grey gray grayscale ink photocopy save ink', 'Add picture to PDF': 'logo stamp image photo insert put', 'Crop PDF': 'trim cut edges margins white border', 'Remove PDF info': 'metadata author title privacy clean hidden details', 'PDF to text': 'txt plain words extract copy', 'Rotate image': 'turn flip mirror photo picture', 'Image to text': 'ocr read words scan photo copy text screenshot', 'Delete pages': 'remove erase cut pages', 'Watermark PDF': 'stamp draft confidential text mark', 'Resize image': 'photo picture smaller bigger width height pixels', 'Convert image': 'photo picture jpg png webp change format', 'Compress PDF': 'smaller reduce size shrink', 'Compress image': 'photo picture smaller reduce size jpg png', 'Merge PDF': 'join combine', 'Split PDF': 'separate extract delete pages', 'Rotate pages': 'turn', 'Reorder pages': 'organize organise sort move', 'Page numbers': 'number', 'Repair PDF': 'fix damaged broken', 'Scan to PDF': 'camera photo', 'JPG to PDF': 'image photo picture png', 'Word to PDF': 'doc docx', 'Excel to PDF': 'xlsx spreadsheet', 'PowerPoint to PDF': 'ppt pptx slides', 'PDF to JPG': 'image picture', 'PDF to Word': 'doc docx', 'PDF to Excel': 'xlsx spreadsheet table', 'PDF to PowerPoint': 'ppt slides', 'PDF to Markdown': 'md text', 'Edit PDF': 'change text write', 'Fill PDF form': 'application', 'Sign PDF': 'signature', 'Protect PDF': 'password lock', 'Unlock PDF': 'remove password', 'Home': 'start', 'Link Finder': 'website search', 'Nepal Links': 'nepali tv radio fm news newspaper podcast passport', 'App Downloads': 'apps', 'About': 'creator amrit about me'};
   const all = [...document.querySelectorAll('#menu a')].map(a => ({name: a.textContent, href: a.getAttribute('href'), key: (a.textContent + ' ' + (words[a.textContent] || '')).toLowerCase()}));
   const add = (name, href) => { const a = document.createElement('a'); a.textContent = name; a.href = href; $id('find-results').append(a); };
   const show = () => {
