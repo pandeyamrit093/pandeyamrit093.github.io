@@ -252,7 +252,7 @@ const live={
  'Excel to PDF':{accept:'.xlsx',help:'Turns each sheet of an .xlsx file into pages with a grid. Charts and pictures are left out, and text in the PDF cannot be selected. Check the result before using it.'},
  'PowerPoint to PDF':{accept:'.pptx',help:'Turns each slide of a .pptx file into a page, with text, pictures, simple shapes and tables. Charts, diagrams and effects are not shown, and the layout may differ. Text in the PDF cannot be selected.'},
  'Protect PDF':{accept:'.pdf',help:'Add a password needed to open the PDF. Keep the password safe, because it cannot be recovered.'},
- 'PDF to Word':{accept:'.pdf',help:'Copies text and pictures/logos into a Word file, keeping page order. Exact layout may differ. Scanned pages have no text to copy.'},
+ 'PDF to Word':{accept:'.pdf',help:'Keeps the exact page look, logo included, and the words stay editable on the page. Tap a line to change it. Scanned pages have no text to copy.'},
  'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
  'Edit PDF':{accept:'.pdf',help:'Click a line to change it: delete, type or select words. Each line is edited on its own and text does not move to the next line. A similar font is used. Old words are covered, not erased from the file, so do not use this to hide private information.'},
@@ -533,61 +533,35 @@ const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('scrip
 async function toWord(file){
   const prog=(pct,label)=>{const e=document.getElementById('msg');if(e)e.textContent='Working… '+Math.round(pct)+'% — '+label};prog(5,'loading');
   if(!window.docx)await addScript('https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js');
-  const pdf=await openPDF(file),children=[];let found=false;
+  const pdf=await openPDF(file),sections=[];let found=false;
   for(let i=1;i<=pdf.numPages;i++){
     prog(5+85*(i-1)/pdf.numPages,'page '+i+' of '+pdf.numPages);
     const page=await pdf.getPage(i),content=await page.getTextContent(),vp=page.getViewport({scale:1});
-    // Group text pieces into real lines by position, keeping font size.
     const rows=[];
-    for(const t of content.items.filter(t=>t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width,h:Math.abs(t.transform[3])||11})).sort((a,b)=>b.y-a.y||a.x-b.x)){
+    for(const t of content.items.filter(t=>t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width,h:Math.abs(t.transform[3])||11,bold:/bold/i.test(t.fontName||'')})).sort((a,b)=>b.y-a.y||a.x-b.x)){
       const row=rows.find(r=>Math.abs(r.y-t.y)<Math.max(2,t.h*.5));
       row?row.items.push(t):rows.push({y:t.y,items:[t]});
     }
     const lines=rows.map(r=>{
-      let s='',last;const h=Math.max(...r.items.map(t=>t.h));
+      let s='',last;const h=Math.max(...r.items.map(t=>t.h)),x=Math.min(...r.items.map(t=>t.x));
       for(const t of r.items.sort((a,b)=>a.x-b.x)){const gap=last?t.x-(last.x+last.w):0;s+=(last&&gap>t.h*.15?' ':'')+t.s;last=t}
-      return {s:s.replace(/[\x00-\x08\x0b-\x1f]/g,'').trim(),h,y:r.y,x:Math.min(...r.items.map(t=>t.x))};
+      return {s:s.replace(/[\x00-\x08\x0b-\x1f]/g,'').trim(),h,y:r.y,x,w:Math.max(...r.items.map(t=>t.x+t.w))-x,bold:r.items.some(t=>t.bold)};
     }).filter(l=>l.s);
     if(lines.length)found=true;
-    // Join wrapped lines into paragraphs; blank gap or bigger font starts a new one.
-    const pageItems=lines.map(l=>({s:l.s,h:l.h,y:l.y,x:l.x,pageH:vp.height,pageW:vp.width}));
-    try{const sc=2,cv=document.createElement('canvas');cv.width=vp.width*sc;cv.height=vp.height*sc;await page.render({canvasContext:cv.getContext('2d'),viewport:page.getViewport({scale:sc})}).promise;const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(bl)pageItems.unshift({exact:await bl.arrayBuffer(),y:1e9,x:0})}catch(e){}
-    // Extract pictures/logos so they appear in Word too, in page order.
-    try{
-      const ops=await page.getOperatorList(),OPS=pdfjsLib.OPS;let matrix=[1,0,0,1,0,0];const stack=[];
-      for(let k=0;k<ops.fnArray.length;k++){
-        const fn=ops.fnArray[k],args=ops.argsArray[k];
-        if(fn===OPS.save)stack.push(matrix.slice());
-        else if(fn===OPS.restore)matrix=stack.pop()||matrix;
-        else if(fn===OPS.transform){const m=args;matrix=[m[0]*matrix[0]+m[1]*matrix[2],m[0]*matrix[1]+m[1]*matrix[3],m[2]*matrix[0]+m[3]*matrix[2],m[2]*matrix[1]+m[3]*matrix[3],m[4]*matrix[0]+m[5]*matrix[2]+matrix[4],m[4]*matrix[1]+m[5]*matrix[3]+matrix[5]]}
-        else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
-          const img=fn===OPS.paintInlineImageXObject?args[0]:await Promise.race([new Promise(r=>{try{page.objs.get(args[0],r)}catch(e){r(null)}}),new Promise(r=>setTimeout(()=>r(null),2500))]);
-          if(img&&img.width>8&&img.height>8&&img.width*img.height<4000000){
-            const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const ctx=cv.getContext('2d'),id=ctx.createImageData(img.width,img.height);
-            const d=img.data,kind=img.kind;
-            for(let px=0,src=0;px<id.data.length;px+=4){
-              if(kind===1){const v=d[src>>3]>>(7-(src&7))&1?255:0;id.data[px]=id.data[px+1]=id.data[px+2]=v;id.data[px+3]=255;src++}
-              else if(kind===2){id.data[px]=d[src];id.data[px+1]=d[src+1];id.data[px+2]=d[src+2];id.data[px+3]=255;src+=3}
-              else{id.data[px]=d[src];id.data[px+1]=d[src+1];id.data[px+2]=d[src+2];id.data[px+3]=d[src+3];src+=4}
-            }
-            ctx.putImageData(id,0,0);
-            const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-            if(blob)pageItems.push({image:await blob.arrayBuffer(),y:matrix[5]+Math.abs(matrix[3]),x:matrix[4],pageH:vp.height,pageW:vp.width,iw:Math.abs(matrix[0]),ih:Math.abs(matrix[3]),w:Math.min(620,Math.max(40,Math.abs(matrix[0])*1.33)),h:Math.max(20,Math.abs(matrix[3])*1.33)});
-          }
-        }
-      }
-    }catch(e){}
-    pageItems.sort((a,b)=>b.y-a.y||a.x-b.x);children.push(...pageItems);
-    if(i<pdf.numPages)children.push({pageBreak:true});
+    const sc=2,cv=document.createElement('canvas');cv.width=vp.width*sc;cv.height=vp.height*sc;
+    await page.render({canvasContext:cv.getContext('2d'),viewport:page.getViewport({scale:sc})}).promise;
+    const bl=await new Promise(r=>cv.toBlob(r,'image/png')),img=await bl.arrayBuffer();
+    const children=[new docx.Paragraph({children:[new docx.ImageRun({data:img,type:'png',transformation:{width:Math.round(vp.width*4/3),height:Math.round(vp.height*4/3)},floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true}})]})];
+    for(const l of lines)children.push(new docx.Paragraph({
+      frame:{type:'absolute',width:Math.round((l.w+12)*20),height:Math.round(l.h*1.9*20),anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:docx.FrameWrapType.NONE,position:{x:Math.round((l.x-2)*20),y:Math.round((vp.height-l.y-l.h*1.35)*20)}},
+      spacing:{after:0,line:Math.round(l.h*1.7*20),lineRule:docx.LineRuleType.EXACTLY},
+      shading:{type:docx.ShadingType.CLEAR,color:'auto',fill:'FFFFFF'},
+      children:[new docx.TextRun({text:l.s+'   ',font:'Calibri',size:Math.round(l.h*2),bold:l.bold||l.h>=13})]}));
+    sections.push({properties:{page:{size:{width:Math.round(vp.width*20),height:Math.round(vp.height*20)},margin:{top:0,right:0,bottom:0,left:0}}},children});
   }
   if(!found)throw Error('No text found. This looks like a scanned PDF.');
-  prog(92,'making Word file');
-  const paras=children.map(c=>c.pageBreak?new docx.Paragraph({children:[new docx.PageBreak()]})
-    :c.exact?new docx.Paragraph({spacing:{after:200},children:[new docx.ImageRun({data:c.exact,type:'png',transformation:{width:794,height:1123}})]})
-    :c.image?new docx.Paragraph({children:[]})
-    :new docx.Paragraph({spacing:{after:60,line:300},indent:{left:Math.max(0,Math.round((c.x-72)*20))},children:[new docx.TextRun({text:c.s,font:'Calibri',size:Math.round(Math.max(20,Math.min(28,c.h*2))),bold:c.h>=13})]}));
-  const doc=new docx.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:0,right:0,bottom:0,left:0}}},children:paras}]});
-  prog(98,'almost done');offer(await docx.Packer.toBlob(doc),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  prog(98,'almost done');
+  offer(await docx.Packer.toBlob(new docx.Document({sections})),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 const xml=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const colName=n=>(n>=26?colName(Math.floor(n/26)-1):'')+String.fromCharCode(65+n%26);
