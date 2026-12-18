@@ -115,6 +115,18 @@ button{font:inherit;cursor:pointer}
 #sig{position:absolute;cursor:move;touch-action:none;user-select:none;outline:2px dashed #e4572e}
 #run{background:var(--cover);color:#fff;border:0;border-radius:99px;padding:.6em 1.8em;font-weight:600}
 #out a{display:block;color:#9c3012;font-weight:600;margin-top:8px}
+#smart{margin:14px 0 20px}
+#smart label{font-weight:700;display:block;margin-bottom:8px}
+#smart-row{display:flex;gap:8px;align-items:stretch}
+#smart-q{flex:1;min-width:0;font:inherit;font-size:1.15rem;padding:.85em 1em;border:3px solid var(--gold);border-radius:99px;background:#fff;color:var(--ink)}
+#smart-clear{flex:none;border:0;border-radius:99px;padding:0 1.2em;background:var(--gold);color:var(--ink);font-weight:700}
+#smart-hint{margin:8px 4px 0;opacity:.9}
+#smart-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+#smart-results:empty{margin:0}
+#smart-results .tool{outline:3px solid var(--gold)}
+#smart-none{margin-top:14px;background:var(--paper);color:var(--ink);border-radius:12px;padding:16px}
+#smart-none button{border:0;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:700;padding:.5em 1.1em;margin:4px 4px 0 0}
+@media(max-width:520px){#smart-q{font-size:1rem;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
   #tools .grid{grid-template-columns:repeat(4,1fr);gap:1em}
@@ -148,9 +160,16 @@ button{font:inherit;cursor:pointer}
 </main>
 <section id="tools" hidden>
     <button class="link" id="home-btn">← Back to the book</button>
-  <nav class="tabs"><a href="#tools" aria-current="page">PDF tools</a><a href="links.html">Link Finder</a><a href="guides.html">Guides</a><a href="panchanga.html">पञ्चाङ्ग पात्रो</a><a href="about.html">About me</a></nav>
   <div id="pdf-view">
   <h1>What do you want to do?</h1>
+  <div id="smart">
+    <label for="smart-q">Search 36 free tools</label>
+    <div id="smart-row"><input id="smart-q" type="search" autocomplete="off" placeholder="What do you want to do? e.g. I want to edit my PDF" aria-describedby="smart-hint smart-status"><button type="button" id="smart-clear" hidden>Clear</button></div>
+    <p id="smart-hint">Type in your own words: &ldquo;edit my ID card&rdquo;, &ldquo;make my PDF smaller&rdquo;, &ldquo;photo to PDF&rdquo;. More services are in the &#8942; menu at the top.</p>
+    <p id="smart-status" role="status" aria-live="polite"></p>
+    <div id="smart-results" aria-label="Best matching tools"></div>
+    <div id="smart-none" hidden><b>No tool matched that.</b> Try one of these:<br><button type="button" data-q="edit my PDF">Edit my PDF</button><button type="button" data-q="edit my ID card photo">Edit a photo / ID card</button><button type="button" data-q="make PDF smaller">Make PDF smaller</button><button type="button" data-q="combine PDFs">Combine PDFs</button></div>
+  </div>
   <div id="panel" hidden>
     <h2 id="name"></h2><p id="help"></p><p id="guide-link" style="margin:4px 0 10px"><a id="guide-a" href="guides.html" style="color:var(--gold,#ffc857);font-weight:600"></a></p>
     <input type="file" id="files">
@@ -214,6 +233,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Convert to PDF</h3><p style="margin:0"><a href="index.html?tool=Scan+to+PDF#tools" style="color:var(--gold)">Scan to PDF</a> &middot; <a href="index.html?tool=JPG+to+PDF#tools" style="color:var(--gold)">JPG to PDF</a> &middot; <a href="index.html?tool=Word+to+PDF#tools" style="color:var(--gold)">Word to PDF</a> &middot; <a href="index.html?tool=Excel+to+PDF#tools" style="color:var(--gold)">Excel to PDF</a> &middot; <a href="index.html?tool=PowerPoint+to+PDF#tools" style="color:var(--gold)">PowerPoint to PDF</a></p>
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Convert from PDF</h3><p style="margin:0"><a href="index.html?tool=PDF+to+JPG#tools" style="color:var(--gold)">PDF to JPG</a> &middot; <a href="index.html?tool=PDF+to+Word#tools" style="color:var(--gold)">PDF to Word</a> &middot; <a href="index.html?tool=PDF+to+Excel#tools" style="color:var(--gold)">PDF to Excel</a> &middot; <a href="index.html?tool=PDF+to+PowerPoint#tools" style="color:var(--gold)">PDF to PowerPoint</a> &middot; <a href="index.html?tool=PDF+to+Markdown#tools" style="color:var(--gold)">PDF to Markdown</a> &middot; <a href="index.html?tool=PDF+to+text#tools" style="color:var(--gold)">PDF to text</a></p>
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
+<p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
 <script src="common.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -313,10 +333,10 @@ const groups={
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown','PDF to text'],
  'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Redact PDF','Add picture to PDF','Watermark PDF','Remove PDF info','Protect PDF','Unlock PDF']};
 for(const [g,items] of Object.entries(groups)){
-  const h=document.createElement('h2');h.textContent=g;
-  const grid=document.createElement('div');grid.className='grid';
+  const h=document.createElement('h2');h.textContent=g;h.dataset.group=g;
+  const grid=document.createElement('div');grid.className='grid';grid.dataset.group=g;
   for(const t of items){
-    const b=document.createElement('button');b.className='tool';b.innerHTML=icon(t);b.append(t);
+    const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
     const s=document.createElement('small');s.textContent=live[t]?'Ready to use':'Coming soon';b.append(s);
     b.disabled=!live[t];b.onclick=()=>pick(t);grid.append(b);
   }
@@ -2338,6 +2358,124 @@ $('run').onclick=async()=>{
   }catch(e){$('msg').textContent='Could not create the file. '+e.message}
   finally{$('run').disabled=false;$('files').disabled=false;document.querySelectorAll('.tool').forEach(b=>b.disabled=false)}
 };
+
+// Smart search: type what you want to do, in your own words.
+const SYN={
+'Compress PDF':'make pdf smaller reduce shrink file size too big compress',
+'Compress image':'make photo picture image smaller reduce shrink jpg png size',
+'Black and white PDF':'grey gray grayscale photocopy save ink black white',
+'Resize image':'photo picture image bigger smaller width height pixels dimension',
+'Convert image':'change photo picture format jpg png webp convert',
+'Rotate image':'turn flip mirror photo picture image sideways upside down',
+'Image to text':'ocr read words text from photo image screenshot scan copy extract',
+'JPG / Scanned PDF to Editable':'edit id card identity card photo scan scanned image jpg picture change words editable ocr document',
+'Merge PDF':'combine join put together two pdfs one file merge',
+'Split PDF':'separate extract keep some pages take pages out split divide',
+'Rotate pages':'turn pdf pages sideways upside down rotate',
+'Reorder pages':'move sort organise organize change page order rearrange',
+'Delete pages':'remove erase cut delete pages from pdf',
+'Crop PDF':'trim cut edges margins white border crop',
+'Page numbers':'add number pages numbering',
+'Repair PDF':'fix damaged broken corrupt repair recover',
+'Scan to PDF':'camera scan document paper photo to pdf scanner',
+'JPG to PDF':'photo picture image jpg png to pdf make pdf from photos',
+'Word to PDF':'word doc docx document to pdf convert',
+'Excel to PDF':'excel xlsx spreadsheet sheet to pdf convert',
+'PowerPoint to PDF':'powerpoint ppt pptx slides presentation to pdf convert',
+'PDF to JPG':'pdf to photo picture image jpg png convert pages photos',
+'PDF to Word':'pdf to word doc docx editable document convert',
+'PDF to Excel':'pdf to excel xlsx spreadsheet table numbers convert',
+'PDF to PowerPoint':'pdf to powerpoint ppt slides presentation convert',
+'PDF to Markdown':'pdf to markdown md text convert',
+'PDF to text':'pdf to text txt plain words extract copy',
+'Edit PDF':'edit change write fix words text in pdf editor',
+'Fill PDF form':'fill form application boxes fields complete',
+'Sign PDF':'sign signature autograph sign document',
+'Redact PDF':'hide black out censor private secret email phone number remove sensitive',
+'Add picture to PDF':'add insert put logo stamp photo picture image into pdf',
+'Watermark PDF':'watermark stamp draft confidential word across pages',
+'Remove PDF info':'remove metadata author title hidden info privacy clean properties',
+'Protect PDF':'add password lock protect secure pdf',
+'Unlock PDF':'remove password unlock open locked pdf'};
+const norm=q=>q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function smartRank(raw){
+  const q=' '+norm(raw)+' '; if(!q.trim())return[];
+  const has=(...ws)=>ws.some(w=>q.includes(' '+w+' ')||q.includes(' '+w+'s '));
+  const score={};const add=(t,n)=>score[t]=(score[t]||0)+n;
+  const edit=has('edit','change','fix','write on','modify');
+  const photo=has('photo','image','jpg','png','picture','scan','scanned','screenshot','card','id');
+  if(edit&&photo)add('JPG / Scanned PDF to Editable',200);
+  if(edit&&has('pdf')&&!photo)add('Edit PDF',200);
+  if(has('smaller','shrink','reduce','too big','compress'))add(has('photo','image','jpg','png','picture')&&!has('pdf')?'Compress image':'Compress PDF',180);
+  if(has('combine','join','together','merge'))add('Merge PDF',180);
+  if(has('separate','split','divide','extract pages','keep only'))add('Split PDF',180);
+  if(has('sign','signature'))add('Sign PDF',180);
+  if(has('camera','scanner')||(has('scan')&&!edit))add('Scan to PDF',170);
+  if(has('photo to pdf','image to pdf','jpg to pdf','picture to pdf','photos to pdf'))add('JPG to PDF',190);
+  if(has('pdf to photo','pdf to jpg','pdf to image','pdf to picture','pages as photos'))add('PDF to JPG',190);
+  if(has('password'))add(has('remove','unlock','open','forgot','take off')?'Unlock PDF':'Protect PDF',190);
+  if(has('unlock','locked'))add('Unlock PDF',180);
+  if(has('delete pages','remove pages','erase pages','cut pages'))add('Delete pages',190);
+  if(has('rotate','turn','sideways','upside down'))add(photo&&!has('pdf')?'Rotate image':'Rotate pages',170);
+  if(has('watermark','draft','confidential'))add('Watermark PDF',180);
+  if(has('fill','form','application'))add('Fill PDF form',170);
+  if(has('ocr','text from','words from','read the text','copy text'))add(edit?'JPG / Scanned PDF to Editable':'Image to text',180);
+  if(has('word','doc','docx'))add(has('pdf to word','into word','to word','editable word')?'PDF to Word':'Word to PDF',170);
+  if(has('excel','xlsx','spreadsheet','table'))add(has('pdf to excel','into excel','to excel')?'PDF to Excel':'Excel to PDF',170);
+  if(has('powerpoint','ppt','slides','presentation'))add(has('pdf to powerpoint','into slides','to slides')?'PDF to PowerPoint':'PowerPoint to PDF',170);
+  if(has('markdown'))add('PDF to Markdown',180);
+  if(has('page numbers','number the pages','numbering'))add('Page numbers',180);
+  if(has('black and white','grey','gray','photocopy'))add('Black and white PDF',170);
+  if(has('crop','trim','edges','margins'))add('Crop PDF',170);
+  if(has('repair','damaged','broken','corrupt'))add('Repair PDF',170);
+  if(has('reorder','rearrange','page order','move pages'))add('Reorder pages',180);
+  if(has('redact','hide','black out','censor','private'))add('Redact PDF',170);
+  if(has('logo','stamp')&&has('add','put','insert'))add('Add picture to PDF',170);
+  if(has('metadata','author','hidden info','remove info'))add('Remove PDF info',170);
+  if(has('resize','width','height','pixels'))add('Resize image',170);
+  if(has('convert image','change format','png to jpg','jpg to png','webp'))add('Convert image',170);
+  const stop=new Set('i want to my the a an please can you me make do for of in on and or is it this that with from into'.split(' '));
+  const words=q.trim().split(' ').filter(w=>w&&!stop.has(w));
+  for(const t of Object.keys(live)){
+    const name=norm(t), syn=SYN[t]||'', help=norm(live[t].help||'');
+    if(q.includes(name))add(t,120);
+    for(const w of words){
+      if(name.split(' ').includes(w))add(t,25);
+      else if(syn.split(' ').includes(w))add(t,14);
+      else if(help.includes(w))add(t,3);
+      else if(w.length>3&&name.includes(w))add(t,10);
+    }
+  }
+  return Object.entries(score).filter(([,n])=>n>=14).sort((a,b)=>b[1]-a[1]).map(([t])=>t);
+}
+function smartSearch(){
+  const q=$('smart-q').value, box=$('smart-results');
+  $('smart-clear').hidden=!q;
+  const hits=q.trim()?smartRank(q):[];
+  box.textContent='';$('smart-none').hidden=!(q.trim()&&!hits.length);
+  $('smart-status').textContent=q.trim()?(hits.length?'Best match: '+hits[0]+(hits.length>1?'. '+hits.length+' tools match.':''):'No matching tool.'):'';
+  for(const t of hits.slice(0,6)){
+    const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
+    const s=document.createElement('small');s.textContent=live[t].help.split('.')[0]+'.';b.append(s);
+    b.onclick=()=>pick(t);box.append(b);
+  }
+  const show=new Set(hits);
+  document.querySelectorAll('#list .tool').forEach(b=>b.hidden=!!q.trim()&&hits.length&&!show.has(b.dataset.tool));
+  document.querySelectorAll('#list [data-group]').forEach(el=>{
+    if(el.tagName==='H2'||el.classList.contains('grid')){
+      const any=[...document.querySelectorAll('#list .grid[data-group="'+el.dataset.group+'"] .tool')].some(b=>!b.hidden);
+      el.hidden=!!q.trim()&&hits.length&&!any;
+    }
+  });
+}
+$('smart-q').addEventListener('input',smartSearch);
+$('smart-q').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const f=$('smart-results').querySelector('.tool');if(f)f.click()}
+  if(e.key==='Escape'){$('smart-q').value='';smartSearch()}
+  if(e.key==='ArrowDown'){const f=$('smart-results').querySelector('.tool');if(f){e.preventDefault();f.focus()}}
+});
+$('smart-clear').onclick=()=>{$('smart-q').value='';smartSearch();$('smart-q').focus()};
+document.querySelectorAll('#smart-none button').forEach(b=>b.onclick=()=>{$('smart-q').value=b.dataset.q;smartSearch()});
 // Background: crumpled balls and torn, scribbled sheets. Fixed seed keeps the layout stable.
 let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 function shape(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
@@ -2361,13 +2499,13 @@ function torn(g){
 [[8,10],[27,5],[72,7],[92,15],[5,42],[95,48],[11,75],[89,78],[30,93],[68,92]].forEach(([x,y],i)=>(i%2?torn:ball)(place(x,y)));
 [[17,26],[83,31],[15,57],[84,62],[48,5],[52,95],[4,92],[96,93]].forEach(([x,y],i)=>(i%3?ball:torn)(place(x,y)));
 $('mess').style.opacity=.6;
-function route(){const t=location.hash==='#tools';$('home').hidden=t;$('tools').hidden=!t;scrollTo(0,0)}
+function route(){const book=location.hash==='#book';$('home').hidden=!book;$('tools').hidden=book;scrollTo(0,0)}
 $('go').onclick=()=>location.hash='tools';
-$('home-btn').onclick=()=>location.hash='';
+$('home-btn').onclick=()=>location.hash='book';
 addEventListener('hashchange',route);route();
 // Link Finder can open one tool directly, e.g. index.html?tool=Merge+PDF#tools
 const wanted=new URLSearchParams(location.search).get('tool');
-if(location.hash==='#tools'&&Object.hasOwn(live,wanted))pick(wanted);
+if(location.hash!=='#book'&&Object.hasOwn(live,wanted))pick(wanted);
 </script>
 </body>
 </html>
