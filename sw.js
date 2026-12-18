@@ -1,6 +1,6 @@
 // PDF Hunter app: newest homepage first online, saved tools available offline.
-const CACHE = 'pdf-hunter-v25-wiz';
-const FILES = ['./', 'index.html', 'help.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'patro.html', 'panchanga.html', 'patro.webmanifest', 'patro-icon-192.png', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js?v=20261218wiz1'];
+const CACHE = 'pdf-hunter-v26-ne';
+const FILES = ['./', 'index.html', 'help.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'patro.html', 'panchanga.html', 'patro.webmanifest', 'patro-icon-192.png', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js?v=20261218ne1'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/pdf.min.mjs',

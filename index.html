@@ -179,6 +179,11 @@ button{font:inherit;cursor:pointer}
 .wz-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wz-nav button{border:2px solid #0b2529;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.5em 1.1em;min-height:44px}
 @media(max-width:520px){#wiz-open{gap:10px;padding:12px}#wiz-open strong{font-size:1rem}#wiz-open small{font-size:.9rem}#wiz-open .wz-go{padding:.45em .8em;font-size:.92rem}.wz-opts,.wz-results{grid-template-columns:1fr}}
+#lang-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#lang-row h1{margin:0}
+#lang-toggle{display:flex;flex:none;border:2px solid var(--gold);border-radius:99px;overflow:hidden;background:#0b2529}
+#lang-toggle button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:.5em 1em;min-height:44px}
+#lang-toggle button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 @media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}#hunter-help{gap:10px;padding:12px}#hunter-help strong{font-size:1rem}#hunter-help small{font-size:.9rem}#hunter-help .hh-go{padding:.45em .8em;font-size:.92rem}}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
@@ -216,9 +221,9 @@ button{font:inherit;cursor:pointer}
 <script>if(location.hash==="#book")document.getElementById("tools").hidden=true;</script>
     <button class="link" id="home-btn">← Back to the book</button>
   <div id="pdf-view">
-  <h1>What do you want to do?</h1>
+  <div id="lang-row"><h1 id="main-title">What do you want to do?</h1><div id="lang-toggle" role="group" aria-label="Language / भाषा"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-ne" aria-pressed="false">नेपाली</button></div></div>
   <div id="smart" style="display:block;width:100%">
-    <label for="smart-q">Search 36 free tools</label>
+    <label for="smart-q" id="smart-label">Search 36 free tools</label>
     <div id="smart-row"><input id="smart-q" type="search" style="display:block;width:100%;min-height:58px" autocomplete="off" placeholder="What do you want to do? e.g. I want to edit my PDF" aria-describedby="smart-hint smart-status"><button type="button" id="smart-clear" hidden>Clear</button></div>
     <p id="smart-hint">Type in your own words: &ldquo;edit my ID card&rdquo;, &ldquo;make my PDF smaller&rdquo;, &ldquo;photo to PDF&rdquo; &mdash; or type &ldquo;need help&rdquo; to chat with other users. You can also <b>drop a file anywhere</b> on this page, or paste one (Ctrl+V), and we will suggest the right tool. More services are in the &#8942; menu at the top.</p>
     <p id="smart-status" role="status" aria-live="polite"></p>
@@ -247,11 +252,11 @@ button{font:inherit;cursor:pointer}
   </a>
   <div id="quick" hidden>
     <div class="quick-row" id="quick-favs" hidden>
-      <div class="quick-head"><h2>&#11088; Favourites</h2><button type="button" class="quick-clear" id="clear-favs" aria-label="Clear all favourite tools">Clear</button></div>
+      <div class="quick-head"><h2 id="fav-title">&#11088; Favourites</h2><button type="button" class="quick-clear" id="clear-favs" aria-label="Clear all favourite tools">Clear</button></div>
       <div class="chips" id="fav-chips"></div>
     </div>
     <div class="quick-row" id="quick-recents" hidden>
-      <div class="quick-head"><h2>&#128339; Recent</h2><button type="button" class="quick-clear" id="clear-recents" aria-label="Clear recent tools">Clear</button></div>
+      <div class="quick-head"><h2 id="recent-title">&#128339; Recent</h2><button type="button" class="quick-clear" id="clear-recents" aria-label="Clear recent tools">Clear</button></div>
       <div class="chips" id="recent-chips"></div>
     </div>
   </div>
@@ -314,7 +319,7 @@ button{font:inherit;cursor:pointer}
   <div id="list"></div>
   </div>
 </section>
-<div id="drop-overlay" hidden aria-hidden="true"><div class="drop-box"><b>&#128229; Drop your file</b><span>We will suggest the right tool. Your file stays on your device &mdash; nothing is uploaded.</span></div></div>
+<div id="drop-overlay" hidden aria-hidden="true"><div class="drop-box"><b id="drop-title">&#128229; Drop your file</b><span id="drop-note">We will suggest the right tool. Your file stays on your device &mdash; nothing is uploaded.</span></div></div>
 <section id="seo" style="max-width:960px;margin:0 auto;padding:32px 16px 8px;color:var(--light);font-size:.95rem;line-height:1.6">
 <h2 style="font-size:1.3rem">Free online PDF tools: edit, merge, compress, sign and convert</h2>
 <p>PDF HunterR is a free PDF editor and converter that works in your browser. You can edit PDF text, merge and split PDF files, compress PDF and images, sign PDF, fill forms, add page numbers or a watermark, hide private details, and turn Word, Excel, PowerPoint and JPG into PDF. Scan documents with your phone camera. Stuck? Chat anonymously in Hunter Help and ask other users for help with your PDF job, with screenshots step by step. There is no sign-up, and your files never leave your device. It is made in New Zealand by Amrit Pandey.</p>
@@ -326,7 +331,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="help.html" style="color:var(--gold)">Hunter Help</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218wiz1"></script>
+<script src="common.js?v=20261218ne1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -423,16 +428,151 @@ const groups={
  'Convert to PDF':['Scan to PDF','JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown','PDF to text'],
  'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Redact PDF','Add picture to PDF','Watermark PDF','Remove PDF info','Protect PDF','Unlock PDF']};
+
+// Language: English / Nepali homepage UI. Tool keys stay English internally.
+let lang='en';try{if(localStorage.getItem('ph-lang')==='ne')lang='ne'}catch(e){}
+const NE_TOOLS={
+ 'Compress PDF':['PDF सानो बनाउने','PDF फाइल सानो बनाउनुहोस्, पठाउन सजिलो हुन्छ।'],
+ 'Compress image':['तस्बिर सानो बनाउने','तस्बिरको फाइल सानो बनाउनुहोस्।'],
+ 'Black and white PDF':['कालो-सेतो PDF','पाना खैरो वा कालो-सेतो बनाउनुहोस्, मसी बचत हुन्छ।'],
+ 'Resize image':['तस्बिरको नाप बदल्ने','तस्बिर ठूलो वा सानो बनाउनुहोस्।'],
+ 'Convert image':['तस्बिरको प्रकार बदल्ने','तस्बिर JPG, PNG वा WebP मा बदल्नुहोस्।'],
+ 'Rotate image':['तस्बिर घुमाउने','तस्बिर घुमाउनुहोस् वा उल्टाउनुहोस्।'],
+ 'Image to text':['तस्बिरबाट शब्द निकाल्ने','फोटो वा स्क्यानका अंग्रेजी शब्द पढेर दिन्छ।'],
+ 'JPG / Scanned PDF to Editable':['फोटो / स्क्यान सम्पादनयोग्य बनाउने','ID कार्ड वा स्क्यानका शब्द बदल्न मिल्ने बनाउनुहोस्।'],
+ 'Merge PDF':['PDF जोड्ने','दुई वा बढी PDF एउटै फाइल बनाउनुहोस्।'],
+ 'Split PDF':['PDF छुट्याउने','चाहिने पाना मात्र राख्नुहोस्।'],
+ 'Rotate pages':['पाना घुमाउने','PDF का पाना सही दिशामा घुमाउनुहोस्।'],
+ 'Reorder pages':['पानाको क्रम बदल्ने','पानाहरू नयाँ क्रममा राख्नुहोस्।'],
+ 'Delete pages':['पाना हटाउने','नचाहिने पाना हटाउनुहोस्।'],
+ 'Crop PDF':['PDF को किनारा काट्ने','पानाको खाली किनारा काट्नुहोस्।'],
+ 'Page numbers':['पाना नम्बर हाल्ने','हरेक पानामा नम्बर लेख्नुहोस्।'],
+ 'Repair PDF':['बिग्रिएको PDF मर्मत गर्ने','बिग्रिएको PDF खोल्ने प्रयास गर्छ।'],
+ 'Scan to PDF':['स्क्यान गरेर PDF बनाउने','क्यामेराले कागजको फोटो खिचेर PDF बनाउनुहोस्।'],
+ 'JPG to PDF':['फोटोबाट PDF बनाउने','हरेक फोटो PDF को एउटा पाना हुन्छ।'],
+ 'Word to PDF':['Word बाट PDF बनाउने','Word फाइललाई PDF बनाउनुहोस्।'],
+ 'Excel to PDF':['Excel बाट PDF बनाउने','Excel तालिकालाई PDF बनाउनुहोस्।'],
+ 'PowerPoint to PDF':['PowerPoint बाट PDF बनाउने','स्लाइडहरूलाई PDF बनाउनुहोस्।'],
+ 'PDF to JPG':['PDF बाट फोटो बनाउने','हरेक पानाको एउटा तस्बिर पाउनुहोस्।'],
+ 'PDF to Word':['PDF बाट Word बनाउने','उस्तै देखिने, शब्द बदल्न मिल्ने Word फाइल।'],
+ 'PDF to Excel':['PDF बाट Excel बनाउने','तालिका Excel मा बदल्नुहोस्।'],
+ 'PDF to PowerPoint':['PDF बाट PowerPoint बनाउने','हरेक पाना एउटा स्लाइड हुन्छ।'],
+ 'PDF to Markdown':['PDF बाट Markdown बनाउने','शब्द Markdown फाइलमा बचत गर्नुहोस्।'],
+ 'PDF to text':['PDF बाट शब्द निकाल्ने','PDF का शब्द साधारण .txt फाइलमा।'],
+ 'Edit PDF':['PDF सम्पादन गर्ने','पानाको लाइन छोएर शब्द बदल्नुहोस्।'],
+ 'Fill PDF form':['PDF फारम भर्ने','फारमका कोठाहरू भर्नुहोस्।'],
+ 'Sign PDF':['PDF मा हस्ताक्षर गर्ने','हस्ताक्षर कोरेर सही ठाउँमा राख्नुहोस्।'],
+ 'Redact PDF':['गोप्य कुरा लुकाउने','इमेल, फोन, ID नम्बर कालो बाकसले छोप्नुहोस्।'],
+ 'Add picture to PDF':['PDF मा तस्बिर हाल्ने','लोगो, छाप वा फोटो हाल्नुहोस्।'],
+ 'Watermark PDF':['PDF मा छाप-शब्द हाल्ने','DRAFT जस्तो शब्द हरेक पानामा लेख्नुहोस्।'],
+ 'Remove PDF info':['PDF को लुकेको जानकारी हटाउने','लेखक, शीर्षक, मिति जस्ता लुकेका विवरण हटाउनुहोस्।'],
+ 'Protect PDF':['PDF मा पासवर्ड हाल्ने','खोल्न पासवर्ड चाहिने बनाउनुहोस्।'],
+ 'Unlock PDF':['PDF को पासवर्ड हटाउने','आफ्नो PDF को पासवर्ड हटाउनुहोस्।']};
+const NE_GROUPS={'Compress':'सानो बनाउने','Image tools':'तस्बिरका उपकरण','Organise':'मिलाउने','Convert to PDF':'PDF बनाउने','Convert from PDF':'PDF बाट बदल्ने','Edit and secure':'सम्पादन र सुरक्षा'};
+const tName=t=>lang==='ne'&&NE_TOOLS[t]?NE_TOOLS[t][0]:t;
+const tDesc=t=>lang==='ne'&&NE_TOOLS[t]?NE_TOOLS[t][1]:(live[t]?live[t].help:'');
+const UI={
+ en:{back:'\u2190 Back to the book',title:'What do you want to do?',label:'Search 36 free tools',ph:'What do you want to do? e.g. I want to edit my PDF',clear:'Clear',
+  hint:'Type in your own words: \u201Cedit my ID card\u201D, \u201Cmake my PDF smaller\u201D, \u201Cphoto to PDF\u201D \u2014 or type \u201Cneed help\u201D to chat with other users. You can also <b>drop a file anywhere</b> on this page, or paste one (Ctrl+V), and we will suggest the right tool. More services are in the \u22EE menu at the top.',
+  none:'<b>No tool matched that.</b> Try one of these:<br>',noneBtns:['Edit my PDF','Edit a photo / ID card','Make PDF smaller','Combine PDFs'],
+  wizT:'Not sure which tool? Answer 2\u20133 taps',wizS:'Tell us what you have and what you want \u2014 we pick the tool for you. No sign-up.',wizGo:'Start \u2192',
+  hhT:'Hunter Help \u2014 chat anonymously, get help with your PDF',hhS:'Ask other users, share screenshots step by step. No sign-up, nickname only.',hhGo:'Chat now \u2192',
+  fav:'\u2B50 Favourites',recent:'\u{1F553} Recent',ready:'Ready to use',best:'\u2B50 Best match. ',also:'Also try: ',
+  run:'Create file',runEdit:'Save edited PDF',guide:'\u{1F4D6} Read the guide: ',
+  dropT:'\u{1F4E5} Drop your file',dropN:'We will suggest the right tool. Your file stays on your device \u2014 nothing is uploaded.',
+  wizBack:'\u2190 Back',wizRestart:'\u21BB Start again',bestTool:'Best tool for you',tapTool:'Tap a tool to open it.',step:(a)=>'Step '+a+' of about 3',
+  hhCard:'Chat anonymously and get help with your PDF. No sign-up, nickname only.',
+  pass:'Password',pass2:'Type the password again'},
+ ne:{back:'\u2190 किताबमा फर्कनुहोस्',title:'तपाईं के गर्न चाहनुहुन्छ?',label:'३६ वटा निःशुल्क उपकरण खोज्नुहोस्',ph:'तपाईं के गर्न चाहनुहुन्छ? जस्तै: मेरो PDF सम्पादन गर्नु छ',clear:'मेटाउनुहोस्',
+  hint:'आफ्नै शब्दमा लेख्नुहोस्: \u201Cमेरो ID कार्ड सम्पादन\u201D, \u201CPDF सानो बनाउने\u201D, \u201Cफोटोबाट PDF\u201D \u2014 वा अरूसँग च्याट गर्न \u201Cमद्दत चाहियो\u201D लेख्नुहोस्। तपाईं यो पेजमा <b>जहाँ पनि फाइल छोड्न</b> वा टाँस्न (Ctrl+V) सक्नुहुन्छ, हामी सही उपकरण सुझाउँछौं। थप सेवाहरू माथिको \u22EE मेनुमा छन्।',
+  none:'<b>कुनै उपकरण मिलेन।</b> यीमध्ये एउटा प्रयास गर्नुहोस्:<br>',noneBtns:['मेरो PDF सम्पादन','फोटो / ID कार्ड सम्पादन','PDF सानो बनाउने','PDF जोड्ने'],
+  wizT:'कुन उपकरण हो थाहा छैन? २–३ पटक छान्नुहोस्',wizS:'तपाईंसँग के छ र के चाहनुहुन्छ भन्नुहोस् \u2014 हामी उपकरण छानिदिन्छौं। साइन-अप चाहिँदैन।',wizGo:'सुरु गर्नुहोस् \u2192',
+  hhT:'Hunter Help \u2014 नाम नदिई च्याट गर्नुहोस्, PDF मा मद्दत पाउनुहोस्',hhS:'अरू प्रयोगकर्तालाई सोध्नुहोस्, स्क्रिनसट चरण-चरणमा पठाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',hhGo:'अहिले च्याट गर्नुहोस् \u2192',
+  fav:'\u2B50 मनपर्ने',recent:'\u{1F553} भर्खर प्रयोग गरेका',ready:'प्रयोग गर्न तयार छ',best:'\u2B50 सबैभन्दा मिल्ने। ',also:'यो पनि हेर्नुहोस्: ',
+  run:'फाइल बनाउनुहोस्',runEdit:'सम्पादन गरेको PDF बचत गर्नुहोस्',guide:'\u{1F4D6} गाइड पढ्नुहोस्: ',
+  dropT:'\u{1F4E5} फाइल यहाँ छोड्नुहोस्',dropN:'हामी सही उपकरण सुझाउँछौं। तपाईंको फाइल तपाईंको फोनमै रहन्छ \u2014 केही अपलोड हुँदैन।',
+  wizBack:'\u2190 पछाडि',wizRestart:'\u21BB फेरि सुरु गर्नुहोस्',bestTool:'तपाईंका लागि सबैभन्दा राम्रो उपकरण',tapTool:'खोल्न उपकरणमा छुनुहोस्।',step:(a)=>'चरण '+a+' / करिब ३',
+  hhCard:'नाम नदिई च्याट गर्नुहोस् र PDF मा मद्दत पाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',
+  pass:'पासवर्ड',pass2:'पासवर्ड फेरि लेख्नुहोस्'}};
+const ui=()=>UI[lang];
+const NE_WIZ={
+ 'What do you have?':'तपाईंसँग के छ?','What do you want to do with your PDF?':'तपाईं PDF सँग के गर्न चाहनुहुन्छ?',
+ 'What do you want to do with your photo?':'तपाईं फोटोसँग के गर्न चाहनुहुन्छ?','Change your PDF to what?':'PDF केमा बदल्ने?',
+ 'What about the pages?':'पानाहरू के गर्ने?','What do you need?':'तपाईंलाई के चाहिन्छ?','Change your photo how?':'फोटो कसरी बदल्ने?',
+ 'Which file do you have?':'तपाईंसँग कुन फाइल छ?','What do you want to make?':'तपाईं के बनाउन चाहनुहुन्छ?',
+ 'No sign-up. Your files stay on your device — nothing is uploaded.':'साइन-अप चाहिँदैन। फाइल तपाईंको फोनमै रहन्छ — केही अपलोड हुँदैन।',
+ 'Tap one. Your file stays on your device — nothing is uploaded.':'एउटा छान्नुहोस्। फाइल तपाईंको फोनमै रहन्छ — केही अपलोड हुँदैन।',
+ 'Tap one. Your photo stays on your device — nothing is uploaded.':'एउटा छान्नुहोस्। फोटो तपाईंको फोनमै रहन्छ — केही अपलोड हुँदैन।',
+ 'Tap one to begin. No sign-up, and files stay on your device.':'सुरु गर्न एउटा छान्नुहोस्। साइन-अप चाहिँदैन, फाइल फोनमै रहन्छ।',
+ '📄 A PDF file':'📄 PDF फाइल','📷 A photo or scan':'📷 फोटो वा स्क्यान','💼 Word, Excel or PowerPoint':'💼 Word, Excel वा PowerPoint','🌱 Nothing yet':'🌱 अहिले केही छैन',
+ '✏️ Edit the words':'✏️ शब्द सम्पादन गर्ने','🖊️ Sign it':'🖊️ हस्ताक्षर गर्ने','📝 Fill in a form':'📝 फारम भर्ने','📦 Make it smaller':'📦 सानो बनाउने',
+ '🔄 Change it to another type':'🔄 अर्को प्रकारमा बदल्ने','📚 Join, split or fix pages':'📚 पाना जोड्ने, छुट्याउने वा मिलाउने',
+ '🔒 Protect it or hide private details':'🔒 पासवर्ड हाल्ने वा गोप्य कुरा लुकाउने','📷 It is a scan — make words editable':'📷 यो स्क्यान हो — शब्द सम्पादनयोग्य बनाउने',
+ '🖼️ Put a picture or logo on it':'🖼️ तस्बिर वा लोगो हाल्ने','📄 Make it a PDF':'📄 PDF बनाउने',
+ '✏️ Edit the words in it (ID card, letter)':'✏️ यसका शब्द सम्पादन गर्ने (ID कार्ड, चिठी)','🔤 Get the words as text':'🔤 शब्द निकाल्ने',
+ '📦 Make it smaller or change it':'📦 सानो बनाउने वा बदल्ने','🖼️ Put it into a PDF':'🖼️ PDF भित्र हाल्ने',
+ '📸 Scan paper with my camera':'📸 क्यामेराले कागज स्क्यान गर्ने','📄 A PDF from photos on my phone':'📄 फोनका फोटोबाट PDF',
+ '🔤 Words from a photo or screenshot':'🔤 फोटो वा स्क्रिनसटबाट शब्द',
+ 'Word (editable document)':'Word (सम्पादन मिल्ने)','Excel (table / numbers)':'Excel (तालिका / नम्बर)','PowerPoint (slides)':'PowerPoint (स्लाइड)',
+ 'Pictures (JPG / PNG)':'तस्बिर (JPG / PNG)','Plain text':'साधारण शब्द','Markdown':'Markdown',
+ 'Join PDFs into one':'PDF जोडेर एउटै बनाउने','Keep only some pages':'केही पाना मात्र राख्ने','Remove some pages':'केही पाना हटाउने',
+ 'Change page order':'पानाको क्रम बदल्ने','Turn pages the right way':'पाना सही दिशामा घुमाउने','Cut off empty edges':'खाली किनारा काट्ने',
+ 'Add page numbers':'पाना नम्बर हाल्ने','It will not open / is damaged':'खुल्दैन / बिग्रिएको छ',
+ 'Add a password':'पासवर्ड हाल्ने','Remove a password I know':'थाहा भएको पासवर्ड हटाउने','Hide private details for good':'गोप्य कुरा सधैंका लागि लुकाउने',
+ 'Remove hidden file details':'लुकेको जानकारी हटाउने','Write DRAFT across pages':'पानामा DRAFT लेख्ने',
+ 'Make the file smaller':'फाइल सानो बनाउने','Change its size':'नाप बदल्ने','Change type (JPG / PNG / WebP)':'प्रकार बदल्ने (JPG / PNG / WebP)','Turn or flip it':'घुमाउने वा उल्टाउने',
+ 'Word (.docx)':'Word (.docx)','Excel (.xlsx)':'Excel (.xlsx)','PowerPoint (.pptx)':'PowerPoint (.pptx)'};
+const trWiz=t=>lang==='ne'&&NE_WIZ[t]?NE_WIZ[t]:t;
+function applyLang(){
+  const u=ui();document.documentElement.lang=lang==='ne'?'ne':'en';
+  $('lang-en').setAttribute('aria-pressed',lang==='en');$('lang-ne').setAttribute('aria-pressed',lang==='ne');
+  $('home-btn').textContent=u.back;$('main-title').textContent=u.title;
+  $('smart-label').textContent=u.label;$('smart-q').placeholder=u.ph;$('smart-clear').textContent=u.clear;
+  $('smart-hint').innerHTML=u.hint;
+  const none=$('smart-none');none.childNodes[0].textContent='';none.querySelector('b')&&(none.querySelector('b').remove());
+  none.firstChild&&none.firstChild.nodeType===3&&(none.firstChild.textContent='');
+  if(!none.dataset.built){none.insertAdjacentHTML('afterbegin','<span id="smart-none-text"></span>');none.dataset.built='1'}
+  $('smart-none-text').innerHTML=u.none;
+  none.querySelectorAll('button').forEach((b,i)=>{if(u.noneBtns[i])b.textContent=u.noneBtns[i]});
+  document.querySelector('#wiz-open strong').textContent=u.wizT;
+  document.querySelector('#wiz-open small').textContent=u.wizS;
+  document.querySelector('#wiz-open .wz-go').textContent=u.wizGo;
+  document.querySelector('#hunter-help strong').textContent=u.hhT;
+  document.querySelector('#hunter-help small').textContent=u.hhS;
+  document.querySelector('#hunter-help .hh-go').textContent=u.hhGo;
+  $('fav-title').textContent=u.fav;$('recent-title').textContent=u.recent;
+  $('clear-favs').textContent=u.clear;$('clear-recents').textContent=u.clear;
+  $('drop-title').textContent=u.dropT;$('drop-note').textContent=u.dropN;
+  $('wiz-back').textContent=u.wizBack;$('wiz-restart').textContent=u.wizRestart;
+  $('pass').placeholder=u.pass;$('pass2').placeholder=u.pass2;
+  document.querySelectorAll('#list h2[data-group]').forEach(h=>{h.textContent=lang==='ne'?(NE_GROUPS[h.dataset.group]||h.dataset.group):h.dataset.group});
+  document.querySelectorAll('.tool[data-tool]').forEach(b=>{
+    const t=b.dataset.tool,nm=b.querySelector('.tool-name');if(nm)nm.textContent=tName(t);
+    const sm=b.querySelector('small');if(sm&&b.closest('#list'))sm.textContent=u.ready;
+  });
+  if(typeof renderQuick==='function')renderQuick();
+  if(typeof current!=='undefined'&&current&&live[current]){
+    $('name').textContent=tName(current);$('name').insertAdjacentHTML('afterbegin',icon(current));
+    $('help').textContent=tDesc(current);
+    $('run').textContent=current==='Edit PDF'?u.runEdit:u.run;
+    const ga=$('guide-a');if(GUIDES[current])ga.textContent=u.guide+GUIDE_TITLES[current];
+  }
+}
+function setLang(l){lang=l==='ne'?'ne':'en';try{localStorage.setItem('ph-lang',lang)}catch(e){}
+  applyLang();
+  if($('smart-q').value.trim())smartSearch();
+  if(!$('wizard').hidden)wizRender();}
+
 // Favourites + Recent: saved on this device only (localStorage), no sign-up.
 const store={
   get(k,max){try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?[...new Set(v.filter(t=>Object.hasOwn(live,t)))].slice(0,max):[]}catch(e){return[]}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
 let favs=store.get('ph-favs',12), recents=store.get('ph-recents',6);
-function syncStars(){document.querySelectorAll('.fav-star').forEach(b=>{const on=favs.includes(b.dataset.tool);b.setAttribute('aria-pressed',on);b.textContent=on?'\u2605':'\u2606';b.setAttribute('aria-label',(on?'Remove ':'Save ')+b.dataset.tool+(on?' from favourites':' as favourite'));b.title=b.getAttribute('aria-label')})}
+function syncStars(){document.querySelectorAll('.fav-star').forEach(b=>{const on=favs.includes(b.dataset.tool);b.setAttribute('aria-pressed',on);b.textContent=on?'\u2605':'\u2606';b.setAttribute('aria-label',(on?'Remove ':'Save ')+tName(b.dataset.tool)+(on?' from favourites':' as favourite'));b.title=b.getAttribute('aria-label')})}
 function renderQuick(){
   const fill=(rowId,boxId,items)=>{const row=$(rowId),box=$(boxId);box.textContent='';row.hidden=!items.length;
-    for(const t of items){const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.tool=t;c.textContent=t;c.setAttribute('aria-label','Open '+t);c.onclick=()=>pick(t);box.append(c)}};
+    for(const t of items){const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.tool=t;c.textContent=tName(t);c.setAttribute('aria-label','Open '+tName(t));c.onclick=()=>pick(t);box.append(c)}};
   fill('quick-favs','fav-chips',favs);fill('quick-recents','recent-chips',recents);
   $('quick').hidden=!favs.length&&!recents.length;syncStars();
 }
@@ -442,8 +582,11 @@ $('clear-favs').onclick=()=>{favs=[];store.set('ph-favs',favs);renderQuick()};
 $('clear-recents').onclick=()=>{recents=[];store.set('ph-recents',recents);renderQuick()};
 function toolCard(t,smallText){
   const wrap=document.createElement('div');wrap.className='tool-wrap';
-  const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
-  const sm=document.createElement('small');sm.textContent=smallText;b.append(sm);
+  const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);
+  const nm=document.createElement('span');nm.className='tool-name';nm.textContent=tName(t);b.append(nm);
+  const sm=document.createElement('small');
+  sm.textContent=lang==='ne'?(smallText==='Ready to use'?ui().ready:(smallText.startsWith('\u2B50')?ui().best:smallText.startsWith('Also try')?ui().also:'')+tDesc(t)):smallText;
+  b.append(sm);
   b.disabled=!live[t];b.onclick=()=>pick(t);
   const star=document.createElement('button');star.type='button';star.className='fav-star';star.dataset.tool=t;
   star.onclick=e=>{e.stopPropagation();toggleFav(t)};
@@ -463,11 +606,11 @@ const GUIDE_TITLES={"Page numbers": "How to add page numbers to a PDF", "Add pic
 function pick(t){
   recordRecent(t);
   current=t;clearOut();const c=live[t];
-  $('name').textContent=t;$('name').insertAdjacentHTML('afterbegin',icon(t));$('help').textContent=c.help;
-  {const ga=$('guide-a');if(GUIDES[t]){ga.href=GUIDES[t];ga.textContent='\uD83D\uDCD6 Read the guide: '+GUIDE_TITLES[t];$('guide-link').hidden=false}else{$('guide-link').hidden=true}}
+  $('name').textContent=tName(t);$('name').insertAdjacentHTML('afterbegin',icon(t));$('help').textContent=tDesc(t);
+  {const ga=$('guide-a');if(GUIDES[t]){ga.href=GUIDES[t];ga.textContent=ui().guide+GUIDE_TITLES[t];$('guide-link').hidden=false}else{$('guide-link').hidden=true}}
   $('files').value='';$('files').accept=c.accept;$('files').multiple=!!c.multi;
   $('range').value='';$('range').hidden=t!=='Split PDF'&&t!=='Reorder pages'&&t!=='Delete pages';
-  $('range').placeholder=t==='Reorder pages'?'New order, e.g. 3,1,2':t==='Delete pages'?'Pages to remove, e.g. 2,4-5':'Pages, e.g. 1-3,5';
+  $('range').placeholder=lang==='ne'?(t==='Reorder pages'?'नयाँ क्रम, जस्तै 3,1,2':t==='Delete pages'?'हटाउने पाना, जस्तै 2,4-5':'पाना, जस्तै 1-3,5'):(t==='Reorder pages'?'New order, e.g. 3,1,2':t==='Delete pages'?'Pages to remove, e.g. 2,4-5':'Pages, e.g. 1-3,5');
   $('range').setAttribute('aria-label',$('range').placeholder);
   $('turn-row').hidden=t!=='Rotate pages';
   $('pass-row').hidden=t!=='Protect PDF'&&t!=='Unlock PDF';$('pass2').hidden=t==='Unlock PDF';$('pass').value=$('pass2').value='';
@@ -475,7 +618,7 @@ function pick(t){
   $('level-row').hidden=!t.startsWith('Compress');$('wm-row').hidden=t!=='Watermark PDF';$('crop-row').hidden=t!=='Crop PDF';$('rd-row').hidden=t!=='Redact PDF';$('bw-row').hidden=t!=='Black and white PDF';$('ap-row').hidden=t!=='Add picture to PDF';$('ri-row').hidden=t!=='Rotate image';
   {const R=t==='Resize image',C=t==='Convert image',P=t==='PDF to JPG';$('img-row').hidden=!(R||C||P);$('rs-row').hidden=!R;$('sharp-row').hidden=!P;$('fmt-row').hidden=!(R||C||P);
    const f=$('img-fmt');f.options[2].hidden=P;if(P&&f.value==='webp')f.value='jpg';if(R&&!f.dataset.touched)f.value='jpg'}
-  $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('run').textContent=t==='Edit PDF'?'Save edited PDF':'Create file';
+  $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('run').textContent=t==='Edit PDF'?ui().runEdit:ui().run;
   $('pad-box').hidden=t!=='Sign PDF';$('page').value=1;$('sigfile').value='';resetSign();openEditor();
   $('panel').hidden=false;$('panel').scrollIntoView({behavior:'smooth'});
 }
@@ -2513,7 +2656,7 @@ const SYN={
 'Remove PDF info':'remove metadata author title hidden info privacy clean properties',
 'Protect PDF':'add password lock protect secure pdf',
 'Unlock PDF':'remove password unlock open locked pdf'};
-const norm=q=>q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const norm=q=>q.toLowerCase().replace(/[^a-z0-9\u0900-\u097F ]/g,' ').replace(/\s+/g,' ').trim();
 function smartRank(raw){
   const q=' '+norm(raw)+' '; if(!q.trim())return[];
   const has=(...ws)=>ws.some(w=>q.includes(' '+w+' ')||q.includes(' '+w+'s '));
@@ -2552,11 +2695,30 @@ function smartRank(raw){
   if(has('convert image','change format','png to jpg','jpg to png','webp'))add('Convert image',170);
   if(has('chat','ask someone','talk to','talk with','message someone','anonymous','hunter help','ask a person','talk to a person','talk to person'))add('Hunter Help',230);
   else if(has('help','need help','stuck','question','support','someone','person','human','community'))add('Hunter Help',Object.keys(score).length?60:210);
+  const nq=norm(raw);
+  const nHas=(...ws)=>ws.some(w=>nq.includes(w));
+  if(nHas('मद्दत','च्याट','सोध्ने','कुरा गर्ने'))add('Hunter Help',230);
+  if(nHas('हस्ताक्षर','साइन'))add('Sign PDF',200);
+  if(nHas('जोड्ने','जोड्न','एउटै बनाउने'))add('Merge PDF',200);
+  if(nHas('छुट्याउने','छुट्याउन','अलग गर्ने'))add('Split PDF',200);
+  if(nHas('सानो','घटाउने','कम गर्ने'))add(nHas('फोटो','तस्बिर')&&!nHas('pdf')?'Compress image':'Compress PDF',200);
+  if(nHas('सम्पादन','बदल्ने','सच्याउने'))add(nHas('फोटो','तस्बिर','कार्ड','स्क्यान')?'JPG / Scanned PDF to Editable':(nHas('pdf')?'Edit PDF':'Edit PDF'),200);
+  if(nHas('स्क्यान'))add(nHas('सम्पादन','बदल्ने')?'JPG / Scanned PDF to Editable':'Scan to PDF',190);
+  if(nHas('फोटोबाट pdf','तस्बिरबाट pdf','फोटो pdf'))add('JPG to PDF',200);
+  if(nHas('पासवर्ड'))add(nHas('हटाउने','खोल्ने')?'Unlock PDF':'Protect PDF',200);
+  if(nHas('पाना हटाउने','पाना मेटाउने'))add('Delete pages',200);
+  if(nHas('घुमाउने'))add(nHas('फोटो','तस्बिर')&&!nHas('pdf')?'Rotate image':'Rotate pages',190);
+  if(nHas('फारम'))add('Fill PDF form',190);
+  if(nHas('कालो सेतो','कालो-सेतो'))add('Black and white PDF',190);
+  if(nHas('पाना नम्बर'))add('Page numbers',190);
+  if(nHas('लुकाउने','गोप्य'))add('Redact PDF',190);
+  if(nHas('शब्द निकाल्ने','अक्षर निकाल्ने'))add('Image to text',190);
   const stop=new Set('i want to my the a an please can you me make do for of in on and or is it this that with from into'.split(' '));
   const words=q.trim().split(' ').filter(w=>w&&!stop.has(w));
   for(const t of Object.keys(live)){
-    const name=norm(t), syn=SYN[t]||'', help=norm(live[t].help||'');
+    const name=norm(t), syn=SYN[t]||'', help=norm(live[t].help||''), nName=NE_TOOLS[t]?norm(NE_TOOLS[t][0]+' '+NE_TOOLS[t][1]):'';
     if(q.includes(name))add(t,120);
+    if(nName&&words.some(w=>w.length>2&&nName.includes(w)))add(t,60);
     for(const w of words){
       if(name.split(' ').includes(w))add(t,25);
       else if(syn.split(' ').includes(w))add(t,14);
@@ -2571,11 +2733,11 @@ function smartSearch(){
   $('smart-clear').hidden=!q;
   const hits=q.trim()?smartRank(q):[];
   box.textContent='';$('smart-none').hidden=!(q.trim()&&!hits.length);
-  $('smart-status').textContent=q.trim()?(hits.length?'Best match: '+hits[0]+(hits.length>1?'. '+hits.length+' matches.':''):'No matching tool.'):'';
+  $('smart-status').textContent=q.trim()?(hits.length?(lang==='ne'?'सबैभन्दा मिल्ने: '+tName(hits[0])+(hits.length>1?'। '+hits.length+' वटा मिले।':''):'Best match: '+hits[0]+(hits.length>1?'. '+hits.length+' matches.':'')):(lang==='ne'?'कुनै उपकरण मिलेन।':'No matching tool.')):'';
   for(const t of hits.slice(0,6)){
     if(t==='Hunter Help'){
       const a=document.createElement('a');a.className='tool';a.href='help.html';a.style.textDecoration='none';a.textContent='\u{1F4AC} Hunter Help';
-      const s=document.createElement('small');s.style.display='block';s.style.fontWeight='400';s.style.marginTop='6px';s.textContent='Chat anonymously and get help with your PDF. No sign-up, nickname only.';
+      const s=document.createElement('small');s.style.display='block';s.style.fontWeight='400';s.style.marginTop='6px';s.textContent=ui().hhCard;
       a.append(s);box.append(a);continue;
     }
     box.append(toolCard(t,live[t].help.split('.')[0]+'.'));
@@ -2646,8 +2808,8 @@ function showDropSuggest(files){
   if(s.tools.length){
     $('ds-text').textContent=s.label+' found. What do you want to do? Tap a tool and your file will be loaded into it. Your file stays on your device \u2014 nothing is uploaded.';
     for(const t of s.tools){
-      const c=document.createElement('button');c.type='button';c.className='chip';c.textContent=t;
-      c.setAttribute('aria-label','Open '+t+' with this file');c.onclick=()=>openWithDropFile(t);
+      const c=document.createElement('button');c.type='button';c.className='chip';c.textContent=tName(t);
+      c.setAttribute('aria-label','Open '+tName(t)+' with this file');c.onclick=()=>openWithDropFile(t);
       $('ds-chips').append(c);
     }
   }else{
@@ -2742,8 +2904,8 @@ function wizRender(){
   $('wiz-back').hidden=wizStack.length<2;
   $('wiz-restart').hidden=wizStack.length<2;
   if(node.result){
-    $('wiz-title').textContent='Best tool for you';
-    $('wiz-step').textContent='Tap a tool to open it.';
+    $('wiz-title').textContent=ui().bestTool;
+    $('wiz-step').textContent=ui().tapTool;
     $('wiz-note').textContent=node.why||'';
     const grid=document.createElement('div');grid.className='wz-results';
     node.result.forEach((t,i)=>{
@@ -2753,12 +2915,12 @@ function wizRender(){
     });
     body.append(grid);syncStars();
   }else{
-    $('wiz-title').textContent=node.title;
-    $('wiz-step').textContent='Step '+wizStack.length+' of about 3';
-    $('wiz-note').textContent=node.note||'';
+    $('wiz-title').textContent=trWiz(node.title);
+    $('wiz-step').textContent=ui().step(wizStack.length);
+    $('wiz-note').textContent=trWiz(node.note||'');
     const grid=document.createElement('div');grid.className='wz-opts';
     for(const [label,next] of node.opts){
-      const b=document.createElement('button');b.type='button';b.className='wz-opt';b.textContent=label;
+      const b=document.createElement('button');b.type='button';b.className='wz-opt';b.textContent=trWiz(label);
       b.onclick=()=>{wizStack.push(next);wizRender();$('wizard').scrollIntoView({behavior:'smooth',block:'center'})};
       grid.append(b);
     }
@@ -2808,6 +2970,7 @@ addEventListener('keydown',e=>{if(!$('home').hidden){e.preventDefault();goTools(
 $('home-btn').onclick=()=>location.hash='book';
 addEventListener('hashchange',route);route();
 // Link Finder can open one tool directly, e.g. index.html?tool=Merge+PDF#tools
+$('lang-en').onclick=()=>setLang('en');$('lang-ne').onclick=()=>setLang('ne');applyLang();
 const wanted=new URLSearchParams(location.search).get('tool');
 if(location.hash!=='#book'&&Object.hasOwn(live,wanted))pick(wanted);
 </script>
