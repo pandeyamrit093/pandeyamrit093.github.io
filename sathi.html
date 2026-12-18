@@ -119,7 +119,39 @@ body.app header a.pl{display:none}
 button.sec.ib,.qa button.sec{border:0}.card .pill.sec{border:1px solid var(--line);color:var(--mut)}
 .qa button.sec{color:var(--text)}button.ib.sec{color:var(--text);background:var(--bg)}
 #grp .top{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--line)!important}#grp .top #sh{background:var(--blue);color:#fff}
-</style><style>html{font-size:19px}main{max-width:none;width:100%;padding:14px 10px 100px}.card{width:100%;padding:20px 18px;border-radius:16px}input,select,textarea{font-size:16px!important;padding:14px 12px;min-height:52px}button{min-height:52px;font-size:1rem;padding:13px 12px}.hero h1{font-size:2.4rem}.hero p{font-size:1.05rem}.chips span{font-size:.9rem;padding:8px 13px}label{font-size:.95rem}.note{font-size:.95rem}h2{font-size:1.25rem}</style></head><body>
+</style><style>
+/* Facebook/Instagram-scale mobile text (2026-12-19): body was fixed 16px and
+   .note/label/.qa/nav were .72-.95rem, so the 19px root never reached most text. */
+html{font-size:18px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:18px;line-height:1.5}
+main{max-width:none;width:100%;padding:10px 10px 110px}
+.card{width:100%;padding:18px 16px;border-radius:16px;margin:10px 0}
+p,.note,.warn{font-size:17px;line-height:1.55}
+.note{color:var(--mut)}
+label{font-size:17px;line-height:1.45;color:var(--text)}
+h2,.card h2{font-size:21px;line-height:1.3;margin:0 0 10px}
+header h1{font-size:25px}header small{font-size:14px}header a.pl{font-size:15px}
+.ib{width:48px;height:48px;font-size:22px}
+input,select,textarea{font-size:17px!important;padding:14px 12px;min-height:52px;line-height:1.4}
+input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:26px;flex:none;accent-color:var(--blue)}
+button{min-height:52px;font-size:17px;padding:13px 14px;line-height:1.3}
+.pill{font-size:17px;padding:14px 16px;min-height:52px}
+.qa{gap:8px}.qa button{font-size:16px;padding:12px 4px;min-height:76px}.qa i{font-size:28px;margin-bottom:4px}
+nav button{font-size:14px;padding:10px 2px 8px;min-height:64px}nav button i{font-size:26px}
+.hero h1{font-size:40px}.hero .np{font-size:21px}.hero p{font-size:18px}
+.chips span{font-size:15px;padding:8px 13px}
+.person{font-size:17px;padding:14px}.person .m b{font-size:18px}.person .m span{font-size:15px}
+.msg .tx,.cm .tx{font-size:17px;line-height:1.5}.msg .n,.cm .n{font-size:14px}
+.msg .b,.cm .b{padding:10px 14px}
+#qk button{font-size:16px;padding:10px 14px}
+#pc .row button{font-size:16px}
+#toast{font-size:17px;padding:14px}
+#grp .top span{font-size:15px}#bn div{font-size:16px}
+.bdg{font-size:13px;min-width:20px;line-height:20px}
+.msg .pm,#ovm .pm,.cm .vp{font-size:15px;padding:10px 14px;min-height:44px}
+.pin span{font-size:14px;padding:2px 7px}
+@media(max-width:640px){main{padding-left:8px;padding-right:8px}.card{padding:16px 14px}.row>*{min-width:140px}}
+</style></head><body>
 <div id="app">
 <header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
 <h1>Sathi Khojak<small>साथी खोजक · Friend Finder Nearby</small></h1><div class="hi"><button type="button" class="sec ib" id="hbS" aria-label="Find nearby">&#128269;</button><button type="button" class="sec ib" id="hbN" aria-label="Notifications">&#128276;<span class="dot hide" id="hbd"></span></button><button type="button" class="sec ib" id="hbM" aria-label="My profile">&#9776;</button></div><a href="index.html" class="pl">PDF HunterR</a></header>
