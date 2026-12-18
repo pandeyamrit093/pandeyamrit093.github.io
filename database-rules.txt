@@ -75,9 +75,15 @@
         "$id": {
           ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
           ".validate": "newData.hasChildren(['uid','nick','topic','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('topic').isString() && newData.child('topic').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length <= 280 && (newData.child('text').val().length > 0 || newData.child('image').exists()) && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'image') && (!newData.child('image').exists() || newData.child('type').val() === 'image') && (!newData.child('type').exists() || newData.child('type').val() !== 'image' || newData.child('image').exists()) && (!newData.child('image').exists() || (newData.child('image').isString() && newData.child('image').val().length <= 360000 && newData.child('image').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/))) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
-          "type": { ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')" },
-          "image": { ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)" },
-          "$other": { ".validate": false }
+          "type": {
+            ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')"
+          },
+          "image": {
+            ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       },
       "replies": {
@@ -86,9 +92,15 @@
           "$id": {
             ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
             ".validate": "newData.hasChildren(['uid','nick','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length <= 280 && (newData.child('text').val().length > 0 || newData.child('image').exists()) && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'image') && (!newData.child('image').exists() || newData.child('type').val() === 'image') && (!newData.child('type').exists() || newData.child('type').val() !== 'image' || newData.child('image').exists()) && (!newData.child('image').exists() || (newData.child('image').isString() && newData.child('image').val().length <= 360000 && newData.child('image').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/))) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
-            "type": { ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')" },
-            "image": { ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)" },
-            "$other": { ".validate": false }
+            "type": {
+              ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')"
+            },
+            "image": {
+              ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       },
@@ -114,9 +126,15 @@
             "$id": {
               ".write": "auth != null && (root.child('help/chats/'+$pair+'/meta/a').val() === auth.uid || root.child('help/chats/'+$pair+'/meta/b').val() === auth.uid) && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
               ".validate": "newData.hasChildren(['uid','nick','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length <= 500 && (newData.child('text').val().length > 0 || newData.child('image').exists()) && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'image') && (!newData.child('image').exists() || newData.child('type').val() === 'image') && (!newData.child('type').exists() || newData.child('type').val() !== 'image' || newData.child('image').exists()) && (!newData.child('image').exists() || (newData.child('image').isString() && newData.child('image').val().length <= 360000 && newData.child('image').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/))) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
-              "type": { ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')" },
-              "image": { ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)" },
-              "$other": { ".validate": false }
+              "type": {
+                ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')"
+              },
+              "image": {
+                ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
         }
@@ -132,6 +150,87 @@
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "finder": {
+      "presence": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
+        "$uid": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name','lat','lng','visible','adult','t']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('lat').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').isNumber() && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && newData.child('visible').isBoolean() && newData.child('adult').val() === true && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000 && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 80)) && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().length <= 20000))"
+        }
+      },
+      "inbox": {
+        "$to": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $to",
+          "$from": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid === $to || auth.uid === $from)",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && ((auth.uid === $from && newData.exists() && newData.child('status').val() === 'pending') || (auth.uid === $to && data.exists() && newData.exists() && (newData.child('status').val() === 'accepted' || newData.child('status').val() === 'declined')) || (auth.uid === $to && data.exists() && !newData.exists()))",
+            ".validate": "newData.hasChildren(['status','name','t']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
+            "status": {
+              ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'declined')"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "chats": {
+        "$pair": {
+          "meta": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && data.exists() && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.exists() && ((newData.child('a').val() === auth.uid && root.child('finder/inbox/'+auth.uid+'/'+newData.child('b').val()+'/status').val() === 'accepted') || (newData.child('b').val() === auth.uid && root.child('finder/inbox/'+auth.uid+'/'+newData.child('a').val()+'/status').val() === 'accepted'))",
+            ".validate": "newData.hasChildren(['a','b','t']) && newData.child('a').isString() && newData.child('b').isString() && newData.child('a').val() !== newData.child('b').val() && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000"
+          },
+          "messages": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (root.child('finder/chats/'+$pair+'/meta/a').val() === auth.uid || root.child('finder/chats/'+$pair+'/meta/b').val() === auth.uid)",
+            "$id": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (root.child('finder/chats/'+$pair+'/meta/a').val() === auth.uid || root.child('finder/chats/'+$pair+'/meta/b').val() === auth.uid) && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['uid','name','text','type','t']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length <= 500 && (newData.child('text').val().length > 0 || newData.child('type').val() === 'video') && (newData.child('type').val() === 'text' || newData.child('type').val() === 'email' || newData.child('type').val() === 'video') && (!newData.child('video').exists() || (newData.child('type').val() === 'video' && newData.child('video').isString() && newData.child('video').val().length <= 3400000 && newData.child('video').val().matches(/^data:video\\\\/(mp4|webm|quicktime);base64,[A-Za-z0-9+\\\\/]+={0,2}$/))) && (newData.child('type').val() !== 'video' || newData.child('video').exists()) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
+              "$other": {
+                ".validate": false
+              },
+              "uid": {
+                ".validate": "newData.isString()"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 500"
+              },
+              "type": {
+                ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'email' || newData.val() === 'video')"
+              },
+              "video": {
+                ".validate": "newData.isString() && newData.val().length <= 3400000 && newData.val().matches(/^data:video\\\\/(mp4|webm|quicktime);base64,[A-Za-z0-9+\\\\/]+={0,2}$/)"
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 5000"
+              }
+            }
+          }
+        }
+      },
+      "blocks": {
+        "$uid": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid",
+          "$other": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      },
+      "reports": {
+        ".read": false,
+        "$id": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.exists() && newData.child('from').val() === auth.uid",
+          ".validate": "newData.hasChildren(['from','about','reason','t']) && newData.child('about').isString() && newData.child('about').val().length <= 128 && newData.child('reason').isString() && newData.child('reason').val().length <= 300 && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

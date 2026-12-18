@@ -149,6 +149,32 @@ button.sec.ib,.qa button.sec{border:0}.card .pill.sec{border:1px solid var(--lin
 <section id="s-home" class="hide"><div class="card comp"><div class="av" id="hav">?</div><button type="button" class="sec pill" id="hpill">Start a trip with friends&hellip;</button><span class="gi" aria-hidden="true">&#128444;</span></div><div class="qa"><button type="button" class="sec" id="qa1"><i>&#128101;</i>Create group</button><button type="button" class="sec" id="qa2"><i>&#128273;</i>Join group</button><button type="button" class="sec" id="qa3"><i>&#128205;</i>Nearby</button></div><div class="card" id="cgc"><h2>Start a group</h2><p class="note">Make a group, then give the 6-letter code to your friends. Up to 20 people.</p><div class="row"><button id="mk">Create group</button></div></div>
 <div class="card" id="jgc"><h2>Join a group</h2><label>6-letter code from your friend</label><input id="jc" type="text" maxlength="6" autocapitalize="characters" style="letter-spacing:4px;text-transform:uppercase"><label>Group key (only if your invite link had one)</label><input id="jk" type="text" maxlength="22" autocomplete="off" style="font-size:.85rem"><div class="row"><button id="jn">Join</button><button class="sec" id="ep">Edit profile</button></div></div>
 <div class="card"><h2>Nearby people</h2><p class="note">Find people within 1 km who chose to be visible, send a request, and share exact locations only after they accept.</p><div class="row"><button class="sec" id="nb">Find nearby</button></div></div>
+<div class="card" id="ffcard"><h2>&#127909; Friend Finder &mdash; nearby people + private chat</h2>
+<p class="note">See people near you with <b>approximate distance only</b> (like &ldquo;~2 km away&rdquo;). Your exact location is never shown &mdash; only a rounded area is shared. Send a chat request, and chat only after both people accept. Inside that private chat, if someone asks, you can share a 5&ndash;10 second video with that person only &mdash; there is no public intro video.</p>
+<div class="warn"><b>Safety first.</b> 18+ only. Never share your home address, phone, bank or ID details. If you meet, meet in a public place and tell a friend. Block or report anyone who makes you uncomfortable.</div>
+<label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ff18" type="checkbox" style="margin-top:4px"><span>I confirm I am 18 or older and I agree to show my approximate area (not exact location) to other signed-in Friend Finder users.</span></label>
+<div class="row"><label style="flex:1">Show people within
+<select id="ffrad" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit">
+<option value="1">1 km</option><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option>
+</select></label></div>
+<div class="row"><button id="ffgo">Find nearby people</button><button class="sec" id="ffhide">Hide me / pause</button></div>
+<p class="note" id="ffst">You are hidden until you tap Find nearby people.</p>
+<h3 style="margin:14px 0 6px">People near you</h3>
+<div id="fflist"><p class="note">No search yet.</p></div>
+<h3 style="margin:14px 0 6px">Chat requests</h3>
+<div id="ffreq"><p class="note">No requests yet.</p></div>
+<div id="ffchat" class="hide" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px">
+<b id="ffct"></b>
+<div id="ffmsgs" style="max-height:320px;overflow:auto;margin:8px 0"></div>
+<form id="ffcform" style="display:flex;gap:8px"><input id="ffcinput" type="text" maxlength="500" placeholder="Write a message&hellip;" autocomplete="off" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit"><button>Send</button></form>
+<div class="row"><button class="sec" id="ffvideo">&#127909; Share video</button><label class="sec" style="flex:1;text-align:center;border:1px solid var(--blue);border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer">Upload video<input id="fffile" type="file" accept="video/mp4,video/webm,video/quicktime" class="hide"></label></div>
+<video id="ffprev" class="hide" controls playsinline style="width:100%;max-height:320px;border-radius:12px;background:#000"></video>
+<div class="row"><button id="ffsendvid" class="hide">Send video to this person</button><button class="sec hide" id="ffcancelvid">Cancel</button></div>
+<p class="note" id="ffvst"></p>
+<div class="row"><button class="sec" id="ffemail">&#128231; Share my email</button><button class="sec" id="ffblock">Block</button><button class="sec" id="ffreport">Report</button><button class="sec" id="ffclose">Close chat</button></div>
+<p class="note">Video and email are shared only inside this chat, only if you choose to send them. The other person could screen-record a video, so hide private details.</p>
+<p class="note">Your email is shared only inside this chat, only if you tap Share my email. It is never shown on your public card.</p>
+</div></div>
 <div class="warn"><b>Please read.</b> This app helps you find friends, but it can fail: no signal, a dead battery, or the screen turned off. Never trust it alone for safety. Agree a meeting point and a plan with your group.</div></section>
 </main>
 <section id="grp" class="hide"><div class="top"><b id="gc">------</b><span id="gs">Waiting for GPS…</span><button id="sh">Share</button></div>
@@ -363,4 +389,207 @@ $('qa2').onclick=()=>{$('jgc').scrollIntoView({behavior:'smooth',block:'center'}
 $('qa3').onclick=$('hbS').onclick=()=>$('nb').scrollIntoView({behavior:'smooth',block:'center'});
 $('hbN').onclick=()=>toast('No new notifications.');
 $('hbM').onclick=()=>{if(!$('s-home').classList.contains('hide'))$('ep').click()};})();
-</script><script src="nearby.js"></script><script src="friends.js"></script><script src="extra.js"></script><script src="feed.js"></script></body></html>
+</script><script>
+/* Friend Finder: approximate nearby, accept-first chat, in-chat video sharing.
+   Own finder/ nodes; existing groups/nearby features untouched. */
+(function(){
+const $f=id=>document.getElementById(id);
+const MAXV=3400000; /* data-URL chars, about 2.5 MB video */
+let myPos=null,visible=false,people={},blocks={},inbox={},chatWith=null,chatRef=null,pendingVideo=null,rec=null,listening=false;
+const signedIn=()=>!!(uid&&acct&&!acct.isAnonymous);
+const ready=()=>{if(!signedIn()){toast('Sign in with email or Google first. Friend Finder is not for anonymous users.');return false}
+ if(!P||!P.ok||!P.name){toast('Finish your profile first (name and date of birth, 18+).');return false}
+ if(!$f('ff18').checked){toast('Please tick the 18+ confirmation first.');return false}return true};
+const fuzz=n=>Math.round(n*100)/100; /* about 1.1 km grid */
+const approx=m=>{const km=m/1000;if(km<0.75)return 'under 1 km away';if(km<2)return '~'+(Math.round(km*2)/2)+' km away';return '~'+Math.round(km)+' km away'};
+const pairId=(a,b)=>[a,b].sort().join('_');
+function setStatus(t){$f('ffst').textContent=t}
+function publishPresence(){
+ if(!visible||!myPos||!signedIn())return;
+ const ref=db.ref('finder/presence/'+uid);
+ ref.onDisconnect().remove();
+ ref.set({name:(P.name||'').slice(0,40),bio:(P.bio||'').slice(0,80),photo:P.photo||'',lat:fuzz(myPos.lat),lng:fuzz(myPos.lng),visible:true,adult:true,t:firebase.database.ServerValue.TIMESTAMP})
+ .catch(e=>setStatus('Could not show you nearby. '+(e.message||e)+' (Friend Finder rules may need publishing.)'));
+}
+function renderPeople(){
+ const box=$f('fflist');if(!myPos){box.innerHTML='<p class="note">Tap Find nearby people first.</p>';return}
+ const rad=+$f('ffrad').value*1000,now=Date.now();
+ const rows=Object.keys(people).filter(u=>u!==uid&&!blocks[u]).map(u=>({u,p:people[u],d:dist(myPos,people[u])}))
+  .filter(x=>x.p&&x.p.visible&&x.p.lat!=null&&now-(x.p.t||0)<15*60*1000&&x.d<=rad).sort((a,b)=>a.d-b.d);
+ if(!rows.length){box.innerHTML='<p class="note">No visible people within '+$f('ffrad').value+' km right now. Try a bigger radius, or check again later.</p>';return}
+ box.innerHTML=rows.map(x=>{
+  const st=inbox[x.u]&&inbox[x.u].status;
+  const btn=st==='accepted'?'<button data-ffchat="'+esc(x.u)+'">Open chat</button>'
+   :st==='pending'?'<button class="sec" disabled>Request sent</button>'
+   :'<button data-ffreq="'+esc(x.u)+'">Chat request</button>';
+  return '<div class="person"><div class="av">'+(x.p.photo?'<img src="'+esc(x.p.photo)+'" alt="">':esc((x.p.name||'?')[0].toUpperCase()))+'</div>'
+  +'<div class="m"><b>'+esc(x.p.name||'Someone')+'</b><span>'+esc(x.p.bio||'')+'</span><span>'+approx(x.d)+' &middot; active '+ago(x.p.t)+'</span></div>'
+  +'<div>'+btn+'</div></div>'}).join('');
+}
+function renderReqs(){
+ const box=$f('ffreq'),keys=Object.keys(inbox).filter(u=>!blocks[u]);
+ if(!keys.length){box.innerHTML='<p class="note">No requests yet.</p>';return}
+ box.innerHTML=keys.map(u=>{const r=inbox[u];
+  const act=r.status==='pending'?'<button data-ffacc="'+esc(u)+'">Accept</button> <button class="sec" data-ffdec="'+esc(u)+'">Decline</button>'
+   :r.status==='accepted'?'<button data-ffchat="'+esc(u)+'">Open chat</button>':'<span class="note">Declined</span>';
+  return '<div class="person"><div class="m"><b>'+esc(r.name||'Someone')+'</b><span>'+esc(r.status||'')+'</span></div><div>'+act+'</div></div>'}).join('');
+}
+function listen(){
+ if(listening||!signedIn())return;listening=true;
+ db.ref('finder/presence').on('value',s=>{people=s.val()||{};renderPeople()},e=>setStatus('Nearby list could not load. '+(e.message||e)));
+ db.ref('finder/blocks/'+uid).on('value',s=>{blocks=s.val()||{};renderPeople();renderReqs()});
+ db.ref('finder/inbox/'+uid).on('value',s=>{inbox=s.val()||{};renderReqs();renderPeople()});
+ /* outgoing accepted requests appear under the other person's inbox; also watch own sent via chats meta is skipped: sender opens chat after accept by tapping person again (status read from their inbox is not visible), so sender checks pair meta */
+}
+$f('ffrad').onchange=renderPeople;
+$f('ffgo').onclick=()=>{
+ if(!ready())return;
+ if(!navigator.geolocation)return toast('Location is not supported on this browser.');
+ setStatus('Finding your approximate area…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  myPos={lat:pos.coords.latitude,lng:pos.coords.longitude};visible=true;listen();publishPresence();
+  setStatus('You are visible with approximate distance only. Tap Hide me / pause anytime.');
+  renderPeople();
+ },e=>setStatus('Location was not allowed. Allow location for this site, then try again.'),{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+};
+$f('ffhide').onclick=()=>{
+ visible=false;
+ if(signedIn())db.ref('finder/presence/'+uid).remove().catch(()=>{});
+ setStatus('You are hidden. Other people cannot see you in Friend Finder now.');
+};
+/* ---- in-chat video sharing (private, accept-first chat only) ---- */
+function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})}
+function checkVideo(blob,dur){
+ if(!/^video\/(mp4|webm|quicktime)/.test(blob.type||''))return 'Please choose an MP4 or WebM video.';
+ if(dur&&dur>10.5)return 'Video is too long. Please keep it to 10 seconds or less.';
+ if(blob.size>2600000)return 'Video file is too big (max about 2.5 MB). Record inside Friend Finder, or choose a shorter 480p video.';
+ return '';
+}
+async function stageVideo(blob,dur){
+ const err=checkVideo(blob,dur);if(err)return toast(err);
+ const url=await blobToDataURL(blob);
+ if(url.length>MAXV)return toast('Video is too big after preparing. Please record a shorter video.');
+ pendingVideo={v:url,d:Math.round((dur||0)*10)/10,mime:blob.type};
+ const pv=$f('ffprev');pv.src=URL.createObjectURL(blob);pv.classList.remove('hide');
+ $f('ffsendvid').classList.remove('hide');$f('ffcancelvid').classList.remove('hide');
+ $f('ffvst').textContent='Preview ready. Only this person will see this video in this chat, but they could screen-record it. Hide private details, address, ID and bank information. Tap Send video to this person, or Cancel.';
+}
+$f('fffile').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const v=document.createElement('video');v.preload='metadata';v.src=URL.createObjectURL(f);
+ v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(v.src);stageVideo(f,d)};
+ v.onerror=()=>toast('That video could not be read. Try MP4 or WebM.');
+};
+$f('ffvideo').onclick=async()=>{
+ if(!chatWith)return toast('Open an accepted chat first, then share a video inside it.');
+ if(rec){rec.stop();return}
+ if(!(navigator.mediaDevices&&window.MediaRecorder))return toast('Video recording is not supported on this browser. Upload a short video instead.');
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:true})}
+ catch(e){return toast('Camera or microphone was not allowed.')}
+ const mt=['video/webm;codecs=vp9,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ const m=new MediaRecorder(st,Object.assign({videoBitsPerSecond:400000,audioBitsPerSecond:32000},mt?{mimeType:mt}:{}));
+ const chunks=[],t0=Date.now();rec=m;
+ m.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ m.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;$f('ffvideo').innerHTML='&#127909; Share video';
+  stageVideo(new Blob(chunks,{type:m.mimeType||mt||'video/webm'}),(Date.now()-t0)/1000)};
+ m.start();$f('ffvideo').textContent='■ Stop recording';
+ $f('ffvst').textContent='Recording… it stops automatically at 10 seconds.';
+ setTimeout(()=>{if(rec===m)m.stop()},10000);
+};
+function clearPendingVideo(){pendingVideo=null;const pv=$f('ffprev');pv.removeAttribute('src');pv.classList.add('hide');
+ $f('ffsendvid').classList.add('hide');$f('ffcancelvid').classList.add('hide');$f('ffvst').textContent=''}
+$f('ffcancelvid').onclick=()=>{clearPendingVideo();toast('Video cancelled. Nothing was sent.')};
+$f('ffsendvid').onclick=async()=>{
+ if(!chatWith||!pendingVideo)return;
+ if(!confirm('Send this video to this person only? They could screen-record it.'))return;
+ const pair=pairId(uid,chatWith);
+ try{await db.ref('finder/chats/'+pair+'/messages').push({uid:uid,name:(P.name||'').slice(0,40),text:'',type:'video',video:pendingVideo.v,t:firebase.database.ServerValue.TIMESTAMP});
+  clearPendingVideo();toast('Video sent in this chat.')}
+ catch(e){toast('Video could not be sent. '+(e.message||e))}
+};
+/* ---- chat ---- */
+async function openChat(other){
+ if(!ready())return;
+ chatWith=other;
+ const pair=pairId(uid,other);
+ /* create meta if I am the accepter (pending request in my inbox) */
+ if(inbox[other]&&inbox[other].status==='accepted'){
+  try{await db.ref('finder/chats/'+pair+'/meta').set({a:[uid,other].sort()[0],b:[uid,other].sort()[1],t:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
+ }
+ $f('ffchat').classList.remove('hide');
+ $f('ffct').textContent='Chat with '+(((people[other]||{}).name)||(inbox[other]||{}).name||'friend');
+ if(chatRef)chatRef.off();
+ chatRef=db.ref('finder/chats/'+pair+'/messages').limitToLast(100);
+ chatRef.on('value',s=>{
+  const msgs=s.val()||{};
+  $f('ffmsgs').innerHTML=Object.keys(msgs).sort().map(k=>{const m=msgs[k];
+   let body;
+   if(m.type==='email')body='&#128231; My email: <b>'+esc(m.text)+'</b>';
+   else if(m.type==='video'&&/^data:video\/(mp4|webm|quicktime);base64,[A-Za-z0-9+\/]+={0,2}$/.test(m.video||'')&&m.video.length<=MAXV)
+    body='<video controls playsinline preload="metadata" style="width:100%;max-width:320px;max-height:320px;border-radius:12px;background:#000" src="'+esc(m.video)+'"></video>'+(m.text?'<div>'+esc(m.text)+'</div>':'');
+   else if(m.type==='video')body='<span class="note">Video is not available.</span>';
+   else body=esc(m.text);
+   const del=(m.uid===uid&&m.type==='video')?' <button class="sec" data-ffdelmsg="'+esc(k)+'">Delete video</button>':'';
+   return '<div class="msg'+(m.uid===uid?' me':'')+'"><div class="b"><div class="n">'+esc(m.name||'')+' &middot; '+hm(m.t)+'</div><div class="tx">'+body+del+'</div></div></div>'}).join('')
+   ||'<p class="note">Say hello. Remember: meet in a public place if you meet in person.</p>';
+  $f('ffmsgs').scrollTop=$f('ffmsgs').scrollHeight;
+ },e=>toast('Chat could not open yet. The other person must accept first.'));
+ $f('ffchat').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function sendChat(text,type){
+ if(!chatWith||!text)return;
+ const pair=pairId(uid,chatWith);
+ try{await db.ref('finder/chats/'+pair+'/messages').push({uid:uid,name:(P.name||'').slice(0,40),text:text.slice(0,500),type:type||'text',t:firebase.database.ServerValue.TIMESTAMP})}
+ catch(e){toast('Message could not be sent. '+(e.message||e))}
+}
+$f('ffcform').onsubmit=e=>{e.preventDefault();const i=$f('ffcinput'),t=i.value.trim();if(t){sendChat(t,'text');i.value=''}};
+$f('ffemail').onclick=()=>{
+ if(!chatWith)return;
+ const em=prompt('Type the email you want to share with this person only. It will not be shown publicly:','');
+ if(em===null)return;
+ const v=em.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return toast('That email does not look right.');
+ if(!confirm('Share '+v+' with this person? They will be able to email you outside Sathi Khojak.'))return;
+ sendChat(v,'email');
+};
+$f('ffclose').onclick=()=>{clearPendingVideo();chatWith=null;if(chatRef)chatRef.off();$f('ffchat').classList.add('hide')};
+$f('ffblock').onclick=async()=>{
+ if(!chatWith)return;
+ if(!confirm('Block this person? They will disappear from your nearby list and requests.'))return;
+ try{await db.ref('finder/blocks/'+uid+'/'+chatWith).set(true);toast('Blocked.');$f('ffclose').click()}catch(e){toast('Could not block. '+(e.message||e))}
+};
+$f('ffreport').onclick=async()=>{
+ if(!chatWith)return;
+ const reason=prompt('Why are you reporting this person? (short reason)','');
+ if(reason===null)return;
+ try{await db.ref('finder/reports').push({from:uid,about:chatWith,reason:reason.slice(0,300),t:firebase.database.ServerValue.TIMESTAMP});
+  toast('Report sent. Thank you. You can also block this person.')}catch(e){toast('Report could not be sent. '+(e.message||e))}
+};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest?e.target.closest('[data-ffreq],[data-ffacc],[data-ffdec],[data-ffchat],[data-ffdelmsg]'):null;
+ if(!t||!ready())return;
+ if(t.dataset.ffreq){
+  const other=t.dataset.ffreq;
+  try{const meta=(await db.ref('finder/chats/'+pairId(uid,other)+'/meta').get()).val();
+   if(meta){openChat(other);return}
+   await db.ref('finder/inbox/'+other+'/'+uid).set({status:'pending',name:(P.name||'').slice(0,40),t:firebase.database.ServerValue.TIMESTAMP});
+   toast('Chat request sent. Chat opens after they accept.')}catch(err){toast('Request could not be sent. '+(err.message||err))}
+ }
+ if(t.dataset.ffacc){
+  const other=t.dataset.ffacc;
+  try{await db.ref('finder/inbox/'+uid+'/'+other+'/status').set('accepted');openChat(other)}catch(err){toast('Could not accept. '+(err.message||err))}
+ }
+ if(t.dataset.ffdec){
+  try{await db.ref('finder/inbox/'+uid+'/'+t.dataset.ffdec+'/status').set('declined')}catch(err){toast('Could not decline. '+(err.message||err))}
+ }
+ if(t.dataset.ffchat)openChat(t.dataset.ffchat);
+ if(t.dataset.ffdelmsg){
+  if(!chatWith)return;
+  if(!confirm('Delete your video message from this chat?'))return;
+  try{await db.ref('finder/chats/'+pairId(uid,chatWith)+'/messages/'+t.dataset.ffdelmsg).remove();toast('Video deleted.')}
+  catch(err){toast('Video could not be deleted. '+(err.message||err))}
+ }
+});
+})();
+</script>
+<script src="nearby.js"></script><script src="friends.js"></script><script src="extra.js"></script><script src="feed.js"></script></body></html>
