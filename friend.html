@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sathi Friend Finder — Nearby People + Private Chat</title>
+<meta name="description" content="Sathi Friend Finder: see people near you with approximate distance only, make a profile, chat after both accept, share a 5–10 second video or your email inside the chat only. 18+, block, report and hide anytime.">
+<link rel="canonical" href="https://pdfhunterr.com/friend.html">
+<meta name="theme-color" content="#dc143c">
+<link rel="manifest" href="friend.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sathi Friend Finder"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website"><meta property="og:title" content="Sathi Friend Finder — Nearby People + Private Chat">
+<meta property="og:description" content="Find people near you (~km only, never exact location), chat after both accept, share a short video inside the chat. 18+ and safety first.">
+<meta property="og:url" content="https://pdfhunterr.com/friend.html">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Sathi Friend Finder — Nearby People + Private Chat">
+<meta name="twitter:description" content="Nearby people, accept-first private chat, share thoughts safely. Install it like an app and share it with friends.">
+<style>
+:root{--red:#dc143c;--blue:#003893;--bg:#f4f6fa;--card:#fff;--text:#16202e;--mut:#5b6677;--line:#dbe1ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#182036;--text:#eaf0fb;--mut:#a3aec4;--line:#2a3550}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--red);color:#fff;border-bottom:5px solid var(--blue);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;display:flex;align-items:center;gap:12px}
+header svg{width:30px;height:40px;flex:none}header h1{margin:0;font-size:1.25rem;line-height:1.2}header small{display:block;font-weight:400;font-size:.8rem;opacity:.92}
+main{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+.hero{text-align:center;padding:18px 6px 6px}.hero h2{margin:0 0 8px;font-size:1.6rem;line-height:1.2}.hero p{color:var(--mut);margin:0 auto;max-width:34rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:12px;padding:16px;margin:14px 0}
+.card h3{margin:0 0 8px;color:var(--blue)}@media(prefers-color-scheme:dark){.card h3{color:#9bb8ff}}
+.big{display:block;width:100%;text-align:center;font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:12px;padding:16px;cursor:pointer;text-decoration:none;margin:10px 0}
+.open{background:var(--blue);color:#fff}.install{background:var(--red);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.share-btn{display:block;text-align:center;font:inherit;font-weight:600;border:1px solid var(--blue);color:var(--blue);background:transparent;border-radius:12px;padding:13px 10px;cursor:pointer;text-decoration:none}
+@media(prefers-color-scheme:dark){.share-btn{color:#9bb8ff;border-color:#9bb8ff}}
+ol{margin:8px 0;padding-left:22px}li{margin:7px 0}
+.warn{background:#fff4d6;color:#4a3500;border-radius:10px;padding:11px;font-size:.9rem;margin:10px 0}
+.note{font-size:.87rem;color:var(--mut)}#msg{min-height:1.4em;text-align:center;font-weight:600}
+.steps{display:none;margin-top:10px}.steps.show{display:block}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:8px 14px 30px}footer a{color:inherit}
+</style></head><body>
+<header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
+<h1>Sathi Friend Finder<small>साथी खोजक · Nearby people + private chat</small></h1></header>
+<main>
+<section class="hero">
+<h2>Find friends near you. Chat safely.</h2>
+<p>See people nearby with <b>approximate distance only</b> — like &ldquo;~2 km away&rdquo;, never their exact location. Share your thoughts, chat privately, and meet new friends near you.</p>
+<div class="chips"><span>&#128205; Nearby ~km</span><span>&#128172; Private chat</span><span>&#127909; Short video in chat</span><span>&#128231; Email by choice</span><span>&#128737;&#65039; 18+ safety</span></div>
+</section>
+
+<a class="big open" href="sathi.html?finder=1#friend-finder">&#128172; Open Friend Finder</a>
+<button type="button" class="big install" id="install">&#128241; Install app on my phone</button>
+<p class="note" id="msg" role="status"></p>
+<div class="card steps" id="steps"><h3>Install steps</h3><ol id="steplist"></ol>
+<p class="note">After installing, Sathi Friend Finder opens from your home screen like Messenger — no app store needed.</p></div>
+
+<section class="card"><h3>How it works</h3>
+<ol>
+<li><b>Make your profile</b> — sign in with email or Google, add your name and photo. No profile, no chat.</li>
+<li><b>See nearby people</b> — choose 1&ndash;25 km. You only see approximate distance, like &ldquo;~2 km away&rdquo;. Exact locations and home addresses are never shown.</li>
+<li><b>Send a chat request</b> — nobody can chat with you directly. Private chat opens only after <b>both people accept</b>.</li>
+<li><b>Chat and share thoughts</b> — inside that private chat, if someone asks, you can share a <b>5&ndash;10 second video</b> with that person only. There is no public intro video, and you can delete your own video message.</li>
+<li><b>Share email only if you choose</b> — tap &ldquo;Share my email&rdquo; inside an accepted chat. Your email is never shown on your public card.</li>
+</ol></section>
+
+<section class="card"><h3>Safety first</h3>
+<div class="warn"><b>18+ only.</b> Never share your home address, phone, bank or ID details. If you meet in person, meet in a public place and tell a friend.</div>
+<p class="note">You can <b>hide yourself / pause</b> anytime so nobody sees you, and <b>block</b> or <b>report</b> anyone who makes you uncomfortable. A person you send a video to could screen-record it, so hide private details before sending.</p></section>
+
+<section class="card"><h3>Share Friend Finder with friends</h3>
+<p class="note">More people nearby means more friends to find. Send this page to your friends:</p>
+<div class="row">
+<a class="share-btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+<a class="share-btn" id="fb" target="_blank" rel="noopener">Facebook</a>
+<button type="button" class="share-btn" id="copy">Copy link</button>
+<button type="button" class="share-btn" id="share" hidden>Share&hellip;</button>
+</div>
+<p class="note" style="text-align:center">pdfhunterr.com/friend.html</p></section>
+
+<p class="note" style="text-align:center">Same account and same friends as inside PDF Hunter — this page is just the separate front door you can share. <a href="sathi-khojak-guide.html">Read the guide</a> · <a href="index.html">PDF Hunter tools</a></p>
+</main>
+<footer>Sathi Friend Finder · Made in New Zealand · <a href="privacy.html">Privacy</a></footer>
+<script>
+(function(){
+'use strict';
+var URL_='https://pdfhunterr.com/friend.html';
+var TEXT='Try Sathi Friend Finder — see people near you (~km only, never exact location), chat after both accept, share a short video inside the chat. 18+ and safety first: '+URL_;
+var msg=document.getElementById('msg');
+document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(TEXT);
+document.getElementById('fb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(URL_);
+document.getElementById('copy').addEventListener('click',function(){
+  function done(){msg.textContent='Link copied! Paste it anywhere to share.'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(done,function(){fallback()})}else fallback();
+  function fallback(){var t=document.createElement('textarea');t.value=URL_;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){msg.textContent='Copy this link: '+URL_}t.remove()}
+});
+var shareBtn=document.getElementById('share');
+if(navigator.share){shareBtn.hidden=false;shareBtn.addEventListener('click',function(){
+  navigator.share({title:'Sathi Friend Finder',text:TEXT,url:URL_}).catch(function(){});
+});}
+var deferred=null;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+addEventListener('appinstalled',function(){deferred=null;msg.textContent='Installed! Open Sathi Friend Finder from your home screen.';});
+function steps(){
+  var ua=navigator.userAgent||'';
+  var list;
+  if(/iPhone|iPad|iPod/i.test(ua))list=['Open this page in Safari (the blue compass).','Tap the Share button (a square with an arrow going up).','Scroll down and tap "Add to Home Screen".','Tap "Add". The Sathi Friend Finder icon is now on your screen.'];
+  else if(/Android/i.test(ua))list=['Open this page in Chrome.','Tap the three dots (top right).','Tap "Install app". If you only see "Add to Home screen", tap that instead.','Tap "Install". The Sathi Friend Finder icon is now on your screen.'];
+  else list=['Use Chrome or Edge.','Look at the right end of the address bar for an install icon and click it.','Or open the three dots menu and click "Install Sathi Friend Finder" (or "Save and share", then "Install page as app").','Safari on Mac: File menu, then "Add to Dock".'];
+  var ol=document.getElementById('steplist');ol.innerHTML='';
+  list.forEach(function(s){var li=document.createElement('li');li.textContent=s;ol.appendChild(li);});
+  document.getElementById('steps').classList.add('show');
+  document.getElementById('steps').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.getElementById('install').addEventListener('click',function(){
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){msg.textContent='Already installed — you are using the app now.';return;}
+  if(deferred){deferred.prompt();deferred.userChoice.then(function(c){if(c&&c.outcome==='accepted')msg.textContent='Installing… check your home screen.';deferred=null;});}
+  else steps();
+});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+</script>
+</body></html>
