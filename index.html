@@ -123,7 +123,14 @@ button{font:inherit;cursor:pointer}
 #smart-results .tool{outline:3px solid var(--gold)}
 #smart-none{margin-top:14px;background:var(--paper);color:var(--ink);border-radius:12px;padding:16px}
 #smart-none button{border:0;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:700;padding:.5em 1.1em;margin:4px 4px 0 0}
-@media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}}
+#hunter-help{display:flex;align-items:center;gap:14px;background:var(--gold);color:var(--ink);border:3px solid #fff3;border-radius:16px;padding:14px 16px;margin:0 0 20px;text-decoration:none;box-shadow:0 6px 20px #0007}
+#hunter-help .hh-icon{font-size:1.9rem;line-height:1;flex:none}
+#hunter-help .hh-text{min-width:0;flex:1}
+#hunter-help strong{display:block;font-size:1.12rem;line-height:1.3}
+#hunter-help small{display:block;font-size:.95rem;line-height:1.4;margin-top:2px}
+#hunter-help .hh-go{flex:none;background:#0b2529;color:#fff;font-weight:700;border-radius:99px;padding:.55em 1.1em;white-space:nowrap}
+#hunter-help:hover{filter:brightness(1.04)}
+@media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}#hunter-help{gap:10px;padding:12px}#hunter-help strong{font-size:1rem}#hunter-help small{font-size:.9rem}#hunter-help .hh-go{padding:.45em .8em;font-size:.92rem}}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
   #tools .grid{grid-template-columns:repeat(4,1fr);gap:1em}
@@ -134,7 +141,7 @@ button{font:inherit;cursor:pointer}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script&family=Sacramento&family=Caveat&display=swap">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PDF HunterR", "url": "https://pdfhunterr.com/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "description": "Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amrit Pandey"}, "featureList": ["Compress PDF", "Compress image", "Black and white PDF", "Resize image", "Convert image", "Rotate image", "Image to text", "JPG / Scanned PDF to Editable", "Merge PDF", "Split PDF", "Rotate pages", "Reorder pages", "Delete pages", "Crop PDF", "Page numbers", "Repair PDF", "Scan to PDF", "JPG to PDF", "Word to PDF", "Excel to PDF", "PowerPoint to PDF", "PDF to JPG", "PDF to Word", "PDF to Excel", "PDF to PowerPoint", "PDF to Markdown", "PDF to text", "Edit PDF", "Fill PDF form", "Sign PDF", "Redact PDF", "Add picture to PDF", "Watermark PDF", "Remove PDF info", "Protect PDF", "Unlock PDF"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PDF HunterR", "url": "https://pdfhunterr.com/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "description": "Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amrit Pandey"}, "featureList": ["Compress PDF", "Compress image", "Black and white PDF", "Resize image", "Convert image", "Rotate image", "Image to text", "JPG / Scanned PDF to Editable", "Merge PDF", "Split PDF", "Rotate pages", "Reorder pages", "Delete pages", "Crop PDF", "Page numbers", "Repair PDF", "Scan to PDF", "JPG to PDF", "Word to PDF", "Excel to PDF", "PowerPoint to PDF", "PDF to JPG", "PDF to Word", "PDF to Excel", "PDF to PowerPoint", "PDF to Markdown", "PDF to text", "Edit PDF", "Fill PDF form", "Sign PDF", "Redact PDF", "Add picture to PDF", "Watermark PDF", "Remove PDF info", "Protect PDF", "Unlock PDF", "Hunter Help anonymous chat for PDF help"]}</script>
 </head>
 <body>
 <main id="home" hidden aria-label="PDF Hunter book cover. Tap anywhere to open tools">
@@ -164,11 +171,16 @@ button{font:inherit;cursor:pointer}
   <div id="smart" style="display:block;width:100%">
     <label for="smart-q">Search 36 free tools</label>
     <div id="smart-row"><input id="smart-q" type="search" style="display:block;width:100%;min-height:58px" autocomplete="off" placeholder="What do you want to do? e.g. I want to edit my PDF" aria-describedby="smart-hint smart-status"><button type="button" id="smart-clear" hidden>Clear</button></div>
-    <p id="smart-hint">Type in your own words: &ldquo;edit my ID card&rdquo;, &ldquo;make my PDF smaller&rdquo;, &ldquo;photo to PDF&rdquo;. More services are in the &#8942; menu at the top.</p>
+    <p id="smart-hint">Type in your own words: &ldquo;edit my ID card&rdquo;, &ldquo;make my PDF smaller&rdquo;, &ldquo;photo to PDF&rdquo; &mdash; or type &ldquo;need help&rdquo; to chat with other users. More services are in the &#8942; menu at the top.</p>
     <p id="smart-status" role="status" aria-live="polite"></p>
     <div id="smart-results" aria-label="Best matching tools"></div>
     <div id="smart-none" hidden><b>No tool matched that.</b> Try one of these:<br><button type="button" data-q="edit my PDF">Edit my PDF</button><button type="button" data-q="edit my ID card photo">Edit a photo / ID card</button><button type="button" data-q="make PDF smaller">Make PDF smaller</button><button type="button" data-q="combine PDFs">Combine PDFs</button></div>
   </div>
+  <a id="hunter-help" href="help.html" aria-label="Hunter Help: chat anonymously and get help with your PDF">
+    <span class="hh-icon" aria-hidden="true">&#128172;</span>
+    <span class="hh-text"><strong>Hunter Help &mdash; chat anonymously, get help with your PDF</strong><small>Ask other users, share screenshots step by step. No sign-up, nickname only.</small></span>
+    <span class="hh-go">Chat now &rarr;</span>
+  </a>
   <div id="panel" hidden>
     <h2 id="name"></h2><p id="help"></p><p id="guide-link" style="margin:4px 0 10px"><a id="guide-a" href="guides.html" style="color:var(--gold,#ffc857);font-weight:600"></a></p>
     <input type="file" id="files">
@@ -225,7 +237,7 @@ button{font:inherit;cursor:pointer}
 </section>
 <section id="seo" style="max-width:960px;margin:0 auto;padding:32px 16px 8px;color:var(--light);font-size:.95rem;line-height:1.6">
 <h2 style="font-size:1.3rem">Free online PDF tools: edit, merge, compress, sign and convert</h2>
-<p>PDF HunterR is a free PDF editor and converter that works in your browser. You can edit PDF text, merge and split PDF files, compress PDF and images, sign PDF, fill forms, add page numbers or a watermark, hide private details, and turn Word, Excel, PowerPoint and JPG into PDF. Scan documents with your phone camera. There is no sign-up, and your files never leave your device. It is made in New Zealand by Amrit Pandey.</p>
+<p>PDF HunterR is a free PDF editor and converter that works in your browser. You can edit PDF text, merge and split PDF files, compress PDF and images, sign PDF, fill forms, add page numbers or a watermark, hide private details, and turn Word, Excel, PowerPoint and JPG into PDF. Scan documents with your phone camera. Stuck? Chat anonymously in Hunter Help and ask other users for help with your PDF job, with screenshots step by step. There is no sign-up, and your files never leave your device. It is made in New Zealand by Amrit Pandey.</p>
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Compress</h3><p style="margin:0"><a href="index.html?tool=Compress+PDF#tools" style="color:var(--gold)">Compress PDF</a> &middot; <a href="index.html?tool=Compress+image#tools" style="color:var(--gold)">Compress image</a> &middot; <a href="index.html?tool=Black+and+white+PDF#tools" style="color:var(--gold)">Black and white PDF</a></p>
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Image tools</h3><p style="margin:0"><a href="index.html?tool=Resize+image#tools" style="color:var(--gold)">Resize image</a> &middot; <a href="index.html?tool=Convert+image#tools" style="color:var(--gold)">Convert image</a> &middot; <a href="index.html?tool=Rotate+image#tools" style="color:var(--gold)">Rotate image</a> &middot; <a href="index.html?tool=Image+to+text#tools" style="color:var(--gold)">Image to text</a> &middot; <a href="index.html?tool=JPG+%2F+Scanned+PDF+to+Editable#tools" style="color:var(--gold)">JPG / Scanned PDF to Editable</a></p>
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Organise</h3><p style="margin:0"><a href="index.html?tool=Merge+PDF#tools" style="color:var(--gold)">Merge PDF</a> &middot; <a href="index.html?tool=Split+PDF#tools" style="color:var(--gold)">Split PDF</a> &middot; <a href="index.html?tool=Rotate+pages#tools" style="color:var(--gold)">Rotate pages</a> &middot; <a href="index.html?tool=Reorder+pages#tools" style="color:var(--gold)">Reorder pages</a> &middot; <a href="index.html?tool=Delete+pages#tools" style="color:var(--gold)">Delete pages</a> &middot; <a href="index.html?tool=Crop+PDF#tools" style="color:var(--gold)">Crop PDF</a> &middot; <a href="index.html?tool=Page+numbers#tools" style="color:var(--gold)">Page numbers</a> &middot; <a href="index.html?tool=Repair+PDF#tools" style="color:var(--gold)">Repair PDF</a></p>
@@ -234,7 +246,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="help.html" style="color:var(--gold)">Hunter Help</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218help"></script>
+<script src="common.js?v=20261218help2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -2433,6 +2445,8 @@ function smartRank(raw){
   if(has('metadata','author','hidden info','remove info'))add('Remove PDF info',170);
   if(has('resize','width','height','pixels'))add('Resize image',170);
   if(has('convert image','change format','png to jpg','jpg to png','webp'))add('Convert image',170);
+  if(has('chat','ask someone','talk to','talk with','message someone','anonymous','hunter help','ask a person','talk to a person','talk to person'))add('Hunter Help',230);
+  else if(has('help','need help','stuck','question','support','someone','person','human','community'))add('Hunter Help',Object.keys(score).length?60:210);
   const stop=new Set('i want to my the a an please can you me make do for of in on and or is it this that with from into'.split(' '));
   const words=q.trim().split(' ').filter(w=>w&&!stop.has(w));
   for(const t of Object.keys(live)){
@@ -2452,8 +2466,13 @@ function smartSearch(){
   $('smart-clear').hidden=!q;
   const hits=q.trim()?smartRank(q):[];
   box.textContent='';$('smart-none').hidden=!(q.trim()&&!hits.length);
-  $('smart-status').textContent=q.trim()?(hits.length?'Best match: '+hits[0]+(hits.length>1?'. '+hits.length+' tools match.':''):'No matching tool.'):'';
+  $('smart-status').textContent=q.trim()?(hits.length?'Best match: '+hits[0]+(hits.length>1?'. '+hits.length+' matches.':''):'No matching tool.'):'';
   for(const t of hits.slice(0,6)){
+    if(t==='Hunter Help'){
+      const a=document.createElement('a');a.className='tool';a.href='help.html';a.style.textDecoration='none';a.textContent='\u{1F4AC} Hunter Help';
+      const s=document.createElement('small');s.style.display='block';s.style.fontWeight='400';s.style.marginTop='6px';s.textContent='Chat anonymously and get help with your PDF. No sign-up, nickname only.';
+      a.append(s);box.append(a);continue;
+    }
     const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
     const s=document.createElement('small');s.textContent=live[t].help.split('.')[0]+'.';b.append(s);
     b.onclick=()=>pick(t);box.append(b);
