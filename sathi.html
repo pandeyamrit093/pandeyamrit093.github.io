@@ -151,10 +151,12 @@ nav button{font-size:14px;padding:10px 2px 8px;min-height:64px}nav button i{font
 .msg .pm,#ovm .pm,.cm .vp{font-size:15px;padding:10px 14px;min-height:44px}
 .pin span{font-size:14px;padding:2px 7px}
 @media(max-width:640px){main{padding-left:8px;padding-right:8px}.card{padding:16px 14px}.row>*{min-width:140px}}
+header{flex-wrap:wrap}header h1{min-width:0}.hi{flex:none}header a.pl{white-space:nowrap}#ff-version{flex:1 1 100%;order:5;text-align:center}
+.person{flex-wrap:wrap}.person .av{width:56px;height:56px;font-size:22px}.person .acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}.person .acts>*{flex:1 1 140px;min-height:52px;display:flex;align-items:center;justify-content:center}
 </style></head><body>
 <div id="app">
 <header><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
-<h1>Sathi Khojak<small>साथी खोजक · Friend Finder Nearby</small></h1><div class="hi"><button type="button" class="sec ib" id="hbS" aria-label="Find nearby">&#128269;</button><button type="button" class="sec ib" id="hbN" aria-label="Notifications">&#128276;<span class="dot hide" id="hbd"></span></button><button type="button" class="sec ib" id="hbM" aria-label="My profile">&#9776;</button></div><a href="index.html" class="pl">PDF HunterR</a><div id="ff-version" style="text-align:center;font-size:13px;opacity:.75;padding:2px 0 6px">Friend Finder v7 · 2026.12.19-same</div></header>
+<h1>Sathi Khojak<small>साथी खोजक · Friend Finder Nearby</small></h1><div class="hi"><button type="button" class="sec ib" id="hbS" aria-label="Find nearby">&#128269;</button><button type="button" class="sec ib" id="hbN" aria-label="Notifications">&#128276;<span class="dot hide" id="hbd"></span></button><button type="button" class="sec ib" id="hbM" aria-label="My profile">&#9776;</button></div><a href="index.html" class="pl">PDF HunterR</a><div id="ff-version" style="text-align:center;font-size:13px;opacity:.75;padding:2px 0 6px">Friend Finder v8 · 2026.12.19-remember</div></header>
 <main>
 <section id="s-auth" class="hide"><div class="hero"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M1 1 L23 14 H11.5 L23 31 H1 Z" fill="#003893"/><path d="M3 5 L17.6 13.4 H8 L18 28.8 H3 Z" fill="#dc143c"/><circle cx="7.4" cy="11" r="2.1" fill="#fff"/><circle cx="7.4" cy="22.6" r="2.6" fill="#fff"/></svg>
 <h1>Sathi Khojak</h1><div class="np">साथी खोजक · Friend Finder Nearby</div>
@@ -188,7 +190,7 @@ nav button{font-size:14px;padding:10px 2px 8px;min-height:64px}nav button i{font
 <div class="card" id="ffcard"><span id="friend-finder"></span><h2>&#127909; Friend Finder &mdash; nearby people + private chat</h2>
 <p class="note">See people near you with <b>approximate distance only</b> (like &ldquo;~2 km away&rdquo;). Your exact location is never shown &mdash; only a rounded area is shared. Send a chat request, and chat only after both people accept. Inside that private chat, if someone asks, you can share a 5&ndash;10 second video with that person only, or start a free live video call after both accept &mdash; there is no public intro video.</p>
 <div class="warn"><b>Safety first.</b> 18+ only. Never share your home address, phone, bank or ID details. If you meet, meet in a public place and tell a friend. Block or report anyone who makes you uncomfortable.</div>
-<label style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ff18" type="checkbox" style="margin-top:4px"><span>I confirm I am 18 or older and I agree to show my approximate area (not exact location) to other signed-in Friend Finder users.</span></label>
+<label id="ff18wrap" style="display:flex;gap:8px;align-items:flex-start;color:var(--text)"><input id="ff18" type="checkbox" style="margin-top:4px"><span>I confirm I am 18 or older and I agree to show my approximate area (not exact location) to other signed-in Friend Finder users.</span></label><p class="note hide" id="ff18done" style="color:#1b7a3d;font-weight:700">&#10003; 18+ confirmed</p>
 <div class="row"><label style="flex:1">Show people within
 <select id="ffrad" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit">
 <option value="1">1 km</option><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option>
@@ -450,9 +452,12 @@ const $f=id=>document.getElementById(id);
 const MAXV=3400000; /* data-URL chars, about 2.5 MB video */
 let myPos=null,visible=false,people={},blocks={},inbox={},friends={},chatWith=null,chatRef=null,pendingVideo=null,rec=null,listening=false;
 const signedIn=()=>!!(uid&&acct&&!acct.isAnonymous);
+const ff18Key=()=>'ff18-ok-'+(uid||'device');
+function ff18Restore(){try{if(uid&&localStorage.getItem(ff18Key())==='1'){$f('ff18').checked=true;$f('ff18wrap').classList.add('hide');$f('ff18done').classList.remove('hide');return true}}catch(e){}return $f('ff18').checked}
+$f('ff18').onchange=()=>{try{if($f('ff18').checked&&uid)localStorage.setItem(ff18Key(),'1');else if(uid)localStorage.removeItem(ff18Key())}catch(e){}ff18Restore()};
 const ready=()=>{if(!signedIn()){toast('Sign in with email or Google first. Friend Finder is not for anonymous users.');return false}
  if(!P||!P.ok||!P.name){toast('Finish your profile first (name and date of birth, 18+).');return false}
- if(!$f('ff18').checked){toast('Please tick the 18+ confirmation first.');return false}return true};
+ if(!ff18Restore()){toast('Please tick the 18+ confirmation first.');return false}return true};
 const fuzz=n=>Math.round(n*100)/100; /* about 1.1 km grid */
 const approx=m=>{const km=m/1000;if(km<0.75)return 'under 1 km away';if(km<2)return '~'+(Math.round(km*2)/2)+' km away';return '~'+Math.round(km)+' km away'};
 const pairId=(a,b)=>[a,b].sort().join('_');
@@ -734,6 +739,10 @@ function publishPresence(){
  ref.set({name:(P.name||'').slice(0,40),bio:(P.bio||'').slice(0,80),photo:P.photo||'',lat:fuzz(myPos.lat),lng:fuzz(myPos.lng),visible:true,adult:true,t:firebase.database.ServerValue.TIMESTAMP})
  .catch(e=>setStatus('Could not show you nearby. '+(e.message||e)+' (Friend Finder rules may need publishing.)'));
 }
+const safePhoto=v=>(typeof v==='string'&&v.length<=60000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(v))?v:'';
+const profPhoto={};
+function fetchPhoto(u){if(u in profPhoto)return;profPhoto[u]='';try{db.ref('users/'+u+'/photo').get().then(s=>{const v=safePhoto(s.val());if(v){profPhoto[u]=v;renderPeople();renderFriends()}}).catch(()=>{})}catch(e){}}
+function avatarHtml(name,photo,u){const ph=safePhoto(photo)||profPhoto[u]||'';if(!ph&&u)fetchPhoto(u);return '<div class="av">'+(ph?'<img src="'+ph+'" alt="">':esc(((name||'?').trim()[0]||'?').toUpperCase()))+'</div>'}
 function renderPeople(){
  const box=$f('fflist');if(!myPos){box.innerHTML='<p class="note">Tap Find nearby people first.</p>';return}
  const rad=+$f('ffrad').value*1000,now=Date.now();
@@ -745,9 +754,9 @@ function renderPeople(){
   const btn=st==='accepted'?'<button data-ffchat="'+esc(x.u)+'">Open chat</button>'
    :st==='pending'?'<button class="sec" disabled>Request sent</button>'
    :'<button data-ffreq="'+esc(x.u)+'">Chat request</button>';
-  return '<div class="person"><div class="av">'+(x.p.photo?'<img src="'+esc(x.p.photo)+'" alt="">':esc((x.p.name||'?')[0].toUpperCase()))+'</div>'
+  return '<div class="person">'+avatarHtml(x.p.name,x.p.photo,x.u)
   +'<div class="m"><b>'+esc(x.p.name||'Someone')+'</b><span>'+esc(x.p.bio||'')+'</span><span>'+approx(x.d)+' &middot; active '+ago(x.p.t)+'</span></div>'
-  +'<div>'+btn+'</div></div>'}).join('');
+  +'<div class="acts">'+btn+'</div></div>'}).join('');
 }
 
 function renderFriends(){
@@ -757,9 +766,9 @@ function renderFriends(){
  const now=Date.now();
  box.innerHTML=keys.map(u=>{const p=people[u]||{},on=!!(p.visible&&now-(p.t||0)<15*60*1000);
   const nm=p.name||(inbox[u]||{}).name||'Friend';
-  return '<div class="person"><div class="av">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':esc(nm[0].toUpperCase()))+'</div>'
+  return '<div class="person">'+avatarHtml(nm,p.photo,u)
   +'<div class="m"><b>'+esc(nm)+'</b><span>'+(on?'🟢 Online':'⚪ Offline')+'</span></div>'
-  +'<div><button data-ffchat="'+esc(u)+'">Chat / call</button> <button class="sec" data-ffunfriend="'+esc(u)+'">Remove</button></div></div>'}).join('');
+  +'<div class="acts"><button data-ffchat="'+esc(u)+'">Chat / call</button><button class="sec" data-ffunfriend="'+esc(u)+'">Remove</button></div></div>'}).join('');
 }
 function renderReqs(){
  const box=$f('ffreq'),keys=Object.keys(inbox).filter(u=>!blocks[u]);
@@ -779,7 +788,7 @@ function listen(){
  db.ref('finder/ring/'+uid).on('value',s=>{const v=s.val()||{};Object.keys(v).forEach(u=>{if(v[u]&&v[u].status==='ringing'&&Date.now()-(v[u].t||0)<35000)watchCall(u);else clearRing(u)})},()=>{});
  /* outgoing accepted requests appear under the other person's inbox; also watch own sent via chats meta is skipped: sender opens chat after accept by tapping person again (status read from their inbox is not visible), so sender checks pair meta */
 }
-setInterval(()=>{if(signedIn()&&!listening)listen()},2000);
+setInterval(()=>{ff18Restore();if(signedIn()&&!listening)listen()},2000);ff18Restore();
 $f('ffrad').onchange=renderPeople;
 $f('ffgo').onclick=()=>{
  if(!ready())return;
@@ -954,4 +963,4 @@ var iv=setInterval(function(){tries++;
  if(tries>120)clearInterval(iv);
 },500);})();
 </script>
-<script src="nearby.js?v=20261219same"></script><script src="friends.js?v=20261219same"></script><script src="extra.js?v=20261219same"></script><script src="feed.js?v=20261219same"></script><script src="friend-update.js?v=20261219same"></script></body></html>
+<script src="nearby.js?v=20261219remember"></script><script src="friends.js?v=20261219remember"></script><script src="extra.js?v=20261219remember"></script><script src="feed.js?v=20261219remember"></script><script src="friend-update.js?v=20261219remember"></script></body></html>

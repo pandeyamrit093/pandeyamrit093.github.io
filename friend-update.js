@@ -7,18 +7,19 @@
 // Next release: bump CURRENT here and version in friend-version.json
 // (keep json version = CURRENT + 1 to prompt existing copies once).
 (function () {
-  var CURRENT = 6;
+  var CURRENT = 7;
   var KEY = 'ff-update-version';
   var DISMISS_KEY = 'ff-update-dismissed';
-  function stored(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
-  function store(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function cookie(k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=(\\d+)')); return m ? parseInt(m[1], 10) : 0; }
+  function stored(k) { var v = 0; try { v = parseInt(localStorage.getItem(k), 10) || 0; } catch (e) {} return Math.max(v, cookie(k)); }
+  function store(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} try { document.cookie = k + '=' + v + ';max-age=31536000;path=/;SameSite=Lax'; } catch (e) {} }
   // Arriving from the Update button: remember this version, no banner.
   try {
     var ffv = parseInt(new URLSearchParams(location.search).get('ffv'), 10);
-    if (ffv && ffv > stored(KEY)) store(KEY, ffv);
+    if (ffv) store(KEY, Math.max(ffv, stored(KEY)));
   } catch (e) {}
   var shown = false;
-  function marker(){if(document.getElementById('ff-version-marker'))return;var m=document.createElement('div');m.id='ff-version-marker';m.textContent='Friend Finder v7';m.style.cssText='position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100015;background:rgba(0,0,0,.55);color:#fff;font:12px system-ui;padding:3px 8px;border-radius:999px;pointer-events:none';document.body.append(m);}
+  function marker(){if(document.getElementById('ff-version-marker'))return;var m=document.createElement('div');m.id='ff-version-marker';m.textContent='Friend Finder v8';m.style.cssText='position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100015;background:rgba(0,0,0,.55);color:#fff;font:12px system-ui;padding:3px 8px;border-radius:999px;pointer-events:none';document.body.append(m);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',marker);else marker();
   function banner(info) {
     if (shown || document.getElementById('ff-update-banner')) return;
@@ -62,6 +63,7 @@
         if (!info || !(info.version > CURRENT)) return;
         if (info.version <= stored(KEY)) return;
         if (info.version <= stored(DISMISS_KEY)) return;
+        if (stored(KEY) >= info.version) { var b=document.getElementById('ff-update-banner'); if(b)b.remove(); shown=false; return; }
         banner(info);
       })
       .catch(function () {});
