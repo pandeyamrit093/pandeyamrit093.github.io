@@ -74,7 +74,10 @@
         ".read": "auth != null",
         "$id": {
           ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
-          ".validate": "newData.hasChildren(['uid','nick','topic','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('topic').isString() && newData.child('topic').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 280 && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000"
+          ".validate": "newData.hasChildren(['uid','nick','topic','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('topic').isString() && newData.child('topic').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length <= 280 && (newData.child('text').val().length > 0 || newData.child('image').exists()) && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'image') && (!newData.child('image').exists() || newData.child('type').val() === 'image') && (!newData.child('type').exists() || newData.child('type').val() !== 'image' || newData.child('image').exists()) && (!newData.child('image').exists() || (newData.child('image').isString() && newData.child('image').val().length <= 360000 && newData.child('image').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/))) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
+          "type": { ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')" },
+          "image": { ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)" },
+          "$other": { ".validate": false }
         }
       },
       "replies": {
@@ -82,7 +85,10 @@
         "$post": {
           "$id": {
             ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
-            ".validate": "newData.hasChildren(['uid','nick','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 280 && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000"
+            ".validate": "newData.hasChildren(['uid','nick','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length <= 280 && (newData.child('text').val().length > 0 || newData.child('image').exists()) && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'image') && (!newData.child('image').exists() || newData.child('type').val() === 'image') && (!newData.child('type').exists() || newData.child('type').val() !== 'image' || newData.child('image').exists()) && (!newData.child('image').exists() || (newData.child('image').isString() && newData.child('image').val().length <= 360000 && newData.child('image').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/))) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
+            "type": { ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')" },
+            "image": { ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)" },
+            "$other": { ".validate": false }
           }
         }
       },
@@ -107,7 +113,10 @@
             ".read": "auth != null && (root.child('help/chats/'+$pair+'/meta/a').val() === auth.uid || root.child('help/chats/'+$pair+'/meta/b').val() === auth.uid)",
             "$id": {
               ".write": "auth != null && (root.child('help/chats/'+$pair+'/meta/a').val() === auth.uid || root.child('help/chats/'+$pair+'/meta/b').val() === auth.uid) && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
-              ".validate": "newData.hasChildren(['uid','nick','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000"
+              ".validate": "newData.hasChildren(['uid','nick','text','t']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length <= 500 && (newData.child('text').val().length > 0 || newData.child('image').exists()) && (!newData.child('type').exists() || newData.child('type').val() === 'text' || newData.child('type').val() === 'image') && (!newData.child('image').exists() || newData.child('type').val() === 'image') && (!newData.child('type').exists() || newData.child('type').val() !== 'image' || newData.child('image').exists()) && (!newData.child('image').exists() || (newData.child('image').isString() && newData.child('image').val().length <= 360000 && newData.child('image').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/))) && newData.child('t').isNumber() && newData.child('t').val() <= now + 5000",
+              "type": { ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'image')" },
+              "image": { ".validate": "newData.isString() && newData.val().length <= 360000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/]+={0,2}$/)" },
+              "$other": { ".validate": false }
             }
           }
         }

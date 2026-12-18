@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Hunter Help – Ask Other PDF Hunters | PDF HunterR</title>
-<meta name="description" content="Hunter Help lets PDF Hunter users ask each other for document help with a nickname only. Post a help request, offer help, and private chat only after both people accept. Never send ID, visa, bank or password documents.">
+<meta name="description" content="Hunter Help lets PDF Hunter users ask each other for document help with a nickname only. Post a help request, offer help, share a screenshot safely, and private chat only after both people accept. Never send ID, visa, bank or password documents.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PDF HunterR">
 <meta property="og:title" content="Hunter Help – Ask Other PDF Hunters | PDF HunterR">
@@ -42,6 +42,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .msg{max-width:85%;padding:9px 12px;border-radius:16px;margin:7px 0;background:#e8f1ef;color:#17262a;overflow-wrap:anywhere}
 .msg.me{margin-left:auto;background:#ffe08a}
 .msg .meta{display:block;font-size:.78rem}
+.hh-img{display:block;max-width:100%;max-height:340px;width:auto;height:auto;border-radius:12px;margin:8px 0;cursor:zoom-in;background:#fff}
+#img-modal{position:fixed;inset:0;background:rgba(10,25,29,.94);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+#img-modal .box{background:var(--card);color:#17262a;border-radius:16px;padding:16px;max-width:640px;width:100%;max-height:94vh;overflow-y:auto}
+#img-modal img{max-width:100%;max-height:52vh;display:block;margin:0 auto;border-radius:10px;background:#fff}
+#img-viewer{position:fixed;inset:0;background:rgba(10,25,29,.96);z-index:90;display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+#img-viewer img{max-width:98vw;max-height:94vh;border-radius:8px;background:#fff}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#17262a;color:#fff;padding:12px 18px;border-radius:999px;max-width:92vw;text-align:center;z-index:50}
 [hidden]{display:none!important}
 footer{margin-top:36px;color:var(--muted)}
@@ -53,7 +59,7 @@ footer{margin-top:36px;color:var(--muted)}
 <p><a href="index.html">← PDF tools</a> · <a href="hunter-help-guide.html">How Hunter Help works</a></p>
 <h1>Hunter Help</h1>
 <p>Ask other PDF Hunters for help with a document problem. Nickname only — no real name, phone or email is shown. Private chat starts only after <strong>both</strong> people accept.</p>
-<div class="warn">⚠️ Stay safe: never send ID card, visa, bank, password or other private documents to strangers. Never pay a stranger for help. Hunter Help has no file sending — describe your problem in words only.</div>
+<div class="warn">⚠️ Stay safe: you can share a <strong>screenshot or photo</strong> to show your problem step by step — but first hide or crop out ID card, visa, bank, password, phone, email and other private details. Never send private documents or files (no PDF sending), and never pay a stranger for help.</div>
 <div id="setup" class="setup" hidden>
 <h3>Hunter Help is being set up</h3>
 <p>The chat database rules still need to be published by the site owner in Firebase. Until then, joining and posting are paused. The PDF tools still work normally, and your files never leave your device.</p>
@@ -87,11 +93,12 @@ footer{margin-top:36px;color:var(--muted)}
 
 <section id="chat-box" class="card" hidden aria-label="Private chat">
 <h3 id="chat-title">Private chat</h3>
-<p class="meta">Words only. No files, links, phone numbers or emails. Block or report if anything feels wrong.</p>
+<p class="meta">Words and screenshots only. No files/PDFs, links, phone numbers or emails. Hide private details in screenshots. Block or report if anything feels wrong.</p>
 <div id="chat-log"></div>
 <label for="chat-text">Message</label>
-<textarea id="chat-text" maxlength="500" placeholder="Write a short message…"></textarea>
+<textarea id="chat-text" maxlength="500" placeholder="Write a short message… (you can also paste a screenshot here)"></textarea>
 <button id="chat-send" type="button">Send</button>
+<button id="chat-image" type="button" class="secondary">📷 Add screenshot / image</button>
 <button id="chat-block" type="button" class="danger">Block</button>
 <button id="chat-report" type="button" class="secondary">Report</button>
 <button id="chat-close" type="button" class="secondary">Close chat</button>
@@ -100,9 +107,10 @@ footer{margin-top:36px;color:var(--muted)}
 <section aria-label="Help board">
 <h2>3. Help board</h2>
 <div class="card">
-<label for="post-text">Ask for help (words only, no private details)</label>
-<textarea id="post-text" maxlength="280" placeholder="e.g. I want to edit words in a scanned PDF. Which tool should I use?"></textarea>
+<label for="post-text">Ask for help (words and/or a screenshot, no private details)</label>
+<textarea id="post-text" maxlength="280" placeholder="e.g. I want to edit words in a scanned PDF. Which tool should I use? (you can also paste a screenshot here)"></textarea>
 <button id="post-send" type="button">Post help request</button>
+<button id="post-image" type="button" class="secondary">📷 Add screenshot / image</button>
 </div>
 <div id="posts"><p class="meta">Join above to see help requests.</p></div>
 </section>
@@ -111,6 +119,20 @@ footer{margin-top:36px;color:var(--muted)}
 <p><a href="index.html">PDF tools</a> · <a href="hunter-help-guide.html">Hunter Help guide</a> · <a href="guides.html">All guides</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></p>
 </footer>
 </main>
+<input id="img-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="img-modal" hidden role="dialog" aria-modal="true" aria-label="Check your image before sending">
+<div class="box">
+<h3>Check your screenshot before sending</h3>
+<img id="img-preview" alt="Preview of the image you are about to send">
+<div class="warn">⚠️ Look carefully: hide or crop out ID card, visa, bank details, passwords, phone numbers, emails and anything private. Anyone in this chat/board can see this image. If you see private details, tap Cancel and crop it first.</div>
+<label for="img-caption">Caption (optional)</label>
+<textarea id="img-caption" maxlength="500" placeholder="e.g. This is the error I see. Which button do I tap next?"></textarea>
+<button id="img-send" type="button">Yes, send this image</button>
+<button id="img-cancel" type="button" class="secondary">Cancel</button>
+<p id="img-meta" class="meta"></p>
+</div>
+</div>
+<div id="img-viewer" hidden role="dialog" aria-label="Image viewer"><img id="img-viewer-img" alt="Shared screenshot, larger view"></div>
 <div id="toast" hidden role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -128,9 +150,9 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function saveBlocked(){localStorage.setItem('hunter-help-blocked',JSON.stringify([...blocked]))}
 function pairId(a,b){return [a,b].sort().join('_')}
 const BAD=['fuck','shit','bitch','bastard','porn','sex chat','send money','bank transfer','gift card'];
-function checkText(text,max){
+function checkText(text,max,allowEmpty){
   text=String(text||'').trim();
-  if(!text)return{error:'Write something first.'};
+  if(!text)return allowEmpty?{text:''}:{error:'Write something first.'};
   if(text.length>max)return{error:'Too long. Maximum '+max+' characters.'};
   if(/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|nz|me|link|xyz)\b/i.test(text))return{error:'Links are not allowed in Hunter Help.'};
   if(/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text))return{error:'Email addresses are not allowed. Keep chat inside Hunter Help.'};
@@ -145,6 +167,93 @@ function cleanNick(n){
   if(/@|https?:|www\.|\d{7,}/.test(n))return null;
   return n;
 }
+const IMG_MAX_CHARS=350000;
+const IMG_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+function validImage(s){return typeof s==='string'&&s.length<=360000&&IMG_RE.test(s)}
+function imgHtml(s){return validImage(s)?'<img class="hh-img" src="'+esc(s)+'" alt="Shared screenshot" loading="lazy" data-viewimg="1" title="Tap to view larger">':''}
+let pendingImage=null,pendingCtx=null;
+async function processImageFile(file,ctx){
+  if(!file)return;
+  if(!joined)return toast('Join Hunter Help first.');
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type||''))return toast('Only JPG, PNG or WebP images. No PDFs or other files.');
+  if(file.size>20*1024*1024)return toast('That image is too big. Choose a smaller screenshot.');
+  toast('Preparing image…');
+  try{
+    let bmp=null;
+    try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(file)}catch(e2){}}
+    let src=bmp,w,h,url=null;
+    if(!bmp){url=URL.createObjectURL(file);src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}
+    w=src.width||src.naturalWidth;h=src.height||src.naturalHeight;
+    if(!w||!h)throw new Error('Could not read that image.');
+    let scale=Math.min(1,1200/Math.max(w,h)),dataUrl='';
+    for(let attempt=0;attempt<14;attempt++){
+      const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+      const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+      const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);cx.drawImage(src,0,0,cw,ch);
+      dataUrl='';
+      for(const q of[0.85,0.75,0.65,0.55,0.45]){
+        let d=cv.toDataURL('image/webp',q);
+        if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/jpeg',q);
+        dataUrl=d;
+        if(d.length<=IMG_MAX_CHARS)break;
+      }
+      if(dataUrl.length<=IMG_MAX_CHARS)break;
+      if(Math.max(cw,ch)<=320)break;
+      scale*=0.8;
+    }
+    if(url)URL.revokeObjectURL(url);
+    if(bmp&&bmp.close)bmp.close();
+    if(!validImage(dataUrl)||dataUrl.length>IMG_MAX_CHARS)return toast('That image is still too big after shrinking. Crop it smaller and try again.');
+    pendingImage=dataUrl;pendingCtx=ctx;
+    $('img-preview').src=dataUrl;
+    $('img-caption').maxLength=ctx.kind==='chat'?500:280;
+    const srcTa=ctx.kind==='chat'?$('chat-text'):ctx.kind==='post'?$('post-text'):$('reply-'+ctx.postId);
+    $('img-caption').value=srcTa?srcTa.value:'';
+    $('img-meta').textContent='Image will be resized/compressed to about '+Math.round(dataUrl.length/1024)+' KB before sending.';
+    $('img-modal').hidden=false;
+  }catch(e){toast('Could not use that image: '+(e.message||e))}
+}
+function pickImage(ctx){if(!joined)return toast('Join Hunter Help first.');pendingCtx=ctx;const f=$('img-file');f.value='';f.click()}
+$('img-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&pendingCtx)processImageFile(f,pendingCtx)});
+$('chat-image').onclick=()=>pickImage({kind:'chat'});
+$('post-image').onclick=()=>pickImage({kind:'post'});
+document.addEventListener('paste',e=>{
+  const t=e.target;if(!t||(t.id!=='chat-text'&&t.id!=='post-text'))return;
+  const items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(const it of items){if(it.type&&it.type.startsWith('image/')){e.preventDefault();processImageFile(it.getAsFile(),{kind:t.id==='chat-text'?'chat':'post'});break}}
+});
+function closeImgModal(){$('img-modal').hidden=true;pendingImage=null;pendingCtx=null;$('img-preview').removeAttribute('src')}
+$('img-cancel').onclick=()=>{closeImgModal();toast('Image cancelled. Nothing was sent.')};
+$('img-send').onclick=async()=>{
+  if(!pendingImage||!pendingCtx)return;
+  const ctx=pendingCtx,image=pendingImage;
+  const max=ctx.kind==='chat'?500:280;
+  const c=checkText($('img-caption').value,max,true);if(c.error)return toast(c.error);
+  const p=profile();if(!p.nick)return toast('Check your nickname.');
+  const now=Date.now();
+  try{
+    if(ctx.kind==='chat'){
+      if(!activeChat)return toast('Open a private chat first.');
+      if(now-lastMsgAt<2000)return toast('Wait a few seconds between messages.');
+      await db.ref('help/chats/'+activeChat.pair+'/messages').push({uid:uid,nick:p.nick,text:c.text,type:'image',image:image,t:TS()});
+      lastMsgAt=Date.now();$('chat-text').value='';
+    }else if(ctx.kind==='post'){
+      if(now-lastPostAt<20000)return toast('Wait a little before posting again.');
+      await db.ref('help/posts').push({uid:uid,nick:p.nick,topic:p.topic,text:c.text,type:'image',image:image,t:TS()});
+      lastPostAt=Date.now();$('post-text').value='';
+    }else if(ctx.kind==='reply'){
+      if(now-lastReplyAt<10000)return toast('Wait a little before replying again.');
+      await db.ref('help/replies/'+ctx.postId).push({uid:uid,nick:p.nick,text:c.text,type:'image',image:image,t:TS()});
+      lastReplyAt=Date.now();toggleReplies(ctx.postId);toggleReplies(ctx.postId);
+    }
+    closeImgModal();toast('Image sent.');
+  }catch(e){toast(/PERMISSION/i.test(e.message||'')?'Image sending is not switched on yet (database rules).':'Could not send image: '+e.message)}
+};
+document.addEventListener('click',e=>{
+  const im=e.target.closest&&e.target.closest('img[data-viewimg]');
+  if(im&&validImage(im.getAttribute('src'))){$('img-viewer-img').src=im.getAttribute('src');$('img-viewer').hidden=false}
+});
+$('img-viewer').onclick=()=>{$('img-viewer').hidden=true;$('img-viewer-img').removeAttribute('src')};
 $('nick').value=localStorage.getItem('hunter-help-nick')||('Hunter'+Math.floor(1000+Math.random()*9000));
 if(localStorage.getItem('hunter-help-topic'))$('topic').value=localStorage.getItem('hunter-help-topic');
 firebase.initializeApp(CFG);
@@ -206,7 +315,7 @@ function renderRequests(){
 function renderPosts(){
   const list=Object.entries(posts).filter(([,p])=>p&&!blocked.has(p.uid)).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
   if(!list.length){$('posts').innerHTML='<p class="meta">No help requests yet. Be the first to ask.</p>';return}
-  $('posts').innerHTML=list.map(([id,p])=>'<div class="card"><h3>'+esc(p.nick)+'</h3><p class="meta"><span class="pill">'+esc(p.topic||'Other')+'</span>'+ago(p.t||Date.now())+'</p><p>'+esc(p.text)+'</p>'+
+  $('posts').innerHTML=list.map(([id,p])=>'<div class="card"><h3>'+esc(p.nick)+'</h3><p class="meta"><span class="pill">'+esc(p.topic||'Other')+'</span>'+ago(p.t||Date.now())+'</p>'+(p.text?'<p>'+esc(p.text)+'</p>':'')+imgHtml(p.image)+
     '<button type="button" class="secondary" data-replies="'+esc(id)+'">Replies / offer help</button>'+
     (p.uid!==uid?'<button type="button" data-req="'+esc(p.uid)+'" data-nick="'+esc(p.nick)+'">Request private chat</button><button type="button" class="danger" data-block="'+esc(p.uid)+'" data-nick="'+esc(p.nick)+'">Block</button><button type="button" class="secondary" data-report="'+esc(p.uid)+'" data-nick="'+esc(p.nick)+'">Report</button>':'<button type="button" class="danger" data-delpost="'+esc(id)+'">Delete my post</button>')+
     '<div id="replies-'+esc(id)+'" hidden></div></div>').join('');
@@ -216,7 +325,7 @@ $('post-send').onclick=async()=>{
   if(Date.now()-lastPostAt<20000)return toast('Wait a little before posting again.');
   const c=checkText($('post-text').value,280);if(c.error)return toast(c.error);
   const p=profile();if(!p.nick)return toast('Check your nickname.');
-  try{await db.ref('help/posts').push({uid:uid,nick:p.nick,topic:p.topic,text:c.text,t:TS()});lastPostAt=Date.now();$('post-text').value='';toast('Help request posted.')}
+  try{await db.ref('help/posts').push({uid:uid,nick:p.nick,topic:p.topic,text:c.text,type:'text',t:TS()});lastPostAt=Date.now();$('post-text').value='';toast('Help request posted.')}
   catch(e){toast(/PERMISSION/i.test(e.message||'')?'Setup is not finished yet.':'Could not post: '+e.message)}
 };
 async function requestChat(other,nick){
@@ -246,7 +355,7 @@ function openChat(other,nick){
   ref.off();
   ref.limitToLast(100).on('value',s=>{
     const msgs=Object.values(s.val()||{}).sort((a,b)=>(a.t||0)-(b.t||0));
-    $('chat-log').innerHTML=msgs.length?msgs.map(m=>'<div class="msg'+(m.uid===uid?' me':'')+'"><span class="meta">'+esc(m.nick)+' · '+ago(m.t||Date.now())+'</span>'+esc(m.text)+'</div>').join(''):'<p class="meta">No messages yet. Say hello and describe the document problem in words.</p>';
+    $('chat-log').innerHTML=msgs.length?msgs.map(m=>'<div class="msg'+(m.uid===uid?' me':'')+'"><span class="meta">'+esc(m.nick)+' · '+ago(m.t||Date.now())+'</span>'+(m.text?esc(m.text):'')+imgHtml(m.image)+'</div>').join(''):'<p class="meta">No messages yet. Say hello, describe the problem, or share a screenshot (hide private details first).</p>';
     $('chat-log').scrollTop=$('chat-log').scrollHeight;
   },e=>toast('Chat could not load: '+e.message));
   $('chat-box').scrollIntoView({behavior:'smooth',block:'start'});
@@ -256,7 +365,7 @@ $('chat-send').onclick=async()=>{
   if(Date.now()-lastMsgAt<2000)return toast('Wait a few seconds between messages.');
   const c=checkText($('chat-text').value,500);if(c.error)return toast(c.error);
   const p=profile();
-  try{await db.ref('help/chats/'+activeChat.pair+'/messages').push({uid:uid,nick:p.nick,text:c.text,t:TS()});lastMsgAt=Date.now();$('chat-text').value=''}
+  try{await db.ref('help/chats/'+activeChat.pair+'/messages').push({uid:uid,nick:p.nick,text:c.text,type:'text',t:TS()});lastMsgAt=Date.now();$('chat-text').value=''}
   catch(e){toast('Could not send: '+e.message)}
 };
 $('chat-close').onclick=()=>{$('chat-box').hidden=true;activeChat=null};
@@ -286,6 +395,7 @@ document.addEventListener('click',async e=>{
   else if(d.delpost){if(confirm('Delete your help post?'))db.ref('help/posts/'+d.delpost).remove().catch(err=>toast(err.message))}
   else if(d.replies)toggleReplies(d.replies);
   else if(d.sendreply)sendReply(d.sendreply);
+  else if(d.replyimage)pickImage({kind:'reply',postId:d.replyimage});
 });
 function toggleReplies(postId){
   const box=$('replies-'+postId);if(!box)return;
@@ -293,8 +403,8 @@ function toggleReplies(postId){
   box.innerHTML='<p class="meta">Loading replies…</p>';
   db.ref('help/replies/'+postId).limitToLast(30).once('value').then(s=>{
     const list=Object.values(s.val()||{}).filter(r=>!blocked.has(r.uid)).sort((a,b)=>(a.t||0)-(b.t||0));
-    box.innerHTML=(list.length?list.map(r=>'<div class="reply"><strong>'+esc(r.nick)+'</strong> <span class="meta">'+ago(r.t||Date.now())+'</span><br>'+esc(r.text)+'</div>').join(''):'<p class="meta">No replies yet.</p>')+
-      '<label for="reply-'+esc(postId)+'">Offer help</label><textarea id="reply-'+esc(postId)+'" maxlength="280" placeholder="Short helpful reply, words only…"></textarea><button type="button" data-sendreply="'+esc(postId)+'">Send reply</button>';
+    box.innerHTML=(list.length?list.map(r=>'<div class="reply"><strong>'+esc(r.nick)+'</strong> <span class="meta">'+ago(r.t||Date.now())+'</span><br>'+(r.text?esc(r.text):'')+imgHtml(r.image)+'</div>').join(''):'<p class="meta">No replies yet.</p>')+
+      '<label for="reply-'+esc(postId)+'">Offer help</label><textarea id="reply-'+esc(postId)+'" maxlength="280" placeholder="Short helpful reply…"></textarea><button type="button" data-sendreply="'+esc(postId)+'">Send reply</button><button type="button" class="secondary" data-replyimage="'+esc(postId)+'">📷 Add screenshot / image</button>';
   }).catch(err=>{box.innerHTML='<p class="meta">Could not load replies.</p>'});
 }
 async function sendReply(postId){
@@ -302,7 +412,7 @@ async function sendReply(postId){
   if(Date.now()-lastReplyAt<10000)return toast('Wait a little before replying again.');
   const ta=$('reply-'+postId);const c=checkText(ta?ta.value:'',280);if(c.error)return toast(c.error);
   const p=profile();
-  try{await db.ref('help/replies/'+postId).push({uid:uid,nick:p.nick,text:c.text,t:TS()});lastReplyAt=Date.now();toggleReplies(postId);toggleReplies(postId);toast('Reply sent.')}
+  try{await db.ref('help/replies/'+postId).push({uid:uid,nick:p.nick,text:c.text,type:'text',t:TS()});lastReplyAt=Date.now();toggleReplies(postId);toggleReplies(postId);toast('Reply sent.')}
   catch(e){toast('Could not reply: '+e.message)}
 }
 $('chat-block').onclick=()=>{if(activeChat)blockUser(activeChat.other,activeChat.nick)};
