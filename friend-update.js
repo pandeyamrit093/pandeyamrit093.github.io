@@ -7,7 +7,7 @@
 // Next release: bump CURRENT here and version in friend-version.json
 // (keep json version = CURRENT + 1 to prompt existing copies once).
 (function () {
-  var CURRENT = 3;
+  var CURRENT = 4;
   var KEY = 'ff-update-version';
   var DISMISS_KEY = 'ff-update-dismissed';
   function stored(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }

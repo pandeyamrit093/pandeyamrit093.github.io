@@ -600,18 +600,27 @@ async function startCall(other,name){
  $f('ffct').textContent='Chat with '+(name||((people[other]||{}).name)||((inbox[other]||{}).name)||'friend');
  const pair=pairId(uid,other);
  callPair=pair;callOther=other;callRole='caller';watchCall(other);showCallBox(false);
- callStatus('Checking you are both friends…');
- if(!(await ensureCallMeta(other)))return callFail('Video call could not start yet. Both people must accept each other as friends, then try again.');
- callStatus('Allow camera and microphone if asked…');
+ callStatus('Step 1/4: checking you are both friends…');
+ if(!(await ensureCallMeta(other)))return callFail('Video call could not start at step 1 (friend check). Both people must accept each other as friends, then try again.');
+ callStatus('Step 2/4: allow camera and microphone if asked…');
  watchCall(other);
+ let step='2 camera/microphone';
  try{
   await makePc(pair);
+  step='3 making call offer';
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-  try{await db.ref('finder/calls/'+pair).remove()}catch(e){}
-  await db.ref('finder/calls/'+pair).set({caller:uid,callee:other,callerName:(P.name||'').slice(0,40),
-   status:'ringing',offer:{type:offer.type,sdp:offer.sdp},t:firebase.database.ServerValue.TIMESTAMP});
-  callReady=true;const rang=await sendRing(other);if(!rang)callStatus('Calling… (ring signal could not be sent; friend must open the fresh link and keep it open)');localIceQ.forEach(it=>db.ref('finder/calls/'+pair+'/ice').push(it).catch(()=>{}));localIceQ=[];
- }catch(e){return callFail('Video call could not start: '+((e&&e.name==='NotAllowedError')?'camera or microphone was blocked. Allow them for this site, then tap Video call again.':((e&&e.message)||e)))}
+  step='4 saving call signal';
+  callStatus('Step 4/4: sending call to your friend…');
+  const callData={caller:uid,callee:other,callerName:(P.name||'').slice(0,40),
+   status:'ringing',offer:{type:offer.type,sdp:offer.sdp},t:firebase.database.ServerValue.TIMESTAMP};
+  try{await db.ref('finder/calls/'+pair).set(callData)}
+  catch(e1){ /* old call node may block replace: clear it, then save fresh */
+   try{await db.ref('finder/calls/'+pair).remove()}catch(e2){}
+   await db.ref('finder/calls/'+pair).set(callData);
+  }
+  callReady=true;step='4 ringing friend';
+  const rang=await sendRing(other);if(!rang)callStatus('Calling… (ring signal could not be sent; friend must open the fresh link and keep it open)');localIceQ.forEach(it=>db.ref('finder/calls/'+pair+'/ice').push(it).catch(()=>{}));localIceQ=[];
+ }catch(e){return callFail('Video call could not start at step '+step+': '+((e&&e.name==='NotAllowedError')?'camera or microphone was blocked. Allow them for this site, then tap Video call again.':((e&&e.message)||e)))}
  callStatus('Calling… waiting for them to accept. Keep this page open.');
  clearTimeout(ringTimer);
  ringTimer=setTimeout(async()=>{
@@ -888,4 +897,4 @@ var iv=setInterval(function(){tries++;
  if(tries>120)clearInterval(iv);
 },500);})();
 </script>
-<script src="nearby.js"></script><script src="friends.js?v=20261219ring"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219ring"></script></body></html>
+<script src="nearby.js"></script><script src="friends.js?v=20261219callfix"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219callfix"></script></body></html>
