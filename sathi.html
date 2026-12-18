@@ -210,9 +210,10 @@ nav button{font-size:14px;padding:10px 2px 8px;min-height:64px}nav button i{font
 <div id="ffcallbox" class="hide" style="position:fixed;left:8px;right:8px;top:76px;z-index:100003;max-height:calc(100vh - 92px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#000;color:#fff;box-shadow:0 8px 32px rgba(0,0,0,.55)">
 <p id="ffcallst" style="margin:0 0 8px"></p>
 <div style="position:relative">
-<video id="ffremote" autoplay playsinline style="width:100%;max-height:420px;border-radius:12px;background:#111"></video>
+<video id="ffremote" autoplay playsinline preload="auto" style="width:100%;max-height:420px;border-radius:12px;background:#111"></video>
 <video id="fflocal" autoplay playsinline muted style="position:absolute;right:8px;bottom:8px;width:28%;max-width:140px;border-radius:10px;background:#222;border:2px solid #fff"></video>
 </div>
+<div class="row"><button class="sec hide" id="ffhear">&#128266; Tap to hear voice</button></div>
 <div class="row" id="ffincoming"><button id="ffaccept">&#128249; Accept video call</button><button class="sec" id="ffdecline">Decline</button></div>
 <div class="row" id="ffcontrols"><button class="sec" id="ffmute">Mute</button><button class="sec" id="ffcamoff">Camera off</button><button class="red" id="ffendcall">End call</button></div>
 <p class="note" style="color:#ddd">Live video is phone-to-phone and free. Some networks or countries (for example parts of the UAE) block video calls, so a call may not connect there.</p>
@@ -462,20 +463,22 @@ async function sendRing(other){try{await db.ref('finder/ring/'+other+'/'+uid).se
    Signalling: finder/calls/$pair {caller,callee,callerName,status,offer,answer,ice,t}
    Free public STUN only, no TURN: some strict networks will fail to connect. */
 const STUN={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-let pc=null,localStream=null,callPair=null,callOther=null,callRole=null,ringTimer=null,iceRef=null,pendingIce=[],incomingCall=null,callReady=false,localIceQ=[];
+let pc=null,localStream=null,remoteStream=null,callPair=null,callOther=null,callRole=null,ringTimer=null,iceRef=null,pendingIce=[],incomingCall=null,callReady=false,localIceQ=[],ringingPair=null,iceMinT=0,seenIce={},discTimer=null,restartTried=false,lastOfferSdp='';
 const callWatchers={};
 
 let ringCtx=null,ringInt=null,vibInt=null,callNotif=null;
+document.addEventListener('pointerdown',()=>{if(ringCtx&&ringCtx.state==='suspended')ringCtx.resume().catch(()=>{})},true);
 function startRinging(name){
  stopRinging();
  try{
   ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ringCtx.state==='suspended')ringCtx.resume().catch(()=>{});
   const beep=()=>{if(!ringCtx)return;const o=ringCtx.createOscillator(),g=ringCtx.createGain();
    o.frequency.value=880;o.connect(g);g.connect(ringCtx.destination);
    g.gain.setValueAtTime(0.15,ringCtx.currentTime);
-   g.gain.exponentialRampToValueAtTime(0.001,ringCtx.currentTime+0.7);
-   o.start();o.stop(ringCtx.currentTime+0.75)};
-  beep();ringInt=setInterval(beep,1600);
+   g.gain.exponentialRampToValueAtTime(0.001,ringCtx.currentTime+0.9);
+   o.start();o.stop(ringCtx.currentTime+0.95)};
+  beep();ringInt=setInterval(()=>{if(ringCtx&&ringCtx.state==='suspended')ringCtx.resume().catch(()=>{});beep()},2000);
  }catch(e){}
  if(navigator.vibrate){navigator.vibrate([400,200,400,200,400]);vibInt=setInterval(()=>navigator.vibrate([400,200,400]),2000)}
  $f('ffbannertext').textContent='📹 Incoming video call from '+(name||'your friend');
@@ -503,7 +506,7 @@ function cleanupCall(){
  if(iceRef){iceRef.off();iceRef=null}
  if(pc){try{pc.close()}catch(e){}pc=null}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
- pendingIce=[];localIceQ=[];callReady=false;callPair=null;callOther=null;callRole=null;incomingCall=null;
+ pendingIce=[];localIceQ=[];seenIce={};remoteStream=null;ringingPair=null;clearTimeout(discTimer);discTimer=null;restartTried=false;lastOfferSdp='';callReady=false;callPair=null;callOther=null;callRole=null;incomingCall=null;$f('ffhear').classList.add('hide');
  ['fflocal','ffremote'].forEach(id=>{const v=$f(id);v.srcObject=null});
  $f('ffcallbox').classList.add('hide');
  $f('ffmute').textContent='Mute';$f('ffcamoff').textContent='Camera off';
@@ -518,6 +521,8 @@ function attachIce(pair){
  iceRef=db.ref('finder/calls/'+pair+'/ice');
  iceRef.on('child_added',async snap=>{
   const c=snap.val();if(!c||c.from===uid||!c.candidate)return;
+  if(c.t&&iceMinT&&c.t<iceMinT-5000)return; /* stale ICE from an earlier call */
+  if(seenIce[c.candidate])return;seenIce[c.candidate]=1;
   let cand;try{cand=JSON.parse(c.candidate)}catch(e){return}
   if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(cand)}catch(e){}}
   else pendingIce.push(cand);
@@ -528,25 +533,57 @@ async function flushIce(){
  const q=pendingIce;pendingIce=[];
  for(const cand of q){try{await pc.addIceCandidate(cand)}catch(e){}}
 }
+function playRemote(){
+ const v=$f('ffremote');v.muted=false;v.volume=1;
+ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{$f('ffhear').classList.remove('hide');callStatus('Connected. Tap the green Tap to hear voice button for sound.')});
+}
+$f('ffhear').onclick=()=>{$f('ffhear').classList.add('hide');playRemote()};
+$f('ffremote').onclick=()=>playRemote();
 async function makePc(pair){
- localStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:true});
- $f('fflocal').srcObject=localStream;
- pc=new RTCPeerConnection(STUN);
+ localStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ localStream.getAudioTracks().forEach(t=>t.enabled=true);
+ $f('fflocal').srcObject=localStream;$f('fflocal').muted=true;
+ pc=new RTCPeerConnection({iceServers:STUN.iceServers,iceCandidatePoolSize:4,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
+ remoteStream=new MediaStream();$f('ffremote').srcObject=remoteStream;
  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
- pc.ontrack=e=>{if(e.streams&&e.streams[0])$f('ffremote').srcObject=e.streams[0]};
+ pc.ontrack=e=>{
+  if(e.streams&&e.streams[0]){remoteStream=e.streams[0]}
+  else if(!remoteStream.getTracks().includes(e.track))remoteStream.addTrack(e.track);
+  const v=$f('ffremote');if(v.srcObject!==remoteStream)v.srcObject=remoteStream;
+  playRemote();
+ };
  pc.onicecandidate=e=>{
   if(!e.candidate||callPair!==pair)return;
   const item={from:uid,candidate:JSON.stringify(e.candidate.toJSON()),t:firebase.database.ServerValue.TIMESTAMP};
   if(callReady)db.ref('finder/calls/'+pair+'/ice').push(item).catch(()=>{});
   else localIceQ.push(item);
  };
- pc.onconnectionstatechange=()=>{
+ pc.onconnectionstatechange=async()=>{
   if(!pc)return;
-  if(pc.connectionState==='connected')callStatus('Video call connected.');
-  else if(pc.connectionState==='failed'){toast('Video call could not connect. This network may block video calls.');endCall(true)}
-  else if(pc.connectionState==='disconnected')callStatus('Connection lost… trying to reconnect.');
+  if(pc.connectionState==='connected'){clearTimeout(discTimer);discTimer=null;callStatus('Video call connected. You can talk now.');playRemote()}
+  else if(pc.connectionState==='disconnected'){
+   callStatus('Connection weak… trying to reconnect. Do not tap End call.');
+   clearTimeout(discTimer);
+   discTimer=setTimeout(()=>{if(pc&&pc.connectionState==='disconnected')restartIce(pair)},8000);
+  }
+  else if(pc.connectionState==='failed'){
+   if(!restartTried){restartTried=true;callStatus('Reconnecting…');restartIce(pair)}
+   else{toast('Video call could not connect. This network may block video calls.');endCall(true)}
+  }
  };
  attachIce(pair);
+}
+async function restartIce(pair){
+ if(!pc||callPair!==pair)return;
+ try{
+  if(callRole==='caller'&&pc.restartIce){
+   pc.restartIce();
+   const offer=await pc.createOffer({iceRestart:true});await pc.setLocalDescription(offer);
+   lastOfferSdp=offer.sdp;
+   await db.ref('finder/calls/'+pair).update({offer:{type:offer.type,sdp:offer.sdp}});
+   callStatus('Reconnecting… waiting for your friend.');
+  }else callStatus('Reconnecting…');
+ }catch(e){callStatus('Reconnecting… please wait.')}
 }
 function watchCall(other){
  if(!signedIn()||!other||other===uid||blocks[other])return;
@@ -557,18 +594,29 @@ function watchCall(other){
   const c=snap.val();if(!c)return;
   if(blocks[c.caller]||blocks[c.callee])return;
   if(c.status==='ringing'&&c.callee===uid&&!pc){
-   if(Date.now()-(c.t||0)>30000){try{await ref.child('status').set('ended')}catch(e){}return}
+   if(Date.now()-(c.t||0)>60000){try{await ref.child('status').set('ended')}catch(e){}return}
+   if(ringingPair===pair&&incomingCall){incomingCall.offer=c.offer;return} /* duplicate snapshot (ICE writes): do not restart ringtone/timer */
+   ringingPair=pair;
    incomingCall={pair:pair,other:c.caller,offer:c.offer};
    if(chatWith!==c.caller){chatWith=c.caller;$f('ffchat').classList.remove('hide');
     $f('ffct').textContent='Chat with '+(c.callerName||'friend');}
    showCallBox(true);
-   callStatus('Incoming video call from '+(c.callerName||'your friend')+'…');if(!ringInt&&!vibInt)startRinging(c.callerName);
+   callStatus('Incoming video call from '+(c.callerName||'your friend')+'…');startRinging(c.callerName);
    clearTimeout(ringTimer);
-   ringTimer=setTimeout(()=>{if(incomingCall&&incomingCall.pair===pair){cleanupCall();toast('Missed video call.')}},30000);
+   ringTimer=setTimeout(()=>{if(incomingCall&&incomingCall.pair===pair){cleanupCall();toast('Missed video call.')}},60000);
   }
-  else if(c.status==='accepted'&&callRole==='caller'&&callPair===pair&&pc&&c.answer&&!pc.remoteDescription){
+  else if(c.status==='accepted'&&callPair===pair&&pc&&c.answer&&callRole==='caller'&&(!pc.remoteDescription||pc.remoteDescription.sdp!==c.answer.sdp)){
    clearTimeout(ringTimer);
-   try{await pc.setRemoteDescription(c.answer);await flushIce();callStatus('Connecting…')}catch(e){toast('Video call could not connect.');endCall(true)}
+   try{await pc.setRemoteDescription(c.answer);await flushIce();callStatus('Connecting… you can talk when it says connected.');playRemote()}catch(e){callStatus('Connecting… please wait.')}
+  }
+  else if(c.status==='accepted'&&callPair===pair&&pc&&c.offer&&callRole==='callee'&&c.offer.sdp!==lastOfferSdp){
+   /* caller ICE-restart re-offer */
+   lastOfferSdp=c.offer.sdp;
+   try{await pc.setRemoteDescription(c.offer);await flushIce();
+    const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+    await db.ref('finder/calls/'+pair).update({answer:{type:answer.type,sdp:answer.sdp}});
+    callStatus('Reconnecting…');playRemote();
+   }catch(e){callStatus('Reconnecting… please wait.')}
   }
   else if(c.status==='declined'&&callPair===pair&&callRole==='caller'){toast('Video call declined.');cleanupCall()}
   else if(c.status==='ended'&&(callPair===pair||(incomingCall&&incomingCall.pair===pair))){
@@ -599,6 +647,7 @@ async function startCall(other,name){
  chatWith=other;$f('ffchat').classList.remove('hide');
  $f('ffct').textContent='Chat with '+(name||((people[other]||{}).name)||((inbox[other]||{}).name)||'friend');
  const pair=pairId(uid,other);
+ iceMinT=Date.now();seenIce={};restartTried=false;
  callPair=pair;callOther=other;callRole='caller';watchCall(other);showCallBox(false);
  callStatus('Step 1/4: checking you are both friends…');
  if(!(await ensureCallMeta(other)))return callFail('Video call could not start at step 1 (friend check). Both people must accept each other as friends, then try again.');
@@ -606,6 +655,7 @@ async function startCall(other,name){
  watchCall(other);
  let step='2 camera/microphone';
  try{
+  try{await db.ref('finder/calls/'+pair+'/ice').remove()}catch(e){} /* clear stale ICE before new call */
   await makePc(pair);
   step='3 making call offer';
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
@@ -625,10 +675,12 @@ async function startCall(other,name){
  clearTimeout(ringTimer);
  ringTimer=setTimeout(async()=>{
   if(callPair!==pair||callRole!=='caller')return;
-  try{const c=(await db.ref('finder/calls/'+pair).get()).val();
-   if(c&&c.status==='ringing'){await db.ref('finder/calls/'+pair+'/status').set('ended');toast('No answer. Video call ended.');cleanupCall()}}
-  catch(e){cleanupCall()}
- },30000);
+  try{
+   const res=await db.ref('finder/calls/'+pair+'/status').transaction(s=>s==='ringing'?'ended':undefined);
+   if(res.committed){toast('No answer. Video call ended.');cleanupCall()}
+   /* if already accepted, do nothing: never disconnect an accepted call */
+  }catch(e){}
+ },60000);
  }catch(e){callFail('Video call could not start: '+((e&&e.message)||e))}
 }
 $f('ffcall').onclick=()=>startCall(chatWith);
@@ -638,14 +690,18 @@ async function acceptCall(){
  if(!incomingCall)return;
  const pair=incomingCall.pair,other=incomingCall.other,offer=incomingCall.offer;
  if(blocks[other]){cleanupCall();return toast('You blocked this person.')}
- callPair=pair;callOther=other;callRole='callee';callReady=true;incomingCall=null;clearTimeout(ringTimer);stopRinging();clearRing(other);
- showCallBox(false);callStatus('Connecting…');
+ callPair=pair;callOther=other;callRole='callee';callReady=true;incomingCall=null;ringingPair=null;clearTimeout(ringTimer);stopRinging();clearRing(other);
+ showCallBox(false);callStatus('Connecting… allow camera and microphone if asked.');
  try{
+  const cur=(await db.ref('finder/calls/'+pair).get()).val();
+  if(!cur||cur.status!=='ringing'){cleanupCall();toast('That call already ended. Ask your friend to call again.');return}
+  iceMinT=(cur.t||Date.now());seenIce={};restartTried=false;lastOfferSdp=(cur.offer&&cur.offer.sdp)||'';
   await makePc(pair);
-  await pc.setRemoteDescription(offer);await flushIce();
+  await pc.setRemoteDescription(cur.offer||offer);await flushIce();
   const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
   await db.ref('finder/calls/'+pair).update({status:'accepted',answer:{type:answer.type,sdp:answer.sdp}});
- }catch(e){cleanupCall();toast('Video call could not connect. Allow camera and microphone.')}
+  callStatus('Connecting… you can talk when it says connected.');playRemote();
+ }catch(e){cleanupCall();toast('Video call could not connect: '+((e&&e.name==='NotAllowedError')?'allow camera and microphone for this site.':((e&&e.message)||e)))}
 };
 async function declineCall(){
  const pair=incomingCall&&incomingCall.pair,other=incomingCall&&incomingCall.other;cleanupCall();if(other)clearRing(other);
@@ -897,4 +953,4 @@ var iv=setInterval(function(){tries++;
  if(tries>120)clearInterval(iv);
 },500);})();
 </script>
-<script src="nearby.js"></script><script src="friends.js?v=20261219callfix"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219callfix"></script></body></html>
+<script src="nearby.js"></script><script src="friends.js?v=20261219callvoice"></script><script src="extra.js"></script><script src="feed.js"></script><script src="friend-update.js?v=20261219callvoice"></script></body></html>
