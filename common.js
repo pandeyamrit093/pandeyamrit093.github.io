@@ -139,10 +139,10 @@ const FEEDBACK_ISSUES = 'https://github.com/pandeyamrit093/pandeyamrit093.github
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     let swReloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (swReloaded || sessionStorage.getItem('ph-sw-app1')) return;
-      swReloaded = true; sessionStorage.setItem('ph-sw-app1', '1'); location.reload();
+      if (swReloaded || sessionStorage.getItem('ph-sw-top10')) return;
+      swReloaded = true; sessionStorage.setItem('ph-sw-top10', '1'); location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=20261218app1', {updateViaCache: 'none'}).then(r => {
+    navigator.serviceWorker.register('sw.js?v=20261218top10', {updateViaCache: 'none'}).then(r => {
       const wake = w => { if (w) w.postMessage({type: 'SKIP_WAITING'}); };
       wake(r.waiting); r.addEventListener('updatefound', () => wake(r.installing));
       return r.update();

@@ -24,6 +24,7 @@
 <meta name="twitter:description" content="Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.">
 <meta name="twitter:image" content="https://pdfhunterr.com/og-image.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<script>try{var _t=localStorage.getItem('ph-theme');document.documentElement.dataset.theme=(_t==='dark'||_t==='light')?_t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
 /* Layout: centred opening book, then a grouped grid of tools */
 :root{--bg:#10333a;--ink:#17262a;--paper:#fbfaf4;--cover:#e4572e;--gold:#ffc857;--light:#e8f1ef}
@@ -198,6 +199,35 @@ button{font:inherit;cursor:pointer}
 #lang-toggle button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:.5em 1em;min-height:44px}
 #lang-toggle button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 @media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}#hunter-help{gap:10px;padding:12px}#hunter-help strong{font-size:1rem}#hunter-help small{font-size:.9rem}#hunter-help .hh-go{padding:.45em .8em;font-size:.92rem}}
+
+#lang-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#theme-toggle{flex:none;border:2px solid var(--gold);border-radius:99px;background:#0b2529;color:#fff;font:inherit;font-weight:700;padding:.5em 1em;min-height:44px}
+#popular{margin:0 0 20px}
+#share-row{margin-top:16px;border:3px solid var(--gold);border-radius:16px;padding:14px 16px;background:#fff8e6;color:#17262a}
+#share-row[hidden]{display:none}
+#share-row .sh-head{display:flex;align-items:flex-start;gap:10px}
+#share-title{flex:1;min-width:0;margin:0;font-size:1.08rem}
+#share-close{flex:none;border:0;border-radius:50%;width:44px;height:44px;background:#0b2529;color:#fff;font-size:1.1rem;line-height:1}
+.sh-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sh-btns a,.sh-btns button{border:2px solid #0b2529;border-radius:99px;background:#fff;color:#17262a;font:inherit;font-weight:700;padding:.55em 1.1em;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+#share-note{display:block;margin-top:8px;font-weight:600}
+/* Dark mode (#9): deeper night theme, paper cards become dark teal */
+html[data-theme="dark"]{--bg:#06161a;--paper:#17323a;--ink:#eef6f3;--light:#eef6f3;color-scheme:dark}
+html[data-theme="dark"] body{background:var(--bg)}
+html[data-theme="dark"] #smart-q,html[data-theme="dark"] .wz-opt,html[data-theme="dark"] .wz-nav button{background:#0e272e;color:var(--ink)}
+html[data-theme="dark"] #panel select:not(#e-font):not(.fin),html[data-theme="dark"] #panel input[type=number]:not(#new-size),html[data-theme="dark"] #panel input[type=text],html[data-theme="dark"] #panel input[type=password]{background:#0e272e;color:var(--ink);border-color:var(--gold)}
+html[data-theme="dark"] #etools select,html[data-theme="dark"] #etools input[type=number],html[data-theme="dark"] #etools button{background:#0e272e;color:var(--ink);border-color:#5b7a80}
+html[data-theme="dark"] #etools button[aria-pressed="true"]{background:var(--gold);color:#17262a}
+html[data-theme="dark"] #out a{color:var(--gold)}
+html[data-theme="dark"] #share-row{background:#0e272e;color:var(--ink)}
+html[data-theme="dark"] .sh-btns a,html[data-theme="dark"] .sh-btns button{background:#17323a;color:var(--ink);border-color:var(--gold)}
+html[data-theme="dark"] #install-go{background:var(--gold);color:#17262a}
+html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .wz-opt:hover{filter:brightness(1.15)}
+html[data-theme="dark"] #scan-clear,html[data-theme="dark"] #scan-undo{background:#0e272e;color:var(--ink);border-color:#5b7a80}
+html[data-theme="dark"] .fav-star{color:#7d949a}
+html[data-theme="dark"] .fav-star[aria-pressed="true"]{color:#e8a400}
+html[data-theme="dark"] #theme-toggle{background:var(--gold);color:#17262a}
+html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!important}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
   #tools .grid{grid-template-columns:repeat(4,1fr);gap:1em}
@@ -234,7 +264,7 @@ button{font:inherit;cursor:pointer}
 <script>if(location.hash==="#book")document.getElementById("tools").hidden=true;</script>
     <button class="link" id="home-btn">← Back to the book</button>
   <div id="pdf-view">
-  <div id="lang-row"><h1 id="main-title">What do you want to do?</h1><div id="lang-toggle" role="group" aria-label="Language / भाषा"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-ne" aria-pressed="false">नेपाली</button></div></div>
+  <div id="lang-row"><h1 id="main-title">What do you want to do?</h1><div id="lang-tools"><div id="lang-toggle" role="group" aria-label="Language / भाषा"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-ne" aria-pressed="false">नेपाली</button></div><button type="button" id="theme-toggle" aria-pressed="false" aria-label="Dark mode">&#127769;</button></div></div>
   <div id="smart" style="display:block;width:100%">
     <label for="smart-q" id="smart-label">Search 36 free tools</label>
     <div id="smart-row"><input id="smart-q" type="search" style="display:block;width:100%;min-height:58px" autocomplete="off" placeholder="What do you want to do? e.g. I want to edit my PDF" aria-describedby="smart-hint smart-status"><button type="button" id="smart-clear" hidden>Clear</button></div>
@@ -285,6 +315,10 @@ button{font:inherit;cursor:pointer}
       <div class="quick-head"><h2 id="recent-title">&#128339; Recent</h2><button type="button" class="quick-clear" id="clear-recents" aria-label="Clear recent tools">Clear</button></div>
       <div class="chips" id="recent-chips"></div>
     </div>
+  </div>
+  <div id="popular" class="quick-row">
+    <div class="quick-head"><h2 id="popular-title">&#128293; Popular tools</h2></div>
+    <div class="chips" id="popular-chips"></div>
   </div>
   <div id="drop-suggest" hidden role="region" aria-label="Suggested tools for your file">
     <div class="ds-head"><h2 id="ds-title"></h2><button type="button" id="drop-close" aria-label="Close suggestions">&#10005;</button></div>
@@ -341,6 +375,16 @@ button{font:inherit;cursor:pointer}
     </div>
     <button id="run">Create file</button>
     <p id="msg" role="status"></p><div id="out"></div>
+    <div id="share-row" hidden role="region" aria-label="Share PDF Hunter">
+      <div class="sh-head"><h3 id="share-title">&#127881; Done! Share PDF Hunter with a friend</h3><button type="button" id="share-close" aria-label="Hide share row">&#10005;</button></div>
+      <div class="sh-btns">
+        <a id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="share-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+        <button type="button" id="share-copy">Copy link</button>
+        <button type="button" id="share-more" hidden>Share&hellip;</button>
+      </div>
+      <span id="share-note" role="status" aria-live="polite"></span>
+    </div>
   </div>
   <div id="list"></div>
   </div>
@@ -357,7 +401,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="help.html" style="color:var(--gold)">Hunter Help</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218app1"></script>
+<script src="common.js?v=20261218top10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -503,7 +547,7 @@ const UI={
   none:'<b>No tool matched that.</b> Try one of these:<br>',noneBtns:['Edit my PDF','Edit a photo / ID card','Make PDF smaller','Combine PDFs'],
   wizT:'Not sure which tool? Answer 2\u20133 taps',wizS:'Tell us what you have and what you want \u2014 we pick the tool for you. No sign-up.',wizGo:'Start \u2192',
   hhT:'Hunter Help \u2014 chat anonymously, get help with your PDF',hhS:'Ask other users, share screenshots step by step. No sign-up, nickname only.',hhGo:'Chat now \u2192',
-  fav:'\u2B50 Favourites',recent:'\u{1F553} Recent',ready:'Ready to use',best:'\u2B50 Best match. ',also:'Also try: ',
+  fav:'\u2B50 Favourites',recent:'\u{1F553} Recent',popular:'\u{1F525} Popular tools',dark:'Dark mode',light:'Light mode',shareT:'\u{1F389} Done! Share PDF Hunter with a friend',shareMsg:t=>'I used '+t+' free on PDF Hunter \u2014 no sign-up, files never leave your phone:',copy:'Copy link',copied:'Link copied!',more:'Share\u2026',shareHide:'Hide share row',ready:'Ready to use',best:'\u2B50 Best match. ',also:'Also try: ',
   run:'Create file',runEdit:'Save edited PDF',guide:'\u{1F4D6} Read the guide: ',
   dropT:'\u{1F4E5} Drop your file',dropN:'We will suggest the right tool. Your file stays on your device \u2014 nothing is uploaded.',
   wizBack:'\u2190 Back',wizRestart:'\u21BB Start again',bestTool:'Best tool for you',tapTool:'Tap a tool to open it.',step:(a)=>'Step '+a+' of about 3',
@@ -519,7 +563,7 @@ const UI={
   none:'<b>कुनै उपकरण मिलेन।</b> यीमध्ये एउटा प्रयास गर्नुहोस्:<br>',noneBtns:['मेरो PDF सम्पादन','फोटो / ID कार्ड सम्पादन','PDF सानो बनाउने','PDF जोड्ने'],
   wizT:'कुन उपकरण हो थाहा छैन? २–३ पटक छान्नुहोस्',wizS:'तपाईंसँग के छ र के चाहनुहुन्छ भन्नुहोस् \u2014 हामी उपकरण छानिदिन्छौं। साइन-अप चाहिँदैन।',wizGo:'सुरु गर्नुहोस् \u2192',
   hhT:'Hunter Help \u2014 नाम नदिई च्याट गर्नुहोस्, PDF मा मद्दत पाउनुहोस्',hhS:'अरू प्रयोगकर्तालाई सोध्नुहोस्, स्क्रिनसट चरण-चरणमा पठाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',hhGo:'अहिले च्याट गर्नुहोस् \u2192',
-  fav:'\u2B50 मनपर्ने',recent:'\u{1F553} भर्खर प्रयोग गरेका',ready:'प्रयोग गर्न तयार छ',best:'\u2B50 सबैभन्दा मिल्ने। ',also:'यो पनि हेर्नुहोस्: ',
+  fav:'\u2B50 मनपर्ने',recent:'\u{1F553} भर्खर प्रयोग गरेका',popular:'\u{1F525} लोकप्रिय उपकरण',dark:'अँध्यारो मोड',light:'उज्यालो मोड',shareT:'\u{1F389} भयो! PDF Hunter साथीलाई पठाउनुहोस्',shareMsg:t=>'मैले PDF Hunter मा '+t+' निःशुल्क प्रयोग गरें \u2014 साइन-अप चाहिँदैन, फाइल फोनबाट बाहिर जाँदैन:',copy:'लिङ्क कपी गर्नुहोस्',copied:'लिङ्क कपी भयो!',more:'पठाउनुहोस्\u2026',shareHide:'पठाउने पङ्क्ति लुकाउनुहोस्',ready:'प्रयोग गर्न तयार छ',best:'\u2B50 सबैभन्दा मिल्ने। ',also:'यो पनि हेर्नुहोस्: ',
   run:'फाइल बनाउनुहोस्',runEdit:'सम्पादन गरेको PDF बचत गर्नुहोस्',guide:'\u{1F4D6} गाइड पढ्नुहोस्: ',
   dropT:'\u{1F4E5} फाइल यहाँ छोड्नुहोस्',dropN:'हामी सही उपकरण सुझाउँछौं। तपाईंको फाइल तपाईंको फोनमै रहन्छ \u2014 केही अपलोड हुँदैन।',
   wizBack:'\u2190 पछाडि',wizRestart:'\u21BB फेरि सुरु गर्नुहोस्',bestTool:'तपाईंका लागि सबैभन्दा राम्रो उपकरण',tapTool:'खोल्न उपकरणमा छुनुहोस्।',step:(a)=>'चरण '+a+' / करिब ३',
@@ -580,7 +624,9 @@ function applyLang(){
   $('install-title').textContent=u.instT;$('install-sub').textContent=u.instS;$('install-go').textContent=u.instGo;
   $('install-dismiss').setAttribute('aria-label',u.instHide);
   if(!$('install-steps').hidden)showInstallSteps();
-  $('fav-title').textContent=u.fav;$('recent-title').textContent=u.recent;
+  $('fav-title').textContent=u.fav;$('recent-title').textContent=u.recent;$('popular-title').textContent=u.popular;
+  if(typeof updateThemeBtn==='function')updateThemeBtn();
+  if(typeof shareTool!=='undefined'&&shareTool&&!$('share-row').hidden)showShare(shareTool);
   $('clear-favs').textContent=u.clear;$('clear-recents').textContent=u.clear;
   $('drop-title').textContent=u.dropT;$('drop-note').textContent=u.dropN;
   $('wiz-back').textContent=u.wizBack;$('wiz-restart').textContent=u.wizRestart;
@@ -610,11 +656,48 @@ const store={
 };
 let favs=store.get('ph-favs',12), recents=store.get('ph-recents',6);
 function syncStars(){document.querySelectorAll('.fav-star').forEach(b=>{const on=favs.includes(b.dataset.tool);b.setAttribute('aria-pressed',on);b.textContent=on?'\u2605':'\u2606';b.setAttribute('aria-label',(on?'Remove ':'Save ')+tName(b.dataset.tool)+(on?' from favourites':' as favourite'));b.title=b.getAttribute('aria-label')})}
+
+// Popular tools (#10): sensible defaults for new visitors; duplicates of
+// favourites/recents are hidden so the rows never repeat a tool.
+const POPULAR=['Edit PDF','PDF to Word','Word to PDF','Compress PDF','JPG to PDF','Sign PDF'];
+function renderPopular(){
+  const box=$('popular-chips');if(!box)return;box.textContent='';
+  const items=POPULAR.filter(t=>Object.hasOwn(live,t)&&!favs.includes(t)&&!recents.includes(t));
+  $('popular').hidden=!items.length;
+  for(const t of items){const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.tool=t;c.textContent=tName(t);c.setAttribute('aria-label','Open '+tName(t));c.onclick=()=>pick(t);box.append(c)}
+}
+// Dark mode (#9): first visit follows the phone, then remembers the choice.
+function updateThemeBtn(){
+  const dark=document.documentElement.dataset.theme==='dark',b=$('theme-toggle');if(!b)return;
+  b.textContent=dark?'\u2600\uFE0F':'\u{1F319}';b.setAttribute('aria-pressed',dark);
+  b.setAttribute('aria-label',dark?ui().light:ui().dark);b.title=b.getAttribute('aria-label');
+}
+function setTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'light';
+  try{localStorage.setItem('ph-theme',document.documentElement.dataset.theme)}catch(e){}updateThemeBtn()}
+// Share result (#8): shown after a tool finishes; never blocks the download.
+let shareTool=null;
+function showShare(t){
+  if(!Object.hasOwn(live,t))return;shareTool=t;const u=ui();
+  const url='https://pdfhunterr.com/?tool='+encodeURIComponent(t).replace(/%20/g,'+')+'#tools';
+  const text=u.shareMsg(tName(t));
+  $('share-title').textContent=u.shareT;$('share-close').setAttribute('aria-label',u.shareHide);
+  $('share-wa').href='https://wa.me/?text='+encodeURIComponent(text+' '+url);
+  $('share-fb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);
+  $('share-copy').textContent=u.copy;$('share-more').textContent=u.more;$('share-note').textContent='';
+  $('share-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){
+      const ta=document.createElement('textarea');ta.value=url;document.body.append(ta);ta.select();
+      try{document.execCommand('copy')}catch(_){}ta.remove()}
+    $('share-note').textContent=u.copied};
+  const more=$('share-more');more.hidden=typeof navigator.share!=='function';
+  more.onclick=()=>{navigator.share({title:'PDF Hunter',text,url}).catch(()=>{})};
+  $('share-row').hidden=false;
+}
+$('share-close').onclick=()=>{$('share-row').hidden=true;shareTool=null};
 function renderQuick(){
   const fill=(rowId,boxId,items)=>{const row=$(rowId),box=$(boxId);box.textContent='';row.hidden=!items.length;
     for(const t of items){const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.tool=t;c.textContent=tName(t);c.setAttribute('aria-label','Open '+tName(t));c.onclick=()=>pick(t);box.append(c)}};
   fill('quick-favs','fav-chips',favs);fill('quick-recents','recent-chips',recents);
-  $('quick').hidden=!favs.length&&!recents.length;syncStars();
+  $('quick').hidden=!favs.length&&!recents.length;syncStars();renderPopular();
 }
 function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[t,...favs].slice(0,12);store.set('ph-favs',favs);renderQuick()}
 function recordRecent(t){if(!Object.hasOwn(live,t))return;recents=[t,...recents.filter(x=>x!==t)].slice(0,6);store.set('ph-recents',recents);renderQuick()}
@@ -640,7 +723,7 @@ for(const [g,items] of Object.entries(groups)){
 }
 renderQuick();
 let current,urls=[];
-function clearOut(){urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';$('msg').textContent=''}
+function clearOut(){urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';$('msg').textContent='';const sr=$('share-row');if(sr)sr.hidden=true;shareTool=null}
 const GUIDES={"Page numbers": "how-to-add-page-numbers-to-pdf.html", "Add picture to PDF": "how-to-add-picture-to-pdf.html", "Watermark PDF": "how-to-add-watermark-to-pdf.html", "Compress image": "how-to-compress-image.html", "Compress PDF": "how-to-compress-pdf.html", "Excel to PDF": "how-to-convert-excel-to-pdf.html", "Convert image": "how-to-convert-image-format.html", "JPG to PDF": "how-to-convert-jpg-to-pdf.html", "PDF to Excel": "how-to-convert-pdf-to-excel.html", "PDF to JPG": "how-to-convert-pdf-to-jpg.html", "PDF to Markdown": "how-to-convert-pdf-to-markdown.html", "PDF to PowerPoint": "how-to-convert-pdf-to-powerpoint.html", "PDF to text": "how-to-convert-pdf-to-text.html", "PDF to Word": "how-to-convert-pdf-to-word.html", "PowerPoint to PDF": "how-to-convert-powerpoint-to-pdf.html", "Word to PDF": "how-to-convert-word-to-pdf.html", "Crop PDF": "how-to-crop-pdf.html", "Delete pages": "how-to-delete-pdf-pages.html", "Edit PDF": "how-to-edit-pdf.html", "Fill PDF form": "how-to-fill-pdf-form.html", "Image to text": "how-to-get-text-from-image.html", "Black and white PDF": "how-to-make-pdf-black-and-white.html", "Merge PDF": "how-to-merge-pdf.html", "Protect PDF": "how-to-password-protect-pdf.html", "Redact PDF": "how-to-redact-pdf.html", "Remove PDF info": "how-to-remove-pdf-info.html", "Reorder pages": "how-to-reorder-pdf-pages.html", "Repair PDF": "how-to-repair-pdf.html", "Resize image": "how-to-resize-image.html", "Rotate image": "how-to-rotate-image.html", "Rotate pages": "how-to-rotate-pdf-pages.html", "Scan to PDF": "how-to-scan-to-pdf.html", "Sign PDF": "how-to-sign-pdf.html", "Split PDF": "how-to-split-pdf.html", "Unlock PDF": "how-to-unlock-pdf.html", "JPG / Scanned PDF to Editable": "how-to-make-jpg-and-scanned-pdf-editable.html"};
 const GUIDE_TITLES={"Page numbers": "How to add page numbers to a PDF", "Add picture to PDF": "How to add a picture to a PDF", "Watermark PDF": "How to add a watermark to a PDF", "Compress image": "How to compress an image", "Compress PDF": "How to compress a PDF", "Excel to PDF": "How to convert Excel to PDF", "Convert image": "How to convert an image to JPG, PNG or WebP", "JPG to PDF": "How to convert JPG to PDF", "PDF to Excel": "How to convert PDF to Excel", "PDF to JPG": "How to convert PDF to JPG", "PDF to Markdown": "How to convert PDF to Markdown", "PDF to PowerPoint": "How to convert PDF to PowerPoint", "PDF to text": "How to convert PDF to text", "PDF to Word": "How to convert PDF to Word", "PowerPoint to PDF": "How to convert PowerPoint to PDF", "Word to PDF": "How to convert Word to PDF", "Crop PDF": "How to crop a PDF and cut off empty edges", "Delete pages": "How to delete pages from a PDF", "Edit PDF": "How to edit text in a PDF", "Fill PDF form": "How to fill in a PDF form", "Image to text": "How to get text from an image or scanned PDF", "Black and white PDF": "How to make a PDF black and white", "Merge PDF": "How to merge PDF files into one", "Protect PDF": "How to password protect a PDF", "Redact PDF": "How to redact a PDF and hide private details", "Remove PDF info": "How to remove hidden info from a PDF", "Reorder pages": "How to reorder pages in a PDF", "Repair PDF": "How to repair a damaged PDF", "Resize image": "How to resize an image", "Rotate image": "How to rotate or flip an image", "Rotate pages": "How to rotate PDF pages", "Scan to PDF": "How to scan documents to PDF with your phone", "Sign PDF": "How to sign a PDF", "Split PDF": "How to split a PDF and keep only some pages", "Unlock PDF": "How to unlock a PDF you own", "JPG / Scanned PDF to Editable": "How to make a JPG or scanned PDF editable"};
 function pick(t){
@@ -2653,7 +2736,7 @@ $('run').onclick=async()=>{
       }
       offer(await out.save(),'pdf-hunter.pdf','application/pdf');
     }
-    $('msg').textContent='Done. 100%';try{window.askFeedback?.(current,$('out'))}catch(e){}
+    $('msg').textContent='Done. 100%';try{window.askFeedback?.(current,$('out'))}catch(e){}try{showShare(current)}catch(e){}
   }catch(e){$('msg').textContent='Could not create the file. '+e.message}
   finally{$('run').disabled=false;$('files').disabled=false;document.querySelectorAll('.tool').forEach(b=>b.disabled=false)}
 };
@@ -3031,7 +3114,9 @@ function showInstallSteps(){
     else showInstallSteps();
   };
 })();
-$('lang-en').onclick=()=>setLang('en');$('lang-ne').onclick=()=>setLang('ne');applyLang();
+$('lang-en').onclick=()=>setLang('en');$('lang-ne').onclick=()=>setLang('ne');
+$('theme-toggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+updateThemeBtn();applyLang();
 const wanted=new URLSearchParams(location.search).get('tool');
 if(location.hash!=='#book'&&Object.hasOwn(live,wanted))pick(wanted);
 </script>
