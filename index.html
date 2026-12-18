@@ -553,7 +553,7 @@ async function toWord(file){
     const bl=await new Promise(r=>cv.toBlob(r,'image/png')),img=await bl.arrayBuffer();
     const children=[new docx.Paragraph({children:[new docx.ImageRun({data:img,type:'png',transformation:{width:Math.round(vp.width*4/3),height:Math.round(vp.height*4/3)},floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true}})]})];
     for(const l of lines)children.push(new docx.Paragraph({
-      frame:{type:'absolute',width:Math.round((l.w+12)*20),height:Math.round(l.h*1.9*20),anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:docx.FrameWrapType.NONE,position:{x:Math.round((l.x-2)*20),y:Math.round((vp.height-l.y-l.h*1.35)*20)}},
+      frame:{type:'absolute',width:Math.round((l.w+12)*20),height:Math.round(l.h*1.9*20),anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:'none',position:{x:Math.round((l.x-2)*20),y:Math.round((vp.height-l.y-l.h*1.35)*20)}},
       spacing:{after:0,line:Math.round(l.h*1.7*20),lineRule:docx.LineRuleType.EXACTLY},
       shading:{type:docx.ShadingType.CLEAR,color:'auto',fill:'FFFFFF'},
       children:[new docx.TextRun({text:l.s+'   ',font:'Calibri',size:Math.round(l.h*2),bold:l.bold||l.h>=13})]}));
