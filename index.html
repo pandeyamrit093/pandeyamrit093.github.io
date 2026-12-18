@@ -130,6 +130,19 @@ button{font:inherit;cursor:pointer}
 #hunter-help small{display:block;font-size:.95rem;line-height:1.4;margin-top:2px}
 #hunter-help .hh-go{flex:none;background:#0b2529;color:#fff;font-weight:700;border-radius:99px;padding:.55em 1.1em;white-space:nowrap}
 #hunter-help:hover{filter:brightness(1.04)}
+.tool-wrap{position:relative;display:flex;min-width:0}
+.tool-wrap .tool{flex:1;min-width:0;width:100%;padding-right:54px}
+.fav-star{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#9aa5a1;font-size:1.45rem;line-height:1;padding:0}
+.fav-star:hover{color:#e8a400}
+.fav-star[aria-pressed="true"]{color:#e8a400;text-shadow:0 1px 3px #0003}
+#quick{margin:0 0 20px}
+.quick-row{margin:0 0 14px}
+.quick-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.quick-head h2{font-size:1.15rem;margin:0}
+.quick-clear{border:0;background:none;color:var(--gold);font-weight:600;padding:4px 2px;text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--gold);border-radius:99px;background:var(--paper);color:var(--ink);font-weight:600;padding:.55em 1em;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.chip:hover{filter:brightness(.97)}
 @media(max-width:520px){#smart-q{font-size:16px;padding:.8em .9em}#smart-clear{padding:0 .9em}#smart-results{grid-template-columns:1fr}#hunter-help{gap:10px;padding:12px}#hunter-help strong{font-size:1rem}#hunter-help small{font-size:.9rem}#hunter-help .hh-go{padding:.45em .8em;font-size:.92rem}}
 @media(min-width:1000px){
   #tools{max-width:90vw;font-size:max(18px,1.3vw);padding:2em 0}
@@ -181,6 +194,16 @@ button{font:inherit;cursor:pointer}
     <span class="hh-text"><strong>Hunter Help &mdash; chat anonymously, get help with your PDF</strong><small>Ask other users, share screenshots step by step. No sign-up, nickname only.</small></span>
     <span class="hh-go">Chat now &rarr;</span>
   </a>
+  <div id="quick" hidden>
+    <div class="quick-row" id="quick-favs" hidden>
+      <div class="quick-head"><h2>&#11088; Favourites</h2><button type="button" class="quick-clear" id="clear-favs" aria-label="Clear all favourite tools">Clear</button></div>
+      <div class="chips" id="fav-chips"></div>
+    </div>
+    <div class="quick-row" id="quick-recents" hidden>
+      <div class="quick-head"><h2>&#128339; Recent</h2><button type="button" class="quick-clear" id="clear-recents" aria-label="Clear recent tools">Clear</button></div>
+      <div class="chips" id="recent-chips"></div>
+    </div>
+  </div>
   <div id="panel" hidden>
     <h2 id="name"></h2><p id="help"></p><p id="guide-link" style="margin:4px 0 10px"><a id="guide-a" href="guides.html" style="color:var(--gold,#ffc857);font-weight:600"></a></p>
     <input type="file" id="files">
@@ -246,7 +269,7 @@ button{font:inherit;cursor:pointer}
 <h3 style="margin:14px 0 4px;font-size:1.05rem">Edit and secure</h3><p style="margin:0"><a href="index.html?tool=Edit+PDF#tools" style="color:var(--gold)">Edit PDF</a> &middot; <a href="index.html?tool=Fill+PDF+form#tools" style="color:var(--gold)">Fill PDF form</a> &middot; <a href="index.html?tool=Sign+PDF#tools" style="color:var(--gold)">Sign PDF</a> &middot; <a href="index.html?tool=Redact+PDF#tools" style="color:var(--gold)">Redact PDF</a> &middot; <a href="index.html?tool=Add+picture+to+PDF#tools" style="color:var(--gold)">Add picture to PDF</a> &middot; <a href="index.html?tool=Watermark+PDF#tools" style="color:var(--gold)">Watermark PDF</a> &middot; <a href="index.html?tool=Remove+PDF+info#tools" style="color:var(--gold)">Remove PDF info</a> &middot; <a href="index.html?tool=Protect+PDF#tools" style="color:var(--gold)">Protect PDF</a> &middot; <a href="index.html?tool=Unlock+PDF#tools" style="color:var(--gold)">Unlock PDF</a></p>
 <p style="margin-top:22px"><a href="about.html" style="color:var(--gold)">About</a> &middot; <a href="contact.html" style="color:var(--gold)">Contact</a> &middot; <a href="terms.html" style="color:var(--gold)">Terms</a> &middot; <a href="privacy.html" style="color:var(--gold)">Privacy</a> &middot; <a href="guides.html" style="color:var(--gold)">Guides</a> &middot; <a href="links.html" style="color:var(--gold)">Link Finder</a> &middot; <a href="nepal.html" style="color:var(--gold)">Nepal Links</a> &middot; <a href="patro.html" style="color:var(--gold)">Patro Plus</a> &middot; <a href="panchanga.html" style="color:var(--gold)">Panchanga</a> &middot; <a href="help.html" style="color:var(--gold)">Hunter Help</a> &middot; <a href="sathi.html" style="color:var(--gold)">Sathi Khojak</a> &middot; <a href="apps.html" style="color:var(--gold)">Apps</a></p>
 </section>
-<script src="common.js?v=20261218help2"></script>
+<script src="common.js?v=20261218fav1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -343,21 +366,45 @@ const groups={
  'Convert to PDF':['Scan to PDF','JPG to PDF','Word to PDF','Excel to PDF','PowerPoint to PDF'],
  'Convert from PDF':['PDF to JPG','PDF to Word','PDF to Excel','PDF to PowerPoint','PDF to Markdown','PDF to text'],
  'Edit and secure':['Edit PDF','Fill PDF form','Sign PDF','Redact PDF','Add picture to PDF','Watermark PDF','Remove PDF info','Protect PDF','Unlock PDF']};
+// Favourites + Recent: saved on this device only (localStorage), no sign-up.
+const store={
+  get(k,max){try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?[...new Set(v.filter(t=>Object.hasOwn(live,t)))].slice(0,max):[]}catch(e){return[]}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let favs=store.get('ph-favs',12), recents=store.get('ph-recents',6);
+function syncStars(){document.querySelectorAll('.fav-star').forEach(b=>{const on=favs.includes(b.dataset.tool);b.setAttribute('aria-pressed',on);b.textContent=on?'\u2605':'\u2606';b.setAttribute('aria-label',(on?'Remove ':'Save ')+b.dataset.tool+(on?' from favourites':' as favourite'));b.title=b.getAttribute('aria-label')})}
+function renderQuick(){
+  const fill=(rowId,boxId,items)=>{const row=$(rowId),box=$(boxId);box.textContent='';row.hidden=!items.length;
+    for(const t of items){const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.tool=t;c.textContent=t;c.setAttribute('aria-label','Open '+t);c.onclick=()=>pick(t);box.append(c)}};
+  fill('quick-favs','fav-chips',favs);fill('quick-recents','recent-chips',recents);
+  $('quick').hidden=!favs.length&&!recents.length;syncStars();
+}
+function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[t,...favs].slice(0,12);store.set('ph-favs',favs);renderQuick()}
+function recordRecent(t){if(!Object.hasOwn(live,t))return;recents=[t,...recents.filter(x=>x!==t)].slice(0,6);store.set('ph-recents',recents);renderQuick()}
+$('clear-favs').onclick=()=>{favs=[];store.set('ph-favs',favs);renderQuick()};
+$('clear-recents').onclick=()=>{recents=[];store.set('ph-recents',recents);renderQuick()};
+function toolCard(t,smallText){
+  const wrap=document.createElement('div');wrap.className='tool-wrap';
+  const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
+  const sm=document.createElement('small');sm.textContent=smallText;b.append(sm);
+  b.disabled=!live[t];b.onclick=()=>pick(t);
+  const star=document.createElement('button');star.type='button';star.className='fav-star';star.dataset.tool=t;
+  star.onclick=e=>{e.stopPropagation();toggleFav(t)};
+  wrap.append(b,star);return wrap;
+}
 for(const [g,items] of Object.entries(groups)){
   const h=document.createElement('h2');h.textContent=g;h.dataset.group=g;
   const grid=document.createElement('div');grid.className='grid';grid.dataset.group=g;
-  for(const t of items){
-    const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
-    const s=document.createElement('small');s.textContent=live[t]?'Ready to use':'Coming soon';b.append(s);
-    b.disabled=!live[t];b.onclick=()=>pick(t);grid.append(b);
-  }
+  for(const t of items)grid.append(toolCard(t,live[t]?'Ready to use':'Coming soon'));
   $('list').append(h,grid);
 }
+renderQuick();
 let current,urls=[];
 function clearOut(){urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';$('msg').textContent=''}
 const GUIDES={"Page numbers": "how-to-add-page-numbers-to-pdf.html", "Add picture to PDF": "how-to-add-picture-to-pdf.html", "Watermark PDF": "how-to-add-watermark-to-pdf.html", "Compress image": "how-to-compress-image.html", "Compress PDF": "how-to-compress-pdf.html", "Excel to PDF": "how-to-convert-excel-to-pdf.html", "Convert image": "how-to-convert-image-format.html", "JPG to PDF": "how-to-convert-jpg-to-pdf.html", "PDF to Excel": "how-to-convert-pdf-to-excel.html", "PDF to JPG": "how-to-convert-pdf-to-jpg.html", "PDF to Markdown": "how-to-convert-pdf-to-markdown.html", "PDF to PowerPoint": "how-to-convert-pdf-to-powerpoint.html", "PDF to text": "how-to-convert-pdf-to-text.html", "PDF to Word": "how-to-convert-pdf-to-word.html", "PowerPoint to PDF": "how-to-convert-powerpoint-to-pdf.html", "Word to PDF": "how-to-convert-word-to-pdf.html", "Crop PDF": "how-to-crop-pdf.html", "Delete pages": "how-to-delete-pdf-pages.html", "Edit PDF": "how-to-edit-pdf.html", "Fill PDF form": "how-to-fill-pdf-form.html", "Image to text": "how-to-get-text-from-image.html", "Black and white PDF": "how-to-make-pdf-black-and-white.html", "Merge PDF": "how-to-merge-pdf.html", "Protect PDF": "how-to-password-protect-pdf.html", "Redact PDF": "how-to-redact-pdf.html", "Remove PDF info": "how-to-remove-pdf-info.html", "Reorder pages": "how-to-reorder-pdf-pages.html", "Repair PDF": "how-to-repair-pdf.html", "Resize image": "how-to-resize-image.html", "Rotate image": "how-to-rotate-image.html", "Rotate pages": "how-to-rotate-pdf-pages.html", "Scan to PDF": "how-to-scan-to-pdf.html", "Sign PDF": "how-to-sign-pdf.html", "Split PDF": "how-to-split-pdf.html", "Unlock PDF": "how-to-unlock-pdf.html", "JPG / Scanned PDF to Editable": "how-to-make-jpg-and-scanned-pdf-editable.html"};
 const GUIDE_TITLES={"Page numbers": "How to add page numbers to a PDF", "Add picture to PDF": "How to add a picture to a PDF", "Watermark PDF": "How to add a watermark to a PDF", "Compress image": "How to compress an image", "Compress PDF": "How to compress a PDF", "Excel to PDF": "How to convert Excel to PDF", "Convert image": "How to convert an image to JPG, PNG or WebP", "JPG to PDF": "How to convert JPG to PDF", "PDF to Excel": "How to convert PDF to Excel", "PDF to JPG": "How to convert PDF to JPG", "PDF to Markdown": "How to convert PDF to Markdown", "PDF to PowerPoint": "How to convert PDF to PowerPoint", "PDF to text": "How to convert PDF to text", "PDF to Word": "How to convert PDF to Word", "PowerPoint to PDF": "How to convert PowerPoint to PDF", "Word to PDF": "How to convert Word to PDF", "Crop PDF": "How to crop a PDF and cut off empty edges", "Delete pages": "How to delete pages from a PDF", "Edit PDF": "How to edit text in a PDF", "Fill PDF form": "How to fill in a PDF form", "Image to text": "How to get text from an image or scanned PDF", "Black and white PDF": "How to make a PDF black and white", "Merge PDF": "How to merge PDF files into one", "Protect PDF": "How to password protect a PDF", "Redact PDF": "How to redact a PDF and hide private details", "Remove PDF info": "How to remove hidden info from a PDF", "Reorder pages": "How to reorder pages in a PDF", "Repair PDF": "How to repair a damaged PDF", "Resize image": "How to resize an image", "Rotate image": "How to rotate or flip an image", "Rotate pages": "How to rotate PDF pages", "Scan to PDF": "How to scan documents to PDF with your phone", "Sign PDF": "How to sign a PDF", "Split PDF": "How to split a PDF and keep only some pages", "Unlock PDF": "How to unlock a PDF you own", "JPG / Scanned PDF to Editable": "How to make a JPG or scanned PDF editable"};
 function pick(t){
+  recordRecent(t);
   current=t;clearOut();const c=live[t];
   $('name').textContent=t;$('name').insertAdjacentHTML('afterbegin',icon(t));$('help').textContent=c.help;
   {const ga=$('guide-a');if(GUIDES[t]){ga.href=GUIDES[t];ga.textContent='\uD83D\uDCD6 Read the guide: '+GUIDE_TITLES[t];$('guide-link').hidden=false}else{$('guide-link').hidden=true}}
@@ -2290,6 +2337,7 @@ async function typedSignature(){
 $('sig-name').oninput=$('sig-style').onchange=$('sig-colour').onchange=typedSignature;
 $('img-fmt').onchange=()=>$('img-fmt').dataset.touched=1;
 $('run').onclick=async()=>{
+  recordRecent(current);
   clearOut();const f=[...$('files').files];
   if(current==='Scan to PDF'?!shots.length:!f.length){$('msg').textContent='Choose a file first.';return}
   if(current==='Merge PDF'&&f.length<2){$('msg').textContent='Choose at least two PDFs.';return}
@@ -2473,12 +2521,11 @@ function smartSearch(){
       const s=document.createElement('small');s.style.display='block';s.style.fontWeight='400';s.style.marginTop='6px';s.textContent='Chat anonymously and get help with your PDF. No sign-up, nickname only.';
       a.append(s);box.append(a);continue;
     }
-    const b=document.createElement('button');b.className='tool';b.dataset.tool=t;b.innerHTML=icon(t);b.append(t);
-    const s=document.createElement('small');s.textContent=live[t].help.split('.')[0]+'.';b.append(s);
-    b.onclick=()=>pick(t);box.append(b);
+    box.append(toolCard(t,live[t].help.split('.')[0]+'.'));
   }
+  syncStars();
   const show=new Set(hits);
-  document.querySelectorAll('#list .tool').forEach(b=>b.hidden=!!q.trim()&&hits.length&&!show.has(b.dataset.tool));
+  document.querySelectorAll('#list .tool').forEach(b=>{b.hidden=!!q.trim()&&hits.length&&!show.has(b.dataset.tool);const w=b.closest('.tool-wrap');if(w)w.hidden=b.hidden});
   document.querySelectorAll('#list [data-group]').forEach(el=>{
     if(el.tagName==='H2'||el.classList.contains('grid')){
       const any=[...document.querySelectorAll('#list .grid[data-group="'+el.dataset.group+'"] .tool')].some(b=>!b.hidden);
