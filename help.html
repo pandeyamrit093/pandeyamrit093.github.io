@@ -321,11 +321,11 @@ function renderPosts(){
     '<div id="replies-'+esc(id)+'" hidden></div></div>').join('');
 }
 $('post-send').onclick=async()=>{
-  if(!joined)return toast('Join Hunter Help first.');
+  if(!joined){toast('Joining you first…');await $('join').onclick();if(!joined)return toast('Tap Join Hunter Help at top first, then send again.');}
   if(Date.now()-lastPostAt<20000)return toast('Wait a little before posting again.');
   const c=checkText($('post-text').value,280);if(c.error)return toast(c.error);
   const p=profile();if(!p.nick)return toast('Check your nickname.');
-  try{await db.ref('help/posts').push({uid:uid,nick:p.nick,topic:p.topic,text:c.text,type:'text',t:TS()});lastPostAt=Date.now();$('post-text').value='';toast('Help request posted.')}
+  try{await db.ref('help/posts').push({uid:uid,nick:p.nick,topic:p.topic,text:c.text,type:'text',t:TS()});lastPostAt=Date.now();$('post-text').value='';toast('✅ Help request sent. It is on the board below.')}
   catch(e){toast(/PERMISSION/i.test(e.message||'')?'Setup is not finished yet.':'Could not post: '+e.message)}
 };
 async function requestChat(other,nick){
