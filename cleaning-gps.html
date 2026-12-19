@@ -33,20 +33,35 @@ label{font-weight:700;display:block;margin-top:10px}
 <div id="authform">
 <label>Your name (only first time)</label><input id="authname" autocomplete="name" placeholder="e.g. Amrit Pandey" style="font-size:21px;min-height:64px">
 <label>Username — short name, no email</label><input id="authuser" autocomplete="username" autocapitalize="none" placeholder="e.g. amrit" style="font-size:24px;min-height:64px">
-<label>Password / PIN (6 or more)</label><input id="authpass" type="password" autocomplete="current-password" placeholder="Password or PIN" style="font-size:21px;min-height:64px">
+<label>Password</label><input id="authpass" type="password" autocomplete="current-password" placeholder="First time: 123456" style="font-size:21px;min-height:64px">
+<p class="mute"><b>First time?</b> Type your username + password <b>123456</b>, tap Log in. App will ask you to make your own new password.</p>
 <button id="loginbtn" class="go" style="font-size:21px">▶ Log in</button>
-<button id="signupbtn" class="gold">Create my login (I was invited)</button>
+<button id="signupbtn" class="gold">First time: username + 123456</button>
 <button id="ownerbtn" class="small">First time only: Create Main owner</button>
 <p class="mute">Forgot password? Ask Main owner to reset it for you.</p>
 </div>
+<button id="changepassbtn" class="gold" style="display:none">🔑 Change my password</button>
 <button id="logoutbtn" class="stop" style="display:none">Log out</button>
+<div id="changepasspanel" style="display:none;border:3px solid #b42318;border-radius:16px;padding:14px;margin:12px 0;background:#fff5f5">
+<h2 id="changepasstitle">🔑 Make your new password</h2>
+<p class="mute">Default password 123456 is only for first time. Make your own password now (6 or more).</p>
+<label>New password</label><input id="newpass" type="password" autocomplete="new-password" style="font-size:21px;min-height:64px">
+<label>Type new password again</label><input id="newpass2" type="password" autocomplete="new-password" style="font-size:21px;min-height:64px">
+<button id="savepassbtn" class="go" style="font-size:21px">💾 Save new password</button>
+<div id="passmsg" class="mute"></div></div>
 <div id="authmsg" class="mute"></div></div>
 
 <div class="card" id="dashcard" style="display:none"><h2 id="dashtitle">Dashboard</h2>
 <div id="dashmsg" class="mute"></div>
+<div id="dashtabs" class="row" style="flex-wrap:wrap">
+<button class="small" data-tab="sites">📍 Sites</button>
+<button class="small" data-tab="cleaners">👥 Cleaners</button>
+<button class="small" data-tab="messages">💬 Messages</button>
+<button class="small" data-tab="problems">⚠️ Problems</button>
+<button class="small" data-tab="all">Show all</button></div>
 <div id="invitebox">
 <h2>👤 Invite a person</h2>
-<p class="mute">Invite first with a short username. Then that person opens this page, types the same username, taps “Create my login (I was invited)”.</p>
+<p class="mute">Invite first with a short username. Then that person opens this page, types username + <b>123456</b>, taps Log in, then makes their own password.</p>
 <label>Their name</label><input id="invname" placeholder="e.g. Dhurba" style="font-size:21px;min-height:64px">
 <label>Their username — short, no email</label><input id="invuser" autocapitalize="none" placeholder="e.g. dhurba" style="font-size:24px;min-height:64px">
 <label>Role</label><select id="invrole"></select>
@@ -59,7 +74,7 @@ label{font-weight:700;display:block;margin-top:10px}
 <button id="addfrbtn" class="gold">Add franchise</button></div>
 <button id="seedsitesbtn" class="small">☁️ Save my site list online</button>
 <button id="syncallbtn" class="small">☁️ Sync my timesheet online now</button>
-<h2 id="peoplehead">People</h2><div id="peoplelist"></div>
+<div id="tab-cleaners"><h2 id="peoplehead">People</h2><div id="peoplelist"></div></div>
 <div id="profilepanel" style="display:none;border:3px solid #0a7a42;border-radius:16px;padding:14px;margin:12px 0;background:#f2fbf6">
 <h2 id="pftitle">Profile</h2><div id="pfsummary" class="mute"></div>
 <label>Full name</label><input id="pfname" placeholder="Full name">
@@ -67,7 +82,9 @@ label{font-weight:700;display:block;margin-top:10px}
 <label>Joined company (date)</label><input id="pfjoined" type="date">
 <label>Contract details</label><textarea id="pfcontract" rows="3" placeholder="Contract details, e.g. part-time, sites, notice"></textarea>
 <label>Pay rate / pay details</label><input id="pfpay" placeholder="e.g. $24.95 per hour, paid fortnightly">
+<h2>📍 Assigned sites (cleaner sees only these)</h2><div id="pfassigned"></div>
 <button id="pfsave" class="go">💾 Save profile</button>
+<button id="pfchangepass" class="gold" style="display:none">🔑 Change my password</button>
 <div id="pfmsg" class="mute"></div>
 <h2>Timesheet summary</h2><div id="pftimes"></div>
 <button id="pfmessage" class="gold">💬 Message this person</button>
@@ -79,9 +96,11 @@ label{font-weight:700;display:block;margin-top:10px}
 <label>Write message</label><textarea id="msgtext" rows="3" placeholder="Type message here"></textarea>
 <button id="msgsend" class="go">➤ Send message</button>
 <div id="msgstatus" class="mute"></div></div>
-<h2>⚠️ Site problems</h2><div id="issuelist"><p class="mute">Loading…</p></div>
+<div id="tab-problems"><h2>⚠️ Site problems</h2><div id="issuelist"><p class="mute">Loading…</p></div>
+</div>
 <h2>Franchises</h2><div id="frlist"></div>
-<h2>Sites online</h2><div id="cloudsites"></div>
+<div id="tab-sites"><h2>📍 Sites</h2><p class="mute">Tap a site to see cleaners, messages, problems and timesheet for that site.</p><div id="cloudsites"></div>
+<div id="sitedetail" style="display:none;border:3px solid #0a7a42;border-radius:16px;padding:14px;margin:12px 0;background:#f2fbf6"></div></div>
 <h2>Timesheets this week</h2><div id="cloudentries"></div>
 <button id="refreshdash" class="go">↻ Refresh dashboard</button>
 </div>
@@ -198,6 +217,10 @@ if(!Array.isArray(db.entries))db.entries=[];
    db.sites=db.sites.filter(s=>!dupIds.has(s.id));}}
  save();})();
 function save(){localStorage.setItem(K,JSON.stringify(db))}
+window.assignedSiteIds=null; // null = all sites (not logged in / owner / franchise)
+window.defaultAssigned=function(username){const u=String(username||'').toLowerCase();
+ return db.sites.filter(s=>!/dairy goat/i.test(s.name)&&!(u==='dhurba'&&/lugtons/i.test(s.name))).map(s=>s.id)};
+window.visibleSites=function(){return window.assignedSiteIds==null?db.sites:db.sites.filter(s=>window.assignedSiteIds.includes(s.id))};
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
 const fmtT=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
@@ -221,7 +244,7 @@ function dist(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b
  return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
 let watchId=null,lastPos=null;
 function onPos(p){lastPos=p.coords;const c=p.coords;
- const near=db.sites.filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,c.latitude,c.longitude)})).sort((a,b)=>a.d-b.d);
+ const near=visibleSites().filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,c.latitude,c.longitude)})).sort((a,b)=>a.d-b.d);
  $('status').textContent='GPS on (±'+Math.round(c.accuracy)+' m)';
  $('near').textContent=near.length?('Nearest: '+near[0].s.name+' — '+Math.round(near[0].d)+' m away'):'No saved site locations';
  db.entries.filter(e=>e.oneoff&&!e.end&&e.lat!=null).forEach(e=>{const d=dist(e.lat,e.lon,c.latitude,c.longitude);
@@ -252,8 +275,8 @@ function renderToday(){const list=db.entries.filter(e=>e.date===todayStr());
  $('today').innerHTML=(list.length?list.map(e=>entryHtml(e,false)).join(''):'<p class="mute">No entries today yet.</p>')
   +`<p class="big">Total finished today: ${fmtH(dayTotal())}</p>`}
 function render(){renderToday();renderWeek();
- $('msite').innerHTML=db.sites.map(s=>`<option value="${s.id}">${esc(s.name)}${openEntry(s.id)?' (working)':''}</option>`).join('');
- $('sites').innerHTML=db.sites.map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
+ $('msite').innerHTML=visibleSites().map(s=>`<option value="${s.id}">${esc(s.name)}${openEntry(s.id)?' (working)':''}</option>`).join('');
+ $('sites').innerHTML=visibleSites().map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
  <div class="row"><button class="small" data-here="${s.id}">📍 I am here: save location</button>
  <button class="small" data-geo="${s.id}">Find from address</button></div></div>`).join('');
  $('entries').innerHTML=db.entries.slice().reverse().slice(0,60).map(e=>entryHtml(e,true)).join('')||'<p class="mute">No entries yet.</p>';
@@ -365,7 +388,7 @@ render();startGPS();
 <script>
 'use strict';
 const FB_CONFIG={"apiKey": "AIzaSyDHafd9tVyZznvu84ekUlSW__wDnUxdKaU", "authDomain": "waikato-cleaning-app.firebaseapp.com", "projectId": "waikato-cleaning-app", "storageBucket": "waikato-cleaning-app.firebasestorage.app", "messagingSenderId": "16025373742", "appId": "1:16025373742:web:baeaf3e89784d59367e3bf"};
-let fdb=null,fauth=null,me=null,myProfile=null,franchises=[],peopleRows=[],cloudRows=[],msgRows=[],profileUid=null,issueRows=[],issueType='',issuePhoto='';
+let fdb=null,fauth=null,me=null,myProfile=null,franchises=[],peopleRows=[],cloudRows=[],msgRows=[],profileUid=null,issueRows=[],issueType='',issuePhoto='',cloudSiteRows=[],mustChangePass=false;
 const ROLE_LABEL={owner:'Main owner',franchise:'Franchise',cleaner:'Cleaner',siteowner:'Site owner'};
 function authMsg(t){$('authmsg').textContent=t||''}
 function dashMsg(t){$('dashmsg').textContent=t||''}
@@ -375,6 +398,13 @@ try{firebase.initializeApp(FB_CONFIG);fauth=firebase.auth();fdb=firebase.firesto
 function cleanUser(v){return (v||'').trim().toLowerCase().replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'').replace(/^[._-]+|[._-]+$/g,'')}
 function userEmail(u){return u+'@waikato-cleaning.local'}
 function showUser(e){return (e||'').replace('@waikato-cleaning.local','')}
+function assignedFor(u){if(!u)return null;if(u.role!=='cleaner')return null;
+ return Array.isArray(u.assignedSiteIds)?u.assignedSiteIds:defaultAssigned(u.username||showUser(u.email))}
+function applyAssigned(){window.assignedSiteIds=myProfile?assignedFor(myProfile):null;render()}
+function showTab(t){const map={sites:'tab-sites',cleaners:'tab-cleaners',messages:'msgpanel',problems:'tab-problems'};
+ Object.values(map).forEach(id=>{const el=$(id);if(el)el.style.display=(t==='all'||map[t]===id)?'':'none'});
+ if(t==='messages'&&myProfile&&myProfile.role==='siteowner')$('msgpanel').style.display='none';
+ const el=t==='all'?$('dashcard'):$(map[t]);if(el)el.scrollIntoView({behavior:'smooth'});}
 function entryDoc(e){return{cleanerId:me.uid,cleanerName:myProfile.name||showUser(me.email),cleanerUsername:myProfile.username||showUser(me.email),cleanerEmail:me.email,
  franchiseId:myProfile.franchiseId||null,siteId:e.siteId||null,siteName:e.name||'',name:e.name||'',
  jobTypes:typesOf(e),address:e.address||'',oneoff:!!e.oneoff,date:e.date,start:e.start,end:e.end||null,
@@ -421,8 +451,10 @@ async function refreshDash(){if(!me||!myProfile)return;
   if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
   if(myProfile.role==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
   if(myProfile.role==='cleaner')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
-  const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push(d.data()));
-  $('cloudsites').innerHTML=rows.length?rows.map(x=>`<div class="site"><b>${esc(x.name)}</b><br><span class="mute">${esc(x.address||'')} · ${esc(x.days||'')}</span></div>`).join(''):'<p class="mute">No sites online yet. Tap “Save my site list online”.</p>';
+  const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push(d.data()));cloudSiteRows=rows;
+  const list=(myProfile.role==='franchise'||myProfile.role==='owner')?db.sites.map(x=>({siteId:x.id,name:x.name,address:x.address,days:x.days})):rows;
+  $('cloudsites').innerHTML=list.length?list.map(x=>`<div class="site"><b>${esc(x.name)}</b><br><span class="mute">${esc(x.address||'')} · ${esc(x.days||'')}</span><button class="small" data-site="${esc(x.siteId||x.id||'')}">📍 Open site</button></div>`).join(''):'<p class="mute">No sites online yet. Tap “Save my site list online”.</p>';
+  document.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>openSiteDetail(b.dataset.site));
  }catch(e){$('cloudsites').innerHTML='<p class="mute">Sites online not available yet.</p>'}
  // Entries this week
  try{let q=fdb.collection('gps_entries');
@@ -440,6 +472,21 @@ async function refreshDash(){if(!me||!myProfile)return;
  await loadMessages();
  await loadIssues();
 }
+function openSiteDetail(siteId){const site=db.sites.find(s=>s.id===siteId)||cloudSiteRows.find(s=>(s.siteId||s.id)===siteId);if(!site)return;
+ const cleaners=peopleRows.filter(u=>u.role==='cleaner'&&(assignedFor(u)||[]).includes(siteId));
+ const probs=issueRows.filter(x=>x.siteId===siteId);
+ const times=cloudRows.filter(e=>e.siteId===siteId).sort((a,b)=>b.start-a.start);
+ const tot=times.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0);
+ $('sitedetail').style.display='block';
+ $('sitedetail').innerHTML='<h2>📍 '+esc(site.name)+'</h2><p class="mute">'+esc(site.address||'')+' · '+esc(site.days||'')+'</p>'
+ +'<h2>👥 Cleaners on this site</h2>'+(cleaners.length?cleaners.map(u=>'<div class="site"><b>'+esc(u.name||u.username)+'</b> <span class="mute">('+esc(u.username||'')+')</span><button class="small" data-sperson="'+esc(u.uid)+'">👤 Profile</button><button class="small" data-smsg="'+esc(u.uid)+'">💬 Message</button></div>').join(''):'<p class="mute">No cleaner assigned yet. Open cleaner profile and tick this site.</p>')
+ +'<h2>💬 Messages</h2><p class="mute">Tap Message beside a cleaner above, or Messages tab.</p>'
+ +'<h2>⚠️ Problems here</h2>'+(probs.length?probs.map(x=>issueHtml(x,myProfile.role==='owner'||myProfile.role==='franchise')).join(''):'<p class="mute">No problems reported here. 🎉</p>')
+ +'<h2>🕘 Timesheet here</h2><p class="big">Total: '+fmtH(tot)+'</p>'+(times.length?times.slice(0,20).map(e=>'<div class="site"><b>'+esc(e.cleanerName||'')+'</b><br><span class="mute">'+esc(e.date||'')+' · '+fmtT(e.start)+' → '+(e.end?fmtT(e.end):'working…')+'</span></div>').join(''):'<p class="mute">No times yet.</p>');
+ document.querySelectorAll('[data-sperson]').forEach(b=>b.onclick=()=>openProfile(b.dataset.sperson));
+ document.querySelectorAll('[data-smsg]').forEach(b=>b.onclick=()=>{showTab('messages');$('msgto').value=b.dataset.smsg;renderMessages();$('msgtext').focus()});
+ document.querySelectorAll('[data-sorted]').forEach(b=>b.onclick=()=>markSorted(b.dataset.sorted));
+ $('sitedetail').scrollIntoView({behavior:'smooth'});}
 function franchiseName(id){const f=franchises.find(x=>x.id===id);return f?f.name:(id?'Franchise':'Main / no franchise')}
 function canEditWork(u){return myProfile&&(myProfile.role==='owner'||(myProfile.role==='franchise'&&u.role==='cleaner'&&u.franchiseId===myProfile.franchiseId))}
 function openProfile(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid===me.uid?{uid,...myProfile}:null);if(!u)return;
@@ -458,10 +505,13 @@ function openProfile(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid===me
  const tot=week.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0);
  $('pftimes').innerHTML='<p class="big">This week: '+fmtH(tot)+'</p>'+(rows.length?rows.slice(0,20).map(e=>'<div class="site"><b>'+esc(e.siteName||e.name||'')+'</b><br><span class="mute">'+esc(e.date||'')+' · '+fmtT(e.start)+' → '+(e.end?fmtT(e.end):'working…')+(e.end?' · '+fmtH((e.end-e.start)/36e5):'')+'</span></div>').join(''):'<p class="mute">No online timesheet entries yet.</p>');
  $('pfmessage').style.display=(mine||myProfile.role==='siteowner'||u.role==='siteowner')?'none':'block';
+ $('pfchangepass').style.display=mine?'block':'none';
+ const assigned=assignedFor(u);
+ $('pfassigned').innerHTML=u.role==='cleaner'?db.sites.map(s=>'<label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" data-assigned="'+esc(s.id)+'" '+(assigned&&assigned.includes(s.id)?'checked':'')+' '+((work)?'':'disabled')+' style="width:32px;height:32px;min-height:32px"> '+esc(s.name)+'</label>').join(''):'<p class="mute">Only cleaners have assigned sites.</p>';
  $('profilepanel').scrollIntoView({behavior:'smooth'});}
 async function saveProfile(){if(!profileUid)return;const u=peopleRows.find(x=>x.uid===profileUid)||myProfile;
  const data={name:$('pfname').value.trim(),phone:$('pfphone').value.trim(),updatedAt:Date.now()};
- if(canEditWork(u)){data.joinedDate=$('pfjoined').value||'';data.contractDetails=$('pfcontract').value.trim();data.payDetails=$('pfpay').value.trim();}
+ if(canEditWork(u)){data.assignedSiteIds=[...document.querySelectorAll('[data-assigned]:checked')].map(x=>x.dataset.assigned);data.joinedDate=$('pfjoined').value||'';data.contractDetails=$('pfcontract').value.trim();data.payDetails=$('pfpay').value.trim();}
  try{await fdb.collection('gps_users').doc(profileUid).update(data);
   Object.assign(u,data);if(profileUid===me.uid)Object.assign(myProfile,data);
   $('pfmsg').textContent='✅ Profile saved.';refreshDash();setTimeout(()=>openProfile(profileUid),300);
@@ -503,12 +553,12 @@ function localIssues(){try{return JSON.parse(localStorage.getItem('gps-local-iss
 function saveLocalIssue(x){try{const a=localIssues();a.push(x);localStorage.setItem('gps-local-issues',JSON.stringify(a));return true}catch(e){return false}}
 function currentIssueSite(){const open=db.entries.find(e=>!e.end&&!e.oneoff&&db.sites.some(s=>s.id===e.siteId));
  if(open)return open.siteId;
- if(lastPos){const near=db.sites.filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,lastPos.latitude,lastPos.longitude)})).sort((a,b)=>a.d-b.d);
+ if(lastPos){const near=visibleSites().filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,lastPos.latitude,lastPos.longitude)})).sort((a,b)=>a.d-b.d);
   if(near.length&&near[0].d<=500)return near[0].s.id;}
- return db.sites[0]?db.sites[0].id:''}
+ return visibleSites()[0]?visibleSites()[0].id:''}
 function renderIssueChips(){$('issuechips').innerHTML=ISSUE_TYPES.map(t=>'<button type="button" class="chip'+(issueType===t?' on':'')+'" data-issue="'+esc(t)+'" aria-pressed="'+(issueType===t)+'">'+(issueType===t?'✓ ':'')+esc(t)+'</button>').join('');
  document.querySelectorAll('[data-issue]').forEach(b=>b.onclick=()=>{issueType=b.dataset.issue;renderIssueChips()});}
-function openIssuePanel(){$('issuesite').innerHTML=db.sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
+function openIssuePanel(){$('issuesite').innerHTML=visibleSites().map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
  $('issuesite').value=currentIssueSite();renderIssueChips();
  $('issuepanel').style.display='block';$('issuepanel').scrollIntoView({behavior:'smooth',block:'center'});}
 function compressPhoto(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
@@ -569,16 +619,19 @@ async function sendIssue(){const site=db.sites.find(s=>s.id===$('issuesite').val
  renderIssues();popup('⚠️ Problem report saved: '+site.name);}
 
 async function afterAuth(user){me=user;myProfile=null;
- if(!user){$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
+ if(!user){myProfile=null;window.assignedSiteIds=null;mustChangePass=false;$('changepasspanel').style.display='none';$('changepassbtn').style.display='none';render();$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();loadIssues();if(window.startGPSAuto)startGPSAuto();return}
  $('authstatus').textContent='Logged in: '+showUser(user.email);
- $('authform').style.display='none';$('logoutbtn').style.display='block';
+ $('authform').style.display='none';$('logoutbtn').style.display='block';$('changepassbtn').style.display='block';
  try{const d=await fdb.collection('gps_users').doc(user.uid).get();
   if(!d.exists){authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this username.');return}
   myProfile=d.data();
   $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||myProfile.username||showUser(user.email));
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');if(myProfile.role!=='siteowner'&&window.startGPSAuto)startGPSAuto();
+  applyAssigned();
+  mustChangePass=!!myProfile.mustChangePassword;
+  if(mustChangePass){showChangePass(true);authMsg('🔑 First time: make your own new password below. Then app opens.');return}
   authMsg('☁️ Online login ready.');
   await refreshDash();
   if(myProfile.role!=='siteowner')syncAll();
@@ -588,6 +641,30 @@ async function checkBootstrap(){if(!fdb)return;
   if(d.exists){$('ownerbtn').style.display='none'}
   else{$('ownerbtn').style.display='block';authMsg('First setup: Main owner creates account first, then invites everyone.')}
  }catch(e){/* rules not published yet; keep button, degrade gracefully */}}
+function showChangePass(forced){$('changepasspanel').style.display='block';
+ $('changepasstitle').textContent=forced?'🔑 First time: make your new password':'🔑 Change my password';
+ $('changepasspanel').scrollIntoView({behavior:'smooth'});$('newpass').focus()}
+async function saveNewPassword(){const a=$('newpass').value,b=$('newpass2').value;
+ if(a.length<6)return alert('New password must be 6 or more.');
+ if(a==='123456')return alert('Choose a different password, not 123456.');
+ if(a!==b)return alert('Passwords do not match. Type same password two times.');
+ try{$('passmsg').textContent='Saving…';await fauth.currentUser.updatePassword(a);
+  if(myProfile){await fdb.collection('gps_users').doc(me.uid).update({mustChangePassword:false,updatedAt:Date.now()}).catch(()=>{});myProfile.mustChangePassword=false;}
+  mustChangePass=false;$('newpass').value='';$('newpass2').value='';$('changepasspanel').style.display='none';
+  popup('✅ Password changed. Use your new password next time.');authMsg('✅ Password changed.');
+  await refreshDash();if(myProfile&&myProfile.role!=='siteowner')syncAll();
+ }catch(e){$('passmsg').textContent='Could not change password. Log out, log in again, then change. ('+(e.code||e.message)+')'}}
+async function firstTimeCreate(c){const cred=await fauth.createUserWithEmailAndPassword(c.email,'123456');
+ const inv=await fdb.collection('gps_invites').doc(c.username).get();
+ if(!inv.exists){await cred.user.delete().catch(()=>{});await fauth.signOut().catch(()=>{});
+  throw new Error('no-invite')}
+ const i=inv.data();
+ await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name||i.name||'',role:i.role,
+  franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,phone:'',joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',
+  assignedSiteIds:i.role==='cleaner'?(Array.isArray(i.assignedSiteIds)?i.assignedSiteIds:defaultAssigned(c.username)):null,
+  mustChangePassword:true,createdAt:Date.now()});
+ await fdb.collection('gps_invites').doc(c.username).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
+ return cred}
 function creds(){const username=cleanUser($('authuser').value);return{name:$('authname').value.trim(),username,email:userEmail(username),pass:$('authpass').value}}
 function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name first.');return false}
  if(!c.username||c.username.length<2){alert('Type a short username, e.g. amrit');return false}
@@ -595,28 +672,24 @@ function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name firs
 if(fauth){fauth.onAuthStateChanged(afterAuth);
  $('loginbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,false))return;
   try{authMsg('Logging in…');await fauth.signInWithEmailAndPassword(c.email,c.pass)}
-  catch(e){authMsg('Login failed: wrong username/password, or account not created yet.')}};
- $('ownerbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
+  catch(e){if(c.pass==='123456'){try{authMsg('First time: creating your account…');await firstTimeCreate(c)}
+    catch(e2){authMsg(e2.message==='no-invite'?'No invite found for username '+c.username+'. Ask Main owner/Franchise to invite this exact username first.':'Could not create first login: '+(e2.code||e2.message))}}
+   else authMsg('Login failed: wrong username/password. First time? Use password 123456.')}};
+ $('ownerbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;if(c.pass!=='123456')return alert('First time Main owner: use password 123456. App will ask you to make your own password next.');
   try{const meta=await fdb.collection('gps_meta').doc('bootstrap').get().catch(()=>null);
    if(meta&&meta.exists)return alert('Main owner already created. Log in, or ask owner to invite you.');
    authMsg('Creating Main owner…');
    const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
    await fdb.collection('gps_meta').doc('bootstrap').set({ownerUid:cred.user.uid,username:c.username,email:c.email,createdAt:Date.now()});
-   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',contractDetails:'',payDetails:'',createdAt:Date.now()});
-   authMsg('✅ Main owner created. Now add franchise and invite people below.');afterAuth(cred.user);
+   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',contractDetails:'',payDetails:'',assignedSiteIds:null,mustChangePassword:true,createdAt:Date.now()});
+   authMsg('✅ Main owner created. Now make your own password.');afterAuth(cred.user);
   }catch(e){authMsg('Could not create Main owner: '+(e.code||e.message)+'. If rules are not published yet, owner must publish Firestore rules first.')}};
- $('signupbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
-  try{authMsg('Creating your login…');
-   const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
-   const inv=await fdb.collection('gps_invites').doc(c.username).get();
-   if(!inv.exists){authMsg('Account created, but no invite found for username '+c.username+'. Ask Main owner/Franchise to invite this exact username.');return}
-   const i=inv.data();
-   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name||i.name||'',role:i.role,
-    franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,phone:'',joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',createdAt:Date.now()});
-   await fdb.collection('gps_invites').doc(c.username).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
-   authMsg('✅ Welcome, '+ROLE_LABEL[i.role]+'.');afterAuth(cred.user);
-  }catch(e){authMsg('Could not create login: '+(e.code||e.message))}};
+ $('signupbtn').onclick=async()=>{$('authpass').value='123456';$('loginbtn').click()};
  $('logoutbtn').onclick=()=>fauth.signOut();
+ $('changepassbtn').onclick=()=>showChangePass(false);
+ $('savepassbtn').onclick=saveNewPassword;
+ $('pfchangepass').onclick=()=>showChangePass(false);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
  $('addfrbtn').onclick=async()=>{const name=$('frname').value.trim();if(!name)return alert('Type franchise name.');
   try{await fdb.collection('gps_franchises').add({name,ownerUid:me.uid,ownerUsername:myProfile.username||showUser(me.email),ownerEmail:me.email,createdAt:Date.now()});
    $('frname').value='';dashMsg('✅ Franchise added: '+name);refreshDash()}catch(e){dashMsg('Could not add franchise: '+(e.code||e.message))}};
@@ -629,8 +702,8 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
   try{await fdb.collection('gps_invites').doc(username).set({username,email:userEmail(username),name,role,franchiseId,
     franchiseName:fr?fr.name:null,siteId:role==='siteowner'&&site?site.id:null,
     siteName:role==='siteowner'&&site?site.name:null,invitedBy:me.uid,invitedByUsername:myProfile.username||showUser(me.email),invitedByEmail:me.email,
-    status:'pending',createdAt:Date.now()});
-   dashMsg('✅ Invite saved for username '+username+' as '+ROLE_LABEL[role]+'. Tell them: open this page, type username '+username+', tap Create my login.');
+    assignedSiteIds:role==='cleaner'?defaultAssigned(username):null,status:'pending',createdAt:Date.now()});
+   dashMsg('✅ Invite saved for username '+username+' as '+ROLE_LABEL[role]+'. Tell them: open app, username '+username+', password 123456, tap Log in, then make own password.');
   }catch(e){dashMsg('Could not save invite: '+(e.code||e.message))}};
  $('seedsitesbtn').onclick=async()=>{let franchiseId=myProfile.franchiseId||($('invfranchise').value||null);
   let ok=0;for(const s of db.sites){try{await fdb.collection('gps_sites').doc((franchiseId||'main')+'_'+s.id).set(
