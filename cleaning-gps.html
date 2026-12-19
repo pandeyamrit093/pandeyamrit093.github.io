@@ -57,7 +57,26 @@ label{font-weight:700;display:block;margin-top:10px}
 <button id="addfrbtn" class="gold">Add franchise</button></div>
 <button id="seedsitesbtn" class="small">☁️ Save my site list online</button>
 <button id="syncallbtn" class="small">☁️ Sync my timesheet online now</button>
-<h2>People</h2><div id="peoplelist"></div>
+<h2 id="peoplehead">People</h2><div id="peoplelist"></div>
+<div id="profilepanel" style="display:none;border:3px solid #0a7a42;border-radius:16px;padding:14px;margin:12px 0;background:#f2fbf6">
+<h2 id="pftitle">Profile</h2><div id="pfsummary" class="mute"></div>
+<label>Full name</label><input id="pfname" placeholder="Full name">
+<label>Phone (optional)</label><input id="pfphone" inputmode="tel" placeholder="Phone number">
+<label>Joined company (date)</label><input id="pfjoined" type="date">
+<label>Contract details</label><textarea id="pfcontract" rows="3" placeholder="Contract details, e.g. part-time, sites, notice"></textarea>
+<label>Pay rate / pay details</label><input id="pfpay" placeholder="e.g. $24.95 per hour, paid fortnightly">
+<button id="pfsave" class="go">💾 Save profile</button>
+<div id="pfmsg" class="mute"></div>
+<h2>Timesheet summary</h2><div id="pftimes"></div>
+<button id="pfmessage" class="gold">💬 Message this person</button>
+<button id="pfclose" class="small">Close profile</button></div>
+<div id="msgpanel" style="display:none;border:3px solid #f4b400;border-radius:16px;padding:14px;margin:12px 0;background:#fffaf0">
+<h2 id="msgtitle">💬 Messages</h2>
+<label>Message to</label><select id="msgto"></select>
+<div id="msglist" style="max-height:420px;overflow:auto"></div>
+<label>Write message</label><textarea id="msgtext" rows="3" placeholder="Type message here"></textarea>
+<button id="msgsend" class="go">➤ Send message</button>
+<div id="msgstatus" class="mute"></div></div>
 <h2>Franchises</h2><div id="frlist"></div>
 <h2>Sites online</h2><div id="cloudsites"></div>
 <h2>Timesheets this week</h2><div id="cloudentries"></div>
@@ -323,7 +342,7 @@ render();startGPS();
 <script>
 'use strict';
 const FB_CONFIG={"apiKey": "AIzaSyDHafd9tVyZznvu84ekUlSW__wDnUxdKaU", "authDomain": "waikato-cleaning-app.firebaseapp.com", "projectId": "waikato-cleaning-app", "storageBucket": "waikato-cleaning-app.firebasestorage.app", "messagingSenderId": "16025373742", "appId": "1:16025373742:web:baeaf3e89784d59367e3bf"};
-let fdb=null,fauth=null,me=null,myProfile=null,franchises=[];
+let fdb=null,fauth=null,me=null,myProfile=null,franchises=[],peopleRows=[],cloudRows=[],msgRows=[],profileUid=null;
 const ROLE_LABEL={owner:'Main owner',franchise:'Franchise',cleaner:'Cleaner',siteowner:'Site owner'};
 function authMsg(t){$('authmsg').textContent=t||''}
 function dashMsg(t){$('dashmsg').textContent=t||''}
@@ -369,8 +388,10 @@ async function refreshDash(){if(!me||!myProfile)return;
  try{let q=fdb.collection('gps_users');
   if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
   if(myProfile.role==='siteowner'){$('peoplelist').innerHTML='<p class="mute">Site owner sees only his site times below.</p>'}
-  else{const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push(d.data()));
-   $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">${esc(u.username||showUser(u.email)||'')}${u.siteName?' · '+esc(u.siteName):''}</span></div>`).join(''):'<p class="mute">No people yet.</p>';}
+  else{const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push({uid:d.id,...d.data()}));peopleRows=rows;
+   $('peoplehead').textContent=myProfile.role==='franchise'?'👥 My cleaners & people':myProfile.role==='cleaner'?'👥 My franchise & owner':'👥 People';
+   $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">Username: ${esc(u.username||showUser(u.email)||'')}${u.phone?' · '+esc(u.phone):''}${u.joinedDate?' · Joined '+esc(u.joinedDate):''}${u.siteName?' · '+esc(u.siteName):''}</span><button class="small" data-person="${esc(u.uid)}">👤 View profile</button></div>`).join(''):'<p class="mute">No people yet.</p>';
+   document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openProfile(b.dataset.person));}
  }catch(e){$('peoplelist').innerHTML='<p class="mute">People list not available yet. Firestore rules may need publishing.</p>'}
  // Cloud sites
  try{let q=fdb.collection('gps_sites');
@@ -387,13 +408,71 @@ async function refreshDash(){if(!me||!myProfile)return;
   if(myProfile.role==='cleaner')q=q.where('cleanerId','==',me.uid);
   const s=await q.limit(500).get();let rows=[];s.forEach(d=>rows.push({id:d.id,...d.data()}));
   const mon=weekDates()[0].getTime(),sun=mon+7*864e5;
-  rows=rows.filter(e=>e.start>=mon&&e.start<sun).sort((a,b)=>a.start-b.start);
+  cloudRows=rows;rows=rows.filter(e=>e.start>=mon&&e.start<sun).sort((a,b)=>a.start-b.start);
   const tot=rows.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0);
   $('cloudentries').innerHTML=(rows.length?rows.map(e=>`<div class="site"><b>${esc((e.jobTypes&&e.jobTypes.length?e.jobTypes.join(' + '):e.siteName||e.name))}</b><br>
    <span class="mute">${esc(e.cleanerName||'')} · ${esc(e.date||'')} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'}${e.end?' · <b>'+fmtH((e.end-e.start)/36e5)+'</b>':''}${e.address?'<br>'+esc(e.address):''}</span></div>`).join('')
    :'<p class="mute">No online times this week yet.</p>')+`<p class="big">Week total online: ${fmtH(tot)}</p>`;
  }catch(e){$('cloudentries').innerHTML='<p class="mute">Online times not available yet. Firestore rules may need publishing.</p>'}
+ await loadMessages();
 }
+function franchiseName(id){const f=franchises.find(x=>x.id===id);return f?f.name:(id?'Franchise':'Main / no franchise')}
+function canEditWork(u){return myProfile&&(myProfile.role==='owner'||(myProfile.role==='franchise'&&u.role==='cleaner'&&u.franchiseId===myProfile.franchiseId))}
+function openProfile(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid===me.uid?{uid,...myProfile}:null);if(!u)return;
+ profileUid=uid;$('profilepanel').style.display='block';
+ $('pftitle').textContent='👤 '+(u.name||u.username||'Profile');
+ $('pfsummary').innerHTML='<b>'+esc(ROLE_LABEL[u.role]||u.role)+'</b> · Username: '+esc(u.username||showUser(u.email)||'')+'<br>Franchise: '+esc(franchiseName(u.franchiseId))+(u.siteName?'<br>Site: '+esc(u.siteName):'');
+ $('pfname').value=u.name||'';$('pfphone').value=u.phone||'';$('pfjoined').value=u.joinedDate||'';
+ $('pfcontract').value=u.contractDetails||'';$('pfpay').value=u.payDetails||'';
+ const mine=me&&uid===me.uid,work=canEditWork(u);
+ $('pfname').disabled=!mine&&!work;$('pfphone').disabled=!mine&&!work;
+ $('pfjoined').disabled=!work;$('pfcontract').disabled=!work;$('pfpay').disabled=!work;
+ $('pfsave').style.display=(mine||work)?'block':'none';
+ $('pfmsg').textContent=work?'You can edit joined date, contract and pay for this cleaner.':mine?'You can edit your name and phone. Joined/contract/pay are edited by Franchise/Owner.':'';
+ const rows=cloudRows.filter(e=>e.cleanerId===uid).sort((a,b)=>b.start-a.start);
+ const mon=weekDates()[0].getTime(),week=rows.filter(e=>e.start>=mon&&e.start<mon+7*864e5);
+ const tot=week.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0);
+ $('pftimes').innerHTML='<p class="big">This week: '+fmtH(tot)+'</p>'+(rows.length?rows.slice(0,20).map(e=>'<div class="site"><b>'+esc(e.siteName||e.name||'')+'</b><br><span class="mute">'+esc(e.date||'')+' · '+fmtT(e.start)+' → '+(e.end?fmtT(e.end):'working…')+(e.end?' · '+fmtH((e.end-e.start)/36e5):'')+'</span></div>').join(''):'<p class="mute">No online timesheet entries yet.</p>');
+ $('pfmessage').style.display=(mine||myProfile.role==='siteowner'||u.role==='siteowner')?'none':'block';
+ $('profilepanel').scrollIntoView({behavior:'smooth'});}
+async function saveProfile(){if(!profileUid)return;const u=peopleRows.find(x=>x.uid===profileUid)||myProfile;
+ const data={name:$('pfname').value.trim(),phone:$('pfphone').value.trim(),updatedAt:Date.now()};
+ if(canEditWork(u)){data.joinedDate=$('pfjoined').value||'';data.contractDetails=$('pfcontract').value.trim();data.payDetails=$('pfpay').value.trim();}
+ try{await fdb.collection('gps_users').doc(profileUid).update(data);
+  Object.assign(u,data);if(profileUid===me.uid)Object.assign(myProfile,data);
+  $('pfmsg').textContent='✅ Profile saved.';refreshDash();setTimeout(()=>openProfile(profileUid),300);
+ }catch(e){$('pfmsg').textContent='Could not save profile. Firestore rules may need publishing. ('+(e.code||e.message)+')'}}
+function msgContacts(){return peopleRows.filter(u=>u.uid!==me.uid&&u.role!=='siteowner'&&(
+ myProfile.role==='owner'||myProfile.role==='franchise'||
+ (myProfile.role==='cleaner'&&(u.role==='franchise'||u.role==='owner'))))}
+async function loadMessages(){if(!me||!myProfile||myProfile.role==='siteowner'){$('msgpanel').style.display='none';return}
+ $('msgpanel').style.display='block';
+ const contacts=msgContacts(),cur=$('msgto').value;
+ $('msgto').innerHTML=contacts.length?contacts.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.name||u.username)+' ('+esc(ROLE_LABEL[u.role]||u.role)+')</option>').join(''):'<option value="">No contact yet</option>';
+ if(cur&&contacts.some(u=>u.uid===cur))$('msgto').value=cur;
+ try{const s=await fdb.collection('gps_messages').where('participants','array-contains',me.uid).limit(300).get();
+  msgRows=[];s.forEach(d=>msgRows.push({id:d.id,...d.data()}));msgRows.sort((a,b)=>a.createdAt-b.createdAt);
+  const unread=msgRows.filter(m=>m.toUid===me.uid&&!m.read).length;
+  $('msgtitle').textContent='💬 Messages'+(unread?' ('+unread+' new)':'');
+  $('msgstatus').textContent='';
+ }catch(e){msgRows=JSON.parse(localStorage.getItem('gps-local-messages')||'[]');
+  $('msgstatus').textContent='Messages online not ready yet — Firestore rules may need publishing. Messages you send are saved on this phone for now.';}
+ renderMessages();}
+function renderMessages(){const to=$('msgto').value;
+ const rows=msgRows.filter(m=>(m.fromUid===me.uid&&m.toUid===to)||(m.fromUid===to&&m.toUid===me.uid));
+ $('msglist').innerHTML=rows.length?rows.map(m=>'<div class="site" style="'+(m.fromUid===me.uid?'text-align:right':'')+'"><span class="tag">'+esc(m.fromUid===me.uid?'You':(m.fromName||'Them'))+'</span><br><b>'+esc(m.text)+'</b><br><span class="mute">'+new Date(m.createdAt).toLocaleString()+'</span></div>').join(''):'<p class="mute">No messages yet. Write below.</p>';
+ $('msglist').scrollTop=$('msglist').scrollHeight;
+ rows.filter(m=>m.toUid===me.uid&&!m.read&&m.id).forEach(m=>{m.read=true;fdb.collection('gps_messages').doc(m.id).update({read:true}).catch(()=>{})});}
+async function sendMessage(){const to=$('msgto').value,text=$('msgtext').value.trim();
+ if(!to)return alert('Choose who to message first.');if(!text)return alert('Type a message first.');
+ const contact=peopleRows.find(u=>u.uid===to)||{};
+ const m={fromUid:me.uid,toUid:to,participants:[me.uid,to],franchiseId:myProfile.franchiseId||contact.franchiseId||null,
+  fromName:myProfile.name||myProfile.username,toName:contact.name||contact.username||'',text,createdAt:Date.now(),read:false};
+ try{const ref=await fdb.collection('gps_messages').add(m);msgRows.push({id:ref.id,...m});$('msgstatus').textContent='✅ Message sent.';}
+ catch(e){const local=JSON.parse(localStorage.getItem('gps-local-messages')||'[]');local.push(m);
+  localStorage.setItem('gps-local-messages',JSON.stringify(local));msgRows.push(m);
+  $('msgstatus').textContent='Saved on this phone. Online messaging needs Firestore rules published, then send again.';}
+ $('msgtext').value='';renderMessages();}
 async function afterAuth(user){me=user;myProfile=null;
  if(!user){$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
@@ -428,7 +507,7 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
    authMsg('Creating Main owner…');
    const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
    await fdb.collection('gps_meta').doc('bootstrap').set({ownerUid:cred.user.uid,username:c.username,email:c.email,createdAt:Date.now()});
-   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,createdAt:Date.now()});
+   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',contractDetails:'',payDetails:'',createdAt:Date.now()});
    authMsg('✅ Main owner created. Now add franchise and invite people below.');afterAuth(cred.user);
   }catch(e){authMsg('Could not create Main owner: '+(e.code||e.message)+'. If rules are not published yet, owner must publish Firestore rules first.')}};
  $('signupbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
@@ -438,7 +517,7 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
    if(!inv.exists){authMsg('Account created, but no invite found for username '+c.username+'. Ask Main owner/Franchise to invite this exact username.');return}
    const i=inv.data();
    await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name||i.name||'',role:i.role,
-    franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,createdAt:Date.now()});
+    franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,phone:'',joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',createdAt:Date.now()});
    await fdb.collection('gps_invites').doc(c.username).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
    authMsg('✅ Welcome, '+ROLE_LABEL[i.role]+'.');afterAuth(cred.user);
   }catch(e){authMsg('Could not create login: '+(e.code||e.message))}};
@@ -465,6 +544,11 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
   dashMsg('☁️ Saved '+ok+' sites online.');refreshDash()};
  $('syncallbtn').onclick=syncAll;
  $('refreshdash').onclick=refreshDash;
+ $('pfsave').onclick=saveProfile;
+ $('pfclose').onclick=()=>{$('profilepanel').style.display='none';profileUid=null};
+ $('pfmessage').onclick=()=>{if(profileUid){$('msgto').value=profileUid;renderMessages();$('msgpanel').scrollIntoView({behavior:'smooth'});$('msgtext').focus()}};
+ $('msgsend').onclick=sendMessage;
+ $('msgto').onchange=renderMessages;
 }
 </script>
 </body></html>
