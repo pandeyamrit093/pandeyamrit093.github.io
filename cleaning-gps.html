@@ -56,6 +56,7 @@ const SEED=[
 ['Argus Fire','11 Tasman Road, Avalon','Sat',2,-37.75507,175.23204,'approx'],
 ['Turn and Gymnastic Circle','Willoughby St / Richmond St, Hamilton','Sat',2,-37.77955,175.26931,'approx - street only'],
 ["The Bedroom Store (Victoria St, near new McDonald's)",'856 Victoria St, Hamilton','Fortnightly',null,-37.780468,175.277247,'approx'],
+['The Bedroom Store 2 (near Wintec)','Near Wintec, Hamilton - tap I am here to save exact location','Fortnightly',null,null,null,'not saved yet - manual start works'],
 ['Cutshop Waikato','47 Northway Street, Hamilton','Fortnightly',null,-37.75754,175.23903,'approx'],
 ['Dairy Goat Co-operative','18 Gallagher Dr, Melville, Hamilton','Casual',8,-37.81050,175.26792,'approx']
 ].map((s,i)=>({id:'s'+i,name:s[0],address:s[1],days:s[2],hours:s[3],lat:s[4],lon:s[5],conf:s[6]}));
@@ -78,6 +79,19 @@ if(!Array.isArray(db.entries))db.entries=[];
    if(open.length>1){const drop=new Set(open.slice(1).map(e=>e.id));db.entries=db.entries.filter(e=>!drop.has(e.id));}
    db.sites=db.sites.filter(s=>!dupIds.has(s.id));}
   db.entries.forEach(e=>{if(e.siteId===keep.id)e.name=NEW});}
+ save();})();
+// Migration: second Bedroom Store near Wintec (no coords until Amrit saves location there).
+(function(){const NEW='The Bedroom Store 2 (near Wintec)';
+ const isBed2=s=>s&&(/bedroom store 2/i.test(String(s.name||''))||(/bedroom store/i.test(String(s.name||''))&&/wintec/i.test(String(s.name||'')+' '+String(s.address||''))));
+ const matches=db.sites.filter(isBed2);
+ if(!matches.length){db.sites.push({id:'bedroom2-wintec',name:NEW,address:'Near Wintec, Hamilton - tap I am here to save exact location',days:'Fortnightly',hours:null,lat:null,lon:null,conf:'not saved yet - manual start works'});}
+ else{const keep=matches[0];keep.name=NEW;keep.days='Fortnightly';
+  if(keep.lat==null){keep.address='Near Wintec, Hamilton - tap I am here to save exact location';keep.conf='not saved yet - manual start works';}
+  const dupIds=new Set(matches.slice(1).map(s=>s.id));
+  if(dupIds.size){db.entries.forEach(e=>{if(dupIds.has(e.siteId)){e.siteId=keep.id;e.name=NEW}});
+   const open=db.entries.filter(e=>e.siteId===keep.id&&!e.end).sort((a,b)=>a.start-b.start);
+   if(open.length>1){const drop=new Set(open.slice(1).map(e=>e.id));db.entries=db.entries.filter(e=>!drop.has(e.id));}
+   db.sites=db.sites.filter(s=>!dupIds.has(s.id));}}
  save();})();
 function save(){localStorage.setItem(K,JSON.stringify(db))}
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
