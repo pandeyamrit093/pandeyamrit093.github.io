@@ -20,6 +20,56 @@ label{font-weight:700;display:block;margin-top:10px}
 #issuepanel{border:3px solid #b42318;border-radius:16px;padding:14px;margin-top:12px;background:#fff5f5}
 .issuephoto{width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:8px 0;background:#eee}
 #oneoffpanel{border:3px solid #0a7a42;border-radius:16px;padding:14px;margin-top:12px;background:#f2fbf6}
+
+/* gps12 clean professional redesign */
+:root{--g12bg:#0b2e35;--g12teal:#0a7a42;--g12gold:#f4b400;--g12ink:#123;--g12mut:#456}
+body{background:linear-gradient(180deg,#0b2e35,#0e3d47 220px,#eef4f2 221px);color:#fff}
+main{max-width:980px;margin:0 auto;padding:14px 14px 110px}
+.card{border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #0002}
+#g12header{display:flex;align-items:center;gap:12px;padding:6px 2px 2px;color:#fff}
+#g12logo{width:54px;height:54px;flex:0 0 54px;border-radius:16px;background:var(--g12gold);display:flex;align-items:center;justify-content:center;font-size:30px}
+#g12header h1{font-size:25px;margin:0;line-height:1.15}
+#g12role{font-size:16px;opacity:.92}
+#g12ver{margin-left:auto;background:#ffffff2b;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700}
+.g12tab{display:none}.g12tab.on{display:block}
+.g12tab>h2.g12tabtitle{color:var(--g12ink);margin:18px 2px 4px}
+#g12nav{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid #cfdad6;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0002}
+#g12nav button{flex:1;width:auto;min-height:58px;margin:0 2px;border:0;background:transparent;color:#345;font-size:15px;border-radius:14px;padding:4px 2px}
+#g12nav button .g12ic{display:block;font-size:23px;line-height:1.1}
+#g12nav button.on{background:#e3f2ea;color:var(--g12teal)}
+.g12routeitem{border:1px solid #d7e2dd;border-radius:14px;padding:12px;margin:10px 0;background:#fbfdfc}
+.g12routeitem.working{border-color:var(--g12teal);background:#effaf3}
+.g12routeitem.done{opacity:.75}
+.g12pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;background:#e8f3ee;color:#075c31}
+.g12pill.working{background:var(--g12teal);color:#fff}.g12pill.done{background:#dfe7e3;color:#345}
+.g12btnrow{display:flex;gap:8px;flex-wrap:wrap}.g12btnrow>*{flex:1 1 140px}
+a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:#eef6f3;border:2px solid #789;color:var(--g12ink);font-weight:700;text-decoration:none;padding:10px;margin:5px 0;font-size:17px}
+.g12paygrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g12paybox{background:#f2f8f5;border-radius:14px;padding:10px;text-align:center}
+.g12paybox b{display:block;font-size:21px}
+.g12check{display:flex;gap:12px;align-items:center;border-top:1px solid #dde6e1;padding:10px 0;font-weight:600}
+.g12check input{width:34px;height:34px;min-height:34px;flex:0 0 34px}
+.g12cleanerpick{display:flex;gap:10px;align-items:center;font-weight:500;border-top:1px solid #e3ebe7;padding:8px 0}
+.g12cleanerpick input{width:32px;height:32px;min-height:32px;flex:0 0 32px}
+.g12days{display:flex;flex-wrap:wrap;gap:6px}.g12days label{flex:1 1 30%;font-weight:600}
+.g12days input{width:26px;height:26px;min-height:26px;vertical-align:middle}
+#popup{top:12px}
+@media(min-width:900px){
+ body{background:linear-gradient(180deg,#0b2e35,#0e3d47 190px,#eef4f2 191px)}
+ main{margin-left:230px;max-width:1020px;padding:22px 28px 60px}
+ #g12nav{top:0;bottom:0;right:auto;width:210px;flex-direction:column;justify-content:flex-start;gap:8px;padding:90px 14px 14px;border-top:0;border-right:1px solid #cfdad6}
+ #g12nav button{flex:0 0 auto;text-align:left;font-size:18px;min-height:60px;padding:8px 14px}
+ #g12nav button .g12ic{display:inline-block;margin-right:10px}
+ .g12paygrid{gap:14px}
+}
+@media(max-width:520px){.g12paygrid{grid-template-columns:1fr 1fr 1fr;gap:6px}.g12paybox b{font-size:18px}#g12header h1{font-size:22px}}
+#g12lang{width:auto;min-height:44px;font-size:16px;padding:6px;border-radius:999px}
+#g12latebanner{display:none;background:#b42318;color:#fff;border-radius:16px;padding:16px;margin:14px 0;font-weight:800;font-size:19px}
+.g12access{background:#fff8e1;border:1px solid #f4b400;border-radius:12px;padding:10px;margin-top:8px}
+.g12rosterday{border-top:1px solid #dde6e1;padding:10px 0}
+#g12report{display:none}
+@media print{body>*{display:none!important}#g12report{display:block!important;color:#000;background:#fff;padding:20px;font-family:Arial,sans-serif}
+#g12report table{width:100%;border-collapse:collapse}#g12report td,#g12report th{border:1px solid #999;padding:6px;text-align:left}}
 </style></head><body><main>
 <h1>🧹 Cleaning GPS Timesheet</h1>
 <p><b>GPS starts automatically.</b> Just open app at site — time starts by itself. Leave site — time finishes by itself. No Start tap needed.</p>
@@ -723,5 +773,708 @@ $('issuecancel').onclick=()=>{$('issuepanel').style.display='none'};
 $('issuephoto').onchange=onIssuePhoto;
 $('issuesend').onclick=sendIssue;
 loadIssues();
+</script>
+<script>
+/* gps12: tabs, today's route, checklist, pay calculator, live sync, add-site workflow.
+   Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
+'use strict';
+(function(){
+const G12_VER='gps12';
+let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
+const g12SiteSig={},g12NotifyAt={},g12First={};
+const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
+function el(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
+function role(){return myProfile?myProfile.role:null}
+function isBoss(){return role()==='owner'||role()==='franchise'}
+
+/* ---------- build header, nav, tab wrappers, new cards ---------- */
+const main=document.querySelector('main');
+const oldH1=main.querySelector('h1'),oldIntro=oldH1?oldH1.nextElementSibling:null;
+const header=el('<div id="g12header"><div id="g12logo">🧹</div><div><h1>Waikato Cleaning</h1><div id="g12role">Cleaning GPS Timesheet</div></div><select id="g12lang" aria-label="Language"><option value="en">English</option><option value="ne">नेपाली</option><option value="hi">हिन्दी</option><option value="tl">Tagalog</option></select><span id="g12ver">'+G12_VER+'</span></div>');
+main.insertBefore(header,main.firstChild);
+if(oldH1)oldH1.style.display='none';
+if(oldIntro&&oldIntro.tagName==='P')oldIntro.style.display='none';
+const nav=el('<nav id="g12nav" aria-label="Main">'
+ +[['home','🏠','Home'],['sites','📍','Sites'],['messages','💬','Messages'],['profile','👤','Profile'],['more','☰','More']]
+ .map(x=>'<button type="button" data-g12nav="'+x[0]+'"><span class="g12ic">'+x[1]+'</span><span data-g12label="'+x[0]+'" data-i18n="'+x[0]+'">'+x[2]+'</span></button>').join('')+'</nav>');
+document.body.appendChild(nav);
+const wraps={};
+['home','sites','messages','profile','more'].forEach(t=>{const s=document.createElement('section');s.className='g12tab';s.id='g12tab-'+t;main.appendChild(s);wraps[t]=s});
+const titles={sites:'📍 Sites',messages:'💬 Messages',profile:'👤 Profile / Account',more:'☰ More'};
+Object.keys(titles).forEach(t=>wraps[t].appendChild(el('<h2 class="g12tabtitle">'+titles[t]+'</h2>')));
+function move(node,tab){if(node)wraps[tab].appendChild(node)}
+/* Home: greeting/status, route, pay, quick buttons (new cards) + GPS banner */
+move($('gpsbanner'),'home');
+const homeCard=el('<div class="card" id="g12homecard"><h2 id="g12greet">👋 Hello</h2><div id="g12status" class="big">Checking…</div><p id="g12near" class="mute"></p>'
+ +'<p class="big" id="g12todaytotal"></p>'
+ +'<div class="g12btnrow"><button id="g12quickoneoff" class="go" data-i18n="oneoff">🧹 One-off job</button><button id="g12quickreport" class="stop" data-i18n="report">📷 Report problem</button></div></div>');
+wraps.home.appendChild(homeCard);
+const routeCard=el('<div class="card" id="g12routecard"><h2 data-i18n="route">🗺️ Today\'s route</h2><div id="g12route"></div></div>');
+const lateBanner=el('<div id="g12latebanner" role="alert"></div>');wraps.home.appendChild(lateBanner);
+wraps.home.appendChild(routeCard);
+const payCard=el('<div class="card" id="g12paycard"><h2 data-i18n="pay">💰 Pay calculator</h2>'
+ +'<label>Pay rate ($ per hour)</label><input id="g12rate" inputmode="decimal" placeholder="24.95">'
+ +'<div class="g12paygrid" style="margin-top:12px">'
+ +'<div class="g12paybox">Today<b id="g12paytoday">—</b><span class="mute" id="g12paytodayh"></span></div>'
+ +'<div class="g12paybox">This week<b id="g12payweek">—</b><span class="mute" id="g12payweekh"></span></div>'
+ +'<div class="g12paybox">Fortnight (14 days)<b id="g12payfort">—</b><span class="mute" id="g12payforth"></span></div></div>'
+ +'<p class="mute">Gross estimate, before tax. Working time counted up to now.</p>'
+ +'<button id="g12copyPay" class="gold">📋 Copy pay summary</button><div id="g12paymsg" class="mute"></div></div>');
+wraps.home.appendChild(payCard);
+/* Sites: cloud sites (from dashboard) + checklist + my sites */
+move($('tab-sites'),'sites');
+const checkCard=el('<div class="card" id="g12checkcard" style="display:none"><h2 id="g12checktitle">✅ Checklist</h2><div id="g12checklist"></div>'
+ +'<label>Add your own task</label><div class="row"><input id="g12customtask" placeholder="e.g. Clean windows"><button id="g12addtask" class="small go" style="flex:0 0 110px">Add</button></div>'
+ +'<label>Before photo (optional)</label><input id="g12beforphoto" type="file" accept="image/*" capture="environment">'
+ +'<img id="g12beforepreview" class="issuephoto" alt="Before photo" style="display:none">'
+ +'<label>Finished / after photo (optional)</label><input id="g12checkphoto" type="file" accept="image/*" capture="environment">'
+ +'<img id="g12checkpreview" class="issuephoto" alt="Finished photo" style="display:none"><div id="g12checkstatus" class="mute"></div>'
+ +'<button id="g12checkclose" class="small">Close checklist</button></div>');
+wraps.sites.appendChild(checkCard);
+const rosterCard=el('<div class="card" id="g12rostercard"><h2 data-i18n="roster">📅 Week roster</h2><div id="g12roster"></div></div>');
+wraps.sites.appendChild(rosterCard);
+move(cardOf('sites'),'sites');
+/* Messages: message panel (from dashboard) + logged-out note */
+const msgNote=el('<div class="card" id="g12msgnote"><p class="mute">Log in on the Profile tab to see and send messages.</p></div>');
+wraps.messages.appendChild(msgNote);
+move($('msgpanel'),'messages');
+/* Profile: account/login + people + profile panel */
+move($('accountcard'),'profile');
+move($('tab-cleaners'),'profile');
+move($('profilepanel'),'profile');
+/* More: dashboard remainder + advanced cleaner cards */
+const warnCards=[...document.querySelectorAll('main > .card.warn')];
+warnCards.forEach(c=>move(c,'more'));
+move($('dashcard'),'more');
+const frCard=el('<div class="card" id="g12frcard" style="display:none"><h2>🏢 Franchises overview</h2>'
+ +'<label>Search franchise</label><input id="g12frsearch" placeholder="Type franchise name">'
+ +'<div id="g12frlist"></div><div id="g12frdetail"></div></div>');
+wraps.more.insertBefore(frCard,$('dashcard'));
+const reportCard=el('<div class="card" id="g12reportcard"><h2 data-i18n="monthly">🖨️ Monthly report</h2>'
+ +'<label>Month</label><input id="g12reportmonth" type="month">'
+ +'<button id="g12printreport" class="gold">🖨️ Print / save PDF report</button>'
+ +'<p class="mute">Opens print screen — choose Save as PDF there.</p></div>');
+wraps.more.appendChild(reportCard);
+move(cardOf('oneoff'),'more');move(cardOf('reportbtn'),'more');move(cardOf('status'),'more');
+move(cardOf('today'),'more');move(cardOf('week'),'more');move(cardOf('msite'),'more');move(cardOf('entries'),'more');
+/* Wrap local Add-site form so it can be hidden for cleaners */
+(function(){const addBtn=$('addsite');if(!addBtn)return;const card=addBtn.closest('.card');
+ const h2=[...card.querySelectorAll('h2')].find(h=>/add site/i.test(h.textContent));
+ const box=document.createElement('div');box.id='g12localsite';
+ if(h2)card.insertBefore(box,h2);
+ if(h2)box.appendChild(h2);
+ ['newname','newaddr','newhours'].forEach(id=>{const inp=$(id),lab=inp.previousElementSibling;
+  if(lab&&lab.tagName==='LABEL')box.appendChild(lab);box.appendChild(inp)});
+ box.appendChild(addBtn);
+ const note=el('<p class="mute" id="g12localsitenote">Regular sites are added by Main owner / Franchise. Cleaners: use One-off job, or “I am here” at your assigned site to save its location.</p>');
+ card.appendChild(note);})();
+
+/* ---------- add-site form inside dashboard (owner/franchise) ---------- */
+const DAYNAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const addForm=el('<div id="g12addsitebox" style="display:none;border:3px solid #0a7a42;border-radius:16px;padding:14px;margin:12px 0;background:#f2fbf6">'
+ +'<h2 id="g12addtitle">📍 Add new site</h2><p class="mute">Main owner / Franchise only. Assigned cleaners get the site straight away, plus a message if Notify is ticked.</p>'
+ +'<label>Site name</label><input id="g12sitename" placeholder="e.g. New Cafe">'
+ +'<label>Address</label><input id="g12siteaddr" placeholder="Street address, Hamilton">'
+ +'<label>Days</label><div class="g12days" id="g12sitedayschecks">'+DAYNAMES.concat(['Fortnightly']).map(d=>'<label><input type="checkbox" data-g12day="'+d+'"> '+d+'</label>').join('')+'</div>'
+ +'<input id="g12sitedays" placeholder="e.g. Mon Wed Fri">'
+ +'<label>Hours each visit</label><input id="g12sitehours" inputmode="decimal" placeholder="e.g. 2">'
+ +'<label>Contract details</label><textarea id="g12sitecontract" rows="2" placeholder="Contract details, keys/alarm, what to clean"></textarea>'
+ +'<label>Start date</label><input id="g12sitestart" type="date">'
+ +'<label>Usual start time (for late alert)</label><input id="g12sitestarttime" type="time">'
+ +'<label>Entry notes (how to get in)</label><textarea id="g12siteentry" rows="2" placeholder="e.g. Side door, sign in book at desk"></textarea>'
+ +'<label>Key location</label><input id="g12sitekey" placeholder="e.g. Lockbox by back door">'
+ +'<label>Alarm code</label><input id="g12sitealarm" placeholder="Alarm code (assigned cleaner only)">'
+ +'<div id="g12sitefrwrap"><label>Franchise</label><select id="g12sitefranchise"></select></div>'
+ +'<h2>👥 Assign cleaners</h2><div id="g12sitecleaners"><p class="mute">Loading people…</p></div>'
+ +'<label class="g12cleanerpick"><input type="checkbox" id="g12sitenotify" checked> Notify assigned cleaners (message + pop-up)</label>'
+ +'<button id="g12sitesave" class="go" style="font-size:20px">💾 Save site</button>'
+ +'<button id="g12sitecancel" class="small" style="display:none">Cancel editing</button>'
+ +'<div id="g12sitemsg" class="mute"></div></div>');
+(function(){const dash=$('dashcard'),tabs=$('dashtabs');if(dash&&tabs)dash.insertBefore(addForm,tabs.nextSibling);else if(dash)dash.appendChild(addForm)})();
+document.querySelectorAll('[data-g12day]').forEach(c=>c.onchange=()=>{
+ const picked=[...document.querySelectorAll('[data-g12day]:checked')].map(x=>x.dataset.g12day);
+ $('g12sitedays').value=picked.join(' ')});
+
+/* ---------- tab switching ---------- */
+function showG12Tab(t){g12Tab=t;Object.keys(wraps).forEach(k=>wraps[k].classList.toggle('on',k===t));
+ document.querySelectorAll('[data-g12nav]').forEach(b=>b.classList.toggle('on',b.dataset.g12nav===t));
+ window.scrollTo({top:0,behavior:'smooth'});g12Render()}
+window.g12ShowTab=showG12Tab;
+document.querySelectorAll('[data-g12nav]').forEach(b=>b.onclick=()=>showG12Tab(b.dataset.g12nav));
+$('g12quickoneoff').onclick=()=>{showG12Tab('more');setTimeout(()=>$('oneoff').click(),60)};
+$('g12quickreport').onclick=()=>{showG12Tab('more');setTimeout(()=>$('reportbtn').click(),60)};
+/* dashboard inner tabs now jump to the matching main tab */
+const _showTab=showTab;
+showTab=function(t){const map={sites:'sites',cleaners:'profile',messages:'messages',problems:'more',all:'more'};
+ showG12Tab(map[t]||'more');if(t==='problems'||t==='all')try{_showTab(t)}catch(e){}};
+const _openProfile=openProfile;
+openProfile=function(uid){showG12Tab('profile');_openProfile(uid)};
+const _openSiteDetail=openSiteDetail;
+openSiteDetail=function(id){showG12Tab('sites');_openSiteDetail(id);g12SiteDetailButtons(id)};
+const pfMsg=$('pfmessage');if(pfMsg)pfMsg.addEventListener('click',()=>setTimeout(()=>showG12Tab('messages'),30));
+
+/* ---------- route ---------- */
+function siteDueToday(s){const days=String(s.days||'');if(/fortnightly/i.test(days))return true;
+ const today=DAYNAMES[(new Date().getDay()+6)%7];
+ if(/mon\s*-\s*fri/i.test(days))return ['Mon','Tue','Wed','Thu','Fri'].includes(today);
+ if(/mon\s*-\s*sat/i.test(days))return today!=='Sun';
+ return new RegExp('\\b'+today+'\\b','i').test(days)}
+function routeStatus(s){const todays=db.entries.filter(e=>e.siteId===s.id&&e.date===todayStr());
+ if(todays.some(e=>!e.end))return{key:'working',label:'▶ Working'};
+ if(todays.some(e=>e.end))return{key:'done',label:'✅ Done'};return{key:'next',label:'Next'}}
+function mapsLink(s){const dest=(s.lat!=null&&s.lon!=null)?(s.lat+','+s.lon):((s.address||s.name)+', New Zealand');
+ return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)}
+function renderRoute(){const box=$('g12route');if(!box)return;
+ const due=visibleSites().filter(siteDueToday);
+ if(!due.length){box.innerHTML='<p class="mute">No regular sites due today ('+new Date().toLocaleDateString([],{weekday:'long'})+'). Fortnightly sites always show here.</p>';return}
+ let nextUsed=false;
+ box.innerHTML=due.map(s=>{let st=routeStatus(s);
+  if(st.key==='next'){if(nextUsed)st={key:'todo',label:'To do'};else nextUsed=true}
+  let distTxt='';if(lastPos&&s.lat!=null){const d=dist(s.lat,s.lon,lastPos.latitude,lastPos.longitude);
+   distTxt=' · '+(d<1000?Math.round(d)+' m away':(d/1000).toFixed(1)+' km away')}
+  const open=openEntry(s.id);
+  return '<div class="g12routeitem '+st.key+'"><b>'+esc(s.name)+'</b> <span class="g12pill '+st.key+'">'+st.label+'</span><br>'
+   +'<span class="mute">'+esc(s.address||'')+' · '+esc(s.days||'')+(s.hours?' · '+s.hours+' h':'')+distTxt
+   +(open?'<br>Started '+fmtT(open.start):'')+'</span>'
+   +'<div class="g12btnrow"><a class="g12map" target="_blank" rel="noopener" href="'+mapsLink(s)+'">🧭 Directions</a>'
+   +'<button class="small" data-g12check="'+esc(s.id)+'">✅ Checklist</button></div>'
+   +'<div data-g12access="'+esc(s.id)+'"></div>'
+   +'<button class="small" data-g12swap="'+esc(s.id)+'">🔄 Swap shift request</button></div>'}).join('');
+ due.forEach(s=>loadSiteAccess(s.id))}
+
+/* ---------- pay ---------- */
+function payRate(){const input=parseFloat(($('g12rate')||{}).value);
+ if(g12RateEdited&&input>0)return input;
+ const fromProfile=myProfile&&myProfile.payDetails?parseFloat(String(myProfile.payDetails).replace(/,/g,'').match(/\$?\s*(\d+(?:\.\d+)?)/)?.[1]):NaN;
+ if(fromProfile>0)return fromProfile;
+ const saved=parseFloat(localStorage.getItem('gps12-rate')||'');if(saved>0)return saved;
+ return 24.95}
+function hoursBetween(fromMs,toMs){return db.entries.reduce((a,e)=>{
+ const end=e.end||Date.now();if(e.start>=fromMs&&e.start<toMs)return a+Math.max(0,(end-e.start)/36e5);return a},0)}
+function payData(){const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ const mon=weekDates()[0].getTime(),rate=payRate();
+ const today=hoursBetween(mid,mid+864e5),week=hoursBetween(mon,mon+7*864e5),fort=hoursBetween(mid-13*864e5,mid+864e5);
+ return{rate,today,week,fort}}
+const money=n=>'$'+n.toFixed(2);
+function renderPay(){const p=payData(),rateEl=$('g12rate');
+ if(rateEl&&document.activeElement!==rateEl&&!g12RateEdited)rateEl.value=p.rate;
+ $('g12paytoday').textContent=money(p.today*p.rate);$('g12paytodayh').textContent=fmtH(p.today)+' × $'+p.rate;
+ $('g12payweek').textContent=money(p.week*p.rate);$('g12payweekh').textContent=fmtH(p.week)+' × $'+p.rate;
+ $('g12payfort').textContent=money(p.fort*p.rate);$('g12payforth').textContent=fmtH(p.fort)+' × $'+p.rate;
+ return p}
+$('g12rate').addEventListener('input',()=>{g12RateEdited=true;const v=parseFloat($('g12rate').value);
+ if(v>0)localStorage.setItem('gps12-rate',String(v));renderPay()});
+$('g12copyPay').onclick=async()=>{const p=payData();
+ const txt='Cleaning pay summary (gross, before tax)\nRate: $'+p.rate+'/hour\nToday: '+fmtH(p.today)+' = '+money(p.today*p.rate)
+  +'\nThis week: '+fmtH(p.week)+' = '+money(p.week*p.rate)+'\nFortnight (last 14 days): '+fmtH(p.fort)+' = '+money(p.fort*p.rate);
+ try{await navigator.clipboard.writeText(txt);$('g12paymsg').textContent='✅ Pay summary copied.';popup('📋 Pay summary copied')}
+ catch(e){prompt('Copy your pay summary:',txt)}};
+
+/* ---------- home greeting / status ---------- */
+function renderHome(){const name=myProfile?(myProfile.name||myProfile.username):'';
+ const h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ $('g12greet').textContent='👋 '+greet+(name?', '+name:'');
+ $('g12role').textContent=myProfile?((ROLE_LABEL[myProfile.role]||myProfile.role)+' · '+(myProfile.name||myProfile.username||'')):'Cleaning GPS Timesheet · not logged in';
+ const lbl=document.querySelector('[data-g12label="profile"]');if(lbl)lbl.textContent=t(myProfile?'profile':'login');
+ const open=db.entries.find(e=>!e.end);
+ if(open){const mins=Math.max(0,Math.round((Date.now()-open.start)/60000));
+  $('g12status').textContent='▶ Working: '+displayName(open);
+  $('g12near').textContent='Started '+fmtT(open.start)+' · '+Math.floor(mins/60)+'h '+(mins%60)+'m so far. Leave the site and time finishes by itself.'}
+ else{$('g12status').textContent=$('status')?$('status').textContent:'GPS starting…';
+  $('g12near').textContent=$('near')?$('near').textContent:''}
+ $('g12todaytotal').textContent='Today total: '+fmtH(dayTotal())+(open?' + working now':'')}
+
+/* ---------- checklist ---------- */
+const CHECK_DEFAULT=['Toilets','Kitchen','Floors — vacuum','Floors — mop','Rubbish','Glass / doors','Restock supplies'];
+function checkStore(){try{return JSON.parse(localStorage.getItem('gps12-checklists')||'{}')}catch(e){return{}}}
+function checkSaveAll(all){try{localStorage.setItem('gps12-checklists',JSON.stringify(all))}catch(e){}}
+function checkKey(siteId){return todayStr()+'|'+siteId}
+function checkGet(siteId){const all=checkStore();return all[checkKey(siteId)]||{items:{},custom:[],photo:'',updatedAt:0}}
+function checkPut(siteId,data){const all=checkStore();data.updatedAt=Date.now();all[checkKey(siteId)]=data;checkSaveAll(all);syncChecklist(siteId,data)}
+async function syncChecklist(siteId,data){if(!fdb||!me||!myProfile||role()==='siteowner')return;
+ const site=db.sites.find(s=>s.id===siteId)||{};
+ try{await fdb.collection('gps_checklists').doc((me.uid+'_'+todayStr()+'_'+siteId).replace(/[^A-Za-z0-9_-]/g,'_')).set({
+  cleanerId:me.uid,cleanerName:myProfile.name||myProfile.username||'',franchiseId:myProfile.franchiseId||site.franchiseId||null,
+  siteId,siteName:site.name||'',date:todayStr(),items:data.items||{},custom:data.custom||[],photo:data.photo||'',beforePhoto:data.beforePhoto||'',updatedAt:Date.now()},{merge:true});
+  $('g12checkstatus').textContent='✅ Checklist saved + synced online.'}
+ catch(e){$('g12checkstatus').textContent='✅ Saved on this phone. Online sync needs Firestore rules published (gps_checklists).'}}
+async function loadCloudChecklist(siteId){if(!fdb||!me||!myProfile)return;
+ try{const d=await fdb.collection('gps_checklists').doc((me.uid+'_'+todayStr()+'_'+siteId).replace(/[^A-Za-z0-9_-]/g,'_')).get();
+  if(d.exists){const c=d.data(),local=checkGet(siteId);
+   if((c.updatedAt||0)>(local.updatedAt||0)){const all=checkStore();
+    all[checkKey(siteId)]={items:c.items||{},custom:c.custom||[],photo:c.photo||'',beforePhoto:c.beforePhoto||'',updatedAt:c.updatedAt};checkSaveAll(all);
+    if(g12CheckSite===siteId)renderChecklist()}}}catch(e){}}
+function renderChecklist(){const site=db.sites.find(s=>s.id===g12CheckSite);if(!site)return;
+ const data=checkGet(site.id),labels=CHECK_DEFAULT.concat(data.custom||[]);
+ $('g12checktitle').textContent='✅ Checklist — '+site.name+' ('+todayStr()+')';
+ const done=labels.filter(l=>data.items[l]).length;
+ $('g12checklist').innerHTML='<p class="mute">'+done+' of '+labels.length+' done. Ticks save automatically.</p>'
+  +labels.map(l=>'<label class="g12check"><input type="checkbox" data-g12task="'+esc(l)+'" '+(data.items[l]?'checked':'')+'> '+esc(l)+'</label>').join('');
+ document.querySelectorAll('[data-g12task]').forEach(c=>c.onchange=()=>{const d=checkGet(site.id);
+  d.items[c.dataset.g12task]=c.checked;checkPut(site.id,d);renderChecklist()});
+ const img=$('g12checkpreview');
+ if(data.photo){img.src=data.photo;img.style.display='block'}else img.style.display='none';
+ const bimg=$('g12beforepreview');
+ if(bimg){if(data.beforePhoto){bimg.src=data.beforePhoto;bimg.style.display='block'}else bimg.style.display='none'}}
+function openChecklist(siteId){g12CheckSite=siteId;showG12Tab('sites');
+ $('g12checkcard').style.display='block';renderChecklist();loadCloudChecklist(siteId);
+ setTimeout(()=>$('g12checkcard').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+$('g12checkclose').onclick=()=>{$('g12checkcard').style.display='none'};
+$('g12addtask').onclick=()=>{if(!g12CheckSite)return;const v=$('g12customtask').value.trim();if(!v)return;
+ const d=checkGet(g12CheckSite);d.custom=d.custom||[];if(!d.custom.includes(v))d.custom.push(v);
+ $('g12customtask').value='';checkPut(g12CheckSite,d);renderChecklist()};
+$('g12checkphoto').onchange=async()=>{const f=$('g12checkphoto').files[0];if(!f||!g12CheckSite)return;
+ $('g12checkstatus').textContent='Making photo smaller (under 300 KB)…';
+ try{let photo=await compressPhoto(f); /* compressPhoto targets <=400k chars ≈ 300 KB */
+  const d=checkGet(g12CheckSite);d.photo=photo;checkPut(g12CheckSite,d);renderChecklist();
+  $('g12checkstatus').textContent='✅ Finished photo saved ('+Math.round(photo.length*3/4096)+' KB).'}
+ catch(e){$('g12checkstatus').textContent='Could not read that photo. Try another photo.'}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g12check]');if(b)openChecklist(b.dataset.g12check)});
+
+/* ---------- sites list extras + role gating ---------- */
+function decorateSites(){document.querySelectorAll('#sites .site').forEach((div,i)=>{
+ const s=visibleSites()[i];if(!s||div.querySelector('[data-g12check]'))return;
+ const b=document.createElement('button');b.className='small';b.dataset.g12check=s.id;b.textContent='✅ Checklist';div.appendChild(b);
+ const a=document.createElement('a');a.className='g12map';a.target='_blank';a.rel='noopener';a.href=mapsLink(s);a.textContent='🧭 Directions';div.appendChild(a)})}
+function renderCloudSites(){const box=$('cloudsites');if(!box||!myProfile)return;
+ let list;
+ if(isBoss())list=db.sites.map(x=>({...x,siteId:x.id}));
+ else if(role()==='siteowner')list=cloudSiteRows.filter(x=>(x.siteId||x.id)===myProfile.siteId);
+ else list=visibleSites().map(x=>({...x,siteId:x.id}));
+ box.innerHTML=list.length?list.map(x=>'<div class="site"><b>'+esc(x.name)+'</b><br><span class="mute">'
+  +esc(x.address||'')+' · '+esc(x.days||'')+(x.hours?' · '+x.hours+' h':'')+(x.startDate?' · starts '+esc(x.startDate):'')+'</span>'
+  +'<button class="small" data-site="'+esc(x.siteId||x.id||'')+'">📍 Open site</button>'
+  +'<button class="small" data-g12check="'+esc(x.siteId||x.id||'')+'">✅ Checklist</button>'
+  +(isBoss()?'<div class="row"><button class="small" data-g12editsite="'+esc(x.siteId||x.id||'')+'">✏️ Edit site</button>'
+   +'<button class="small stop" data-g12delsite="'+esc(x.siteId||x.id||'')+'">🗑 Delete site</button></div>':'')
+  +'</div>').join(''):'<p class="mute">No sites yet.</p>';
+ box.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>openSiteDetail(b.dataset.site));
+ box.querySelectorAll('[data-g12editsite]').forEach(b=>b.onclick=()=>editSite(b.dataset.g12editsite));
+ box.querySelectorAll('[data-g12delsite]').forEach(b=>b.onclick=()=>deleteSite(b.dataset.g12delsite))}
+function g12SiteDetailButtons(siteId){const d=$('sitedetail');if(!d||d.querySelector('[data-g12check]'))return;
+ const b=document.createElement('button');b.className='small go';b.dataset.g12check=siteId;b.textContent='✅ Checklist for today';d.appendChild(b)}
+function gate(){const r=role(),logged=!!myProfile;
+ $('g12addsitebox').style.display=isBoss()?'block':'none';
+ const local=$('g12localsite'),note=$('g12localsitenote');
+ if(local)local.style.display=(r==='cleaner'||r==='siteowner')?'none':'block';
+ if(note)note.style.display=(r==='cleaner'||r==='siteowner')?'block':'none';
+ $('tab-cleaners').style.display=logged?'':'none';
+ $('tab-sites').style.display=logged?'':'none';
+ $('g12msgnote').style.display=logged?'none':'block';
+ if(!logged)$('msgpanel').style.display='none';
+ if(mustChangePass&&g12Tab!=='profile')showG12Tab('profile')}
+const addSiteBtn=$('addsite');
+if(addSiteBtn)addSiteBtn.addEventListener('click',e=>{if(role()==='cleaner'||role()==='siteowner'){
+ e.stopImmediatePropagation();e.preventDefault();
+ alert('Cleaners cannot add regular sites. Ask Main owner / Franchise to add it. Use One-off job for extra work.')}},true);
+
+function g12Render(){try{renderHome();renderRoute();renderPay();decorateSites();gate();renderRoster();renderFranchises();checkLate()}catch(e){}}
+const _render=render;render=function(){_render();g12Render()};
+const _renderToday=renderToday;renderToday=function(){_renderToday();try{renderHome()}catch(e){}};
+const _refreshDash=refreshDash;refreshDash=async function(){await _refreshDash();
+ try{renderAddSitePeople();renderCloudSites();g12Render()}catch(e){}};
+
+/* ---------- add / edit / delete site (owner/franchise) ---------- */
+function renderAddSitePeople(){const box=$('g12sitecleaners');if(!box)return;
+ const checked=new Set([...box.querySelectorAll('[data-g12assign]:checked')].map(x=>x.dataset.g12assign));
+ const cleaners=peopleRows.filter(u=>u.role==='cleaner');
+ box.innerHTML=cleaners.length?cleaners.map(u=>'<label class="g12cleanerpick"><input type="checkbox" data-g12assign="'+esc(u.uid)+'"'
+  +(checked.has(u.uid)?' checked':'')+'> '+esc(u.name||u.username)+' <span class="mute">('+esc(u.username||'')+')</span></label>').join('')
+  :'<p class="mute">No cleaners yet. Invite a cleaner first (More tab), or save the site and assign later from their profile.</p>';
+ const fr=$('g12sitefranchise'),cur=fr.value;
+ fr.innerHTML=(role()==='owner'?'<option value="">No franchise / main</option>':'')
+  +franchises.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('');
+ if(cur)fr.value=cur;
+ if(role()==='franchise'&&myProfile.franchiseId)fr.value=myProfile.franchiseId;
+ $('g12sitefrwrap').style.display=role()==='franchise'?'none':'block'}
+async function geocodeAddress(addr){if(!addr)return null;
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(addr+', New Zealand'));
+  const j=await r.json();if(j.length)return{lat:+j[0].lat,lon:+j[0].lon}}catch(e){}
+ return null}
+async function sendGpsMessage(toUid,toName,text){if(!toUid||toUid===me.uid)return false;
+ try{await fdb.collection('gps_messages').add({fromUid:me.uid,toUid,participants:[me.uid,toUid],
+  franchiseId:myProfile.franchiseId||null,fromName:myProfile.name||myProfile.username,toName:toName||'',
+  text:text.slice(0,1900),createdAt:Date.now(),read:false});return true}catch(e){return false}}
+async function ownerUid(){if(g12OwnerUid)return g12OwnerUid;
+ try{const d=await fdb.collection('gps_meta').doc('bootstrap').get();
+  if(d.exists){g12OwnerUid=d.data().ownerUid;g12OwnerName=d.data().username||'Main owner'}}catch(e){}
+ return g12OwnerUid}
+function siteNotifyText(s){return 'New site for you: '+s.name+(s.address?', '+s.address:'')
+ +', '+(s.days||'days to confirm')+(s.hours?' / '+s.hours+' h':'')+(s.startDate?', start date '+s.startDate:'')}
+function mergeCloudSite(row){const id=row.siteId||row.id;if(!id)return null;
+ let s=db.sites.find(x=>x.id===id);
+ const fields={name:row.name||(s&&s.name)||'Site',address:row.address||'',days:row.days||'',
+  hours:row.hours!=null?row.hours:(s?s.hours:null),contractDetails:row.contractDetails||'',
+  startDate:row.startDate||'',startTime:row.startTime||'',franchiseId:row.franchiseId||null,assignedCleanerIds:row.assignedCleanerIds||[]};
+ if(!s){s={id,lat:row.lat!=null?row.lat:null,lon:row.lon!=null?row.lon:null,
+   conf:row.conf||(row.lat!=null?'approx':'not saved yet'),...fields};db.sites.push(s)}
+ else{const exact=/exact/i.test(s.conf||'');Object.assign(s,fields);
+  if(!exact&&row.lat!=null){s.lat=row.lat;s.lon=row.lon;s.conf=row.conf||'approx'}}
+ save();return s}
+async function saveSiteForm(){if(!isBoss())return alert('Only Main owner / Franchise can add sites.');
+ const name=$('g12sitename').value.trim();if(!name)return alert('Type site name first.');
+ const assigned=[...document.querySelectorAll('[data-g12assign]:checked')].map(x=>x.dataset.g12assign);
+ let franchiseId=role()==='franchise'?(myProfile.franchiseId||null):($('g12sitefranchise').value||null);
+ if(!franchiseId&&assigned.length){const c=peopleRows.find(u=>u.uid===assigned[0]);if(c&&c.franchiseId)franchiseId=c.franchiseId}
+ const editing=g12Editing,siteId=editing?editing.siteId:('site-'+Date.now());
+ const old=db.sites.find(s=>s.id===siteId);
+ const s={siteId,name,address:$('g12siteaddr').value.trim(),days:$('g12sitedays').value.trim()||'Casual',
+  hours:parseFloat($('g12sitehours').value)||null,contractDetails:$('g12sitecontract').value.trim(),
+  startDate:$('g12sitestart').value||'',startTime:$('g12sitestarttime').value||'',franchiseId,assignedCleanerIds:assigned,
+  lat:old?old.lat:null,lon:old?old.lon:null,conf:old?old.conf:'not saved yet',
+  createdBy:editing?(editing.createdBy||me.uid):me.uid,createdByRole:role(),
+  createdAt:editing?(editing.createdAt||Date.now()):Date.now(),updatedBy:me.uid,updatedAt:Date.now()};
+ $('g12sitemsg').textContent='Saving site…';
+ if(s.address&&(!old||old.address!==s.address||s.lat==null)){const g=await geocodeAddress(s.address);
+  if(g){s.lat=g.lat;s.lon=g.lon;if(!/exact/i.test(s.conf||''))s.conf='approx, from address'}}
+ const docId=(editing&&editing.docId)||((franchiseId||'main')+'_'+siteId);
+ try{await fdb.collection('gps_sites').doc(docId).set(s,{merge:true})}
+ catch(e){$('g12sitemsg').textContent='Could not save online. Firestore rules may need publishing. ('+(e.code||e.message)+')';return}
+ mergeCloudSite({...s,id:docId});render();renderCloudSites();
+ try{await fdb.collection('gps_site_access').doc(siteId).set({siteId,franchiseId,
+   entryNotes:$('g12siteentry').value.trim(),keyLocation:$('g12sitekey').value.trim(),
+   alarmCode:$('g12sitealarm').value.trim(),updatedBy:me.uid,updatedAt:Date.now()},{merge:true});
+   g12Access[siteId]={entryNotes:$('g12siteentry').value.trim(),keyLocation:$('g12sitekey').value.trim(),alarmCode:$('g12sitealarm').value.trim()}}
+ catch(e){$('g12sitemsg').textContent='Site saved. Entry/key/alarm notes need Firestore rules published (gps_site_access).'}
+ /* assign cleaners */
+ let assignedOk=0;
+ for(const uid of assigned){try{await fdb.collection('gps_users').doc(uid)
+   .update({assignedSiteIds:firebase.firestore.FieldValue.arrayUnion(siteId),updatedAt:Date.now()});
+   const p=peopleRows.find(u=>u.uid===uid);
+   if(p){p.assignedSiteIds=[...new Set([...(p.assignedSiteIds||[]),siteId])]}assignedOk++}catch(e){}}
+ /* notifications */
+ const notify=$('g12sitenotify').checked;let sent=0;
+ if(notify){for(const uid of assigned){const p=peopleRows.find(u=>u.uid===uid)||{};
+   if(await sendGpsMessage(uid,p.name||p.username,siteNotifyText(s)))sent++}}
+ if(role()==='franchise'){const ou=await ownerUid();
+  const names=assigned.map(uid=>{const p=peopleRows.find(u=>u.uid===uid);return p?(p.name||p.username):uid}).join(', ');
+  await sendGpsMessage(ou,g12OwnerName,(editing?'Site updated':'New site added')+' by Franchise '+(myProfile.name||myProfile.username)
+   +': '+s.name+(s.address?', '+s.address:'')+', '+s.days+(s.hours?' / '+s.hours+' h':'')
+   +(s.startDate?', start date '+s.startDate:'')+(names?'. Assigned: '+names:'. No cleaner assigned yet.'))}
+ $('g12sitemsg').textContent='✅ Site saved: '+name+'. Assigned to '+assignedOk+' cleaner(s)'
+  +(notify?', notified '+sent+'.':'.')+(s.lat==null?' Location not found from address — cleaner can tap “I am here” at the site.':'');
+ popup('📍 '+(editing?'Site updated: ':'New site added: ')+name);
+ g12Editing=null;$('g12addtitle').textContent='📍 Add new site';$('g12sitecancel').style.display='none';
+ ['g12sitename','g12siteaddr','g12sitedays','g12sitehours','g12sitecontract','g12sitestart','g12sitestarttime','g12siteentry','g12sitekey','g12sitealarm'].forEach(id=>$(id).value='');
+ document.querySelectorAll('[data-g12day]').forEach(c=>c.checked=false);
+ document.querySelectorAll('[data-g12assign]').forEach(c=>c.checked=false);
+ fillInviteOptions()}
+$('g12sitesave').onclick=saveSiteForm;
+$('g12sitecancel').onclick=()=>{g12Editing=null;$('g12addtitle').textContent='📍 Add new site';
+ $('g12sitecancel').style.display='none';$('g12sitemsg').textContent='Editing cancelled.'};
+function editSite(siteId){if(!isBoss())return;
+ const s=db.sites.find(x=>x.id===siteId)||cloudSiteRows.find(x=>(x.siteId||x.id)===siteId);if(!s)return;
+ const row=cloudSiteRows.find(x=>(x.siteId||x.id)===siteId);
+ g12Editing={siteId,docId:row?row.docId:null,createdBy:row&&row.createdBy,createdAt:row&&row.createdAt};
+ $('g12addtitle').textContent='✏️ Edit site: '+s.name;$('g12sitecancel').style.display='block';
+ $('g12sitename').value=s.name||'';$('g12siteaddr').value=s.address||'';$('g12sitedays').value=s.days||'';
+ $('g12sitehours').value=s.hours||'';$('g12sitecontract').value=s.contractDetails||'';
+ $('g12sitestart').value=s.startDate||'';$('g12sitestarttime').value=s.startTime||'';
+ loadSiteAccess(siteId,true).then(a=>{if(a){$('g12siteentry').value=a.entryNotes||'';$('g12sitekey').value=a.keyLocation||'';$('g12sitealarm').value=a.alarmCode||''}});
+ document.querySelectorAll('[data-g12day]').forEach(c=>c.checked=new RegExp('\\b'+c.dataset.g12day+'\\b','i').test(s.days||''));
+ renderAddSitePeople();
+ const assigned=new Set(s.assignedCleanerIds&&s.assignedCleanerIds.length?s.assignedCleanerIds
+  :peopleRows.filter(u=>u.role==='cleaner'&&(assignedFor(u)||[]).includes(siteId)).map(u=>u.uid));
+ document.querySelectorAll('[data-g12assign]').forEach(c=>c.checked=assigned.has(c.dataset.g12assign));
+ if(s.franchiseId)$('g12sitefranchise').value=s.franchiseId;
+ showG12Tab('more');setTimeout(()=>$('g12addsitebox').scrollIntoView({behavior:'smooth'}),60)}
+async function deleteSite(siteId){if(!isBoss())return;
+ const s=db.sites.find(x=>x.id===siteId);if(!s)return;
+ if(!confirm('Delete site "'+s.name+'"? Cleaners will lose it. Timesheet entries stay.'))return;
+ const row=cloudSiteRows.find(x=>(x.siteId||x.id)===siteId);
+ const docId=(row&&row.docId)||(((s.franchiseId)||myProfile.franchiseId||'main')+'_'+siteId);
+ try{await fdb.collection('gps_sites').doc(docId).delete()}
+ catch(e){alert('Could not delete online. Firestore rules may need publishing (franchise delete). ('+(e.code||e.message)+')');return}
+ db.sites=db.sites.filter(x=>x.id!==siteId);save();
+ if(window.assignedSiteIds)window.assignedSiteIds=window.assignedSiteIds.filter(id=>id!==siteId);
+ render();renderCloudSites();popup('🗑 Site deleted: '+s.name)}
+/* franchise assigning via profile also notifies owner + cleaner */
+const _saveProfile=saveProfile;
+saveProfile=async function(){const target=profileUid;
+ const before=new Set(target?(assignedFor(peopleRows.find(u=>u.uid===target)||{})||[]):[]);
+ await _saveProfile();
+ if(role()==='franchise'&&target&&target!==me.uid){
+  const added=[...document.querySelectorAll('[data-assigned]:checked')].map(x=>x.dataset.assigned).filter(id=>!before.has(id));
+  const p=peopleRows.find(u=>u.uid===target)||{};
+  for(const id of added){const s=db.sites.find(x=>x.id===id);if(!s)continue;
+   await sendGpsMessage(target,p.name||p.username,siteNotifyText(s));
+   const ou=await ownerUid();
+   await sendGpsMessage(ou,g12OwnerName,'Cleaner assigned by Franchise '+(myProfile.name||myProfile.username)
+    +': '+(p.name||p.username||'cleaner')+' → '+s.name+(s.address?', '+s.address:'')+', '+(s.days||''))}}};
+
+/* ---------- live sync (onSnapshot) ---------- */
+function notifySiteOnce(key,msg){const now=Date.now();
+ if(g12NotifyAt[key]&&now-g12NotifyAt[key]<60000)return;g12NotifyAt[key]=now;popup(msg)}
+function liveError(what){return e=>{try{dashMsg('Live '+what+' sync not ready — Firestore rules may need publishing. ('+(e.code||e.message)+')')}catch(x){}}}
+function stopLive(){g12Unsubs.forEach(u=>{try{u()}catch(e){}});g12Unsubs=[];g12LiveUid=null}
+function startLive(){if(!fdb||!me||!myProfile)return;
+ const sig=me.uid+':'+myProfile.role;if(g12LiveUid===sig)return;stopLive();g12LiveUid=sig;
+ Object.keys(g12First).forEach(k=>delete g12First[k]);
+ /* synthetic Main-owner contact so franchise/cleaner can message owner */
+ ownerUid().then(ou=>{if(ou&&ou!==me.uid&&!peopleRows.some(u=>u.uid===ou)){
+  peopleRows.push({uid:ou,username:g12OwnerName,name:(g12OwnerName||'Main owner')+' (Main owner)',role:'owner',franchiseId:null});
+  renderAddSitePeople()}});
+ /* sites */
+ try{let q=fdb.collection('gps_sites');
+  if(role()==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
+  else if(role()==='cleaner')q=q.where('franchiseId','==',myProfile.franchiseId||null);
+  else if(role()!=='owner')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+  g12Unsubs.push(q.onSnapshot(snap=>{const first=!g12First.sites;g12First.sites=true;
+   const rows=[];let changed=false;
+   snap.docChanges().forEach(ch=>{const row={docId:ch.doc.id,...ch.doc.data()};
+    const id=row.siteId||ch.doc.id;
+    const sig2=JSON.stringify([row.name,row.address,row.days,row.hours,row.startDate,row.assignedCleanerIds,row.updatedAt]);
+    if(ch.type==='removed'){if(db.sites.some(x=>x.id===id)&&row.updatedBy!==me.uid){}
+     delete g12SiteSig[id];return}
+    const isNew=!g12SiteSig[id]&&!db.sites.some(x=>x.id===id);
+    const isChanged=g12SiteSig[id]&&g12SiteSig[id]!==sig2;
+    g12SiteSig[id]=sig2;mergeCloudSite(row);changed=true;
+    if(!first&&row.updatedBy!==me.uid){
+     if(ch.type==='added'||isNew)notifySiteOnce('site-'+id,'📍 New site added: '+row.name);
+     else if(ch.type==='modified'&&isChanged)notifySiteOnce('siteupd-'+id+'-'+row.updatedAt,'📍 Site updated: '+row.name)}});
+   snap.forEach(d=>rows.push({docId:d.id,...d.data()}));cloudSiteRows=rows;
+   if(changed){render();renderCloudSites();fillInviteOptions()}
+  },liveError('sites')))}catch(e){}
+ /* own profile */
+ try{g12Unsubs.push(fdb.collection('gps_users').doc(me.uid).onSnapshot(d=>{
+  if(!d.exists)return;const first=!g12First.profile;g12First.profile=true;
+  const prevAssigned=new Set(assignedFor(myProfile)||[]);
+  myProfile={...myProfile,...d.data()};applyAssigned();g12Render();gate();
+  if(!first&&role()==='cleaner'){const nowAssigned=assignedFor(myProfile)||[];
+   nowAssigned.filter(id=>!prevAssigned.has(id)).forEach(id=>{
+    const s=db.sites.find(x=>x.id===id);
+    notifySiteOnce('assigned-'+id,s?('📍 '+siteNotifyText(s)):'📍 New site for you — check Sites tab')})}
+ },liveError('profile')))}catch(e){}
+ /* people (owner/franchise only; rules deny list for cleaner/siteowner) */
+ if(isBoss()){try{let q=fdb.collection('gps_users');
+   if(role()==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+   g12Unsubs.push(q.onSnapshot(snap=>{const rows=[];snap.forEach(d=>rows.push({uid:d.id,...d.data()}));
+    if(rows.length)peopleRows=rows;renderAddSitePeople()},liveError('people')))}catch(e){}}
+ /* messages */
+ if(role()!=='siteowner'){try{g12Unsubs.push(fdb.collection('gps_messages')
+   .where('participants','array-contains',me.uid).onSnapshot(snap=>{
+    const first=!g12First.messages;g12First.messages=true;
+    snap.docChanges().forEach(ch=>{if(first||ch.type!=='added')return;const m=ch.doc.data();
+     if(m.toUid!==me.uid||m.read)return;
+     if(/^New site for you:/i.test(m.text||''))notifySiteOnce('msg-'+m.text.slice(0,60),'📍 '+m.text);
+     else popup('💬 New message from '+(m.fromName||'someone')+': '+String(m.text||'').slice(0,120))});
+    const rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    rows.sort((a,b)=>a.createdAt-b.createdAt);msgRows=rows;
+    const unread=rows.filter(m=>m.toUid===me.uid&&!m.read).length;
+    $('msgtitle').textContent='💬 Messages'+(unread?' ('+unread+' new)':'');
+    $('msgpanel').style.display='block';
+    const contacts=msgContacts(),cur=$('msgto').value;
+    $('msgto').innerHTML=contacts.length?contacts.map(u=>'<option value="'+esc(u.uid)+'">'
+     +esc(u.name||u.username)+' ('+esc(ROLE_LABEL[u.role]||u.role)+')</option>').join(''):'<option value="">No contact yet</option>';
+    if(cur&&contacts.some(u=>u.uid===cur))$('msgto').value=cur;
+    renderMessages();
+   },liveError('messages')))}catch(e){}}
+ /* issues */
+ try{let q=fdb.collection('gps_issues');
+  if(role()==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+  else if(role()==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
+  else if(role()==='cleaner')q=q.where('cleanerId','==',me.uid);
+  g12Unsubs.push(q.onSnapshot(snap=>{const first=!g12First.issues;g12First.issues=true;
+   snap.docChanges().forEach(ch=>{if(first||ch.type!=='added')return;const x=ch.doc.data();
+    if(isBoss()&&x.status==='open')popup('⚠️ New problem: '+(x.type||'')+' at '+(x.siteName||'site'))});
+   const cloud=[];snap.forEach(d=>cloud.push({id:d.id,...d.data()}));
+   const ids=new Set(cloud.map(x=>x.id));
+   issueRows=cloud.concat(localIssues().filter(x=>!ids.has(x.id)));renderIssues();
+  },liveError('problems')))}catch(e){}}
+
+
+/* ---------- entry / key / alarm access info ---------- */
+const g12Access={},g12AccessTried={};
+async function loadSiteAccess(siteId,force){if(!force&&g12AccessTried[siteId]){fillAccess(siteId);return g12Access[siteId]}
+ if(!fdb||!me||!myProfile)return null;g12AccessTried[siteId]=true;
+ try{const d=await fdb.collection('gps_site_access').doc(siteId).get();
+  if(d.exists)g12Access[siteId]=d.data()}catch(e){}
+ fillAccess(siteId);return g12Access[siteId]}
+function fillAccess(siteId){const a=g12Access[siteId];if(!a)return;
+ const parts=[];if(a.entryNotes)parts.push('🚪 '+esc(a.entryNotes));
+ if(a.keyLocation)parts.push('🔑 Key: '+esc(a.keyLocation));
+ if(a.alarmCode)parts.push('🚨 Alarm: '+esc(a.alarmCode));
+ document.querySelectorAll('[data-g12access="'+CSS.escape(siteId)+'"]').forEach(div=>{
+  div.innerHTML=parts.length?'<div class="g12access"><b>Entry info</b><br>'+parts.join('<br>')+'</div>':''})}
+
+/* ---------- before photo ---------- */
+$('g12beforphoto').onchange=async()=>{const f=$('g12beforphoto').files[0];if(!f||!g12CheckSite)return;
+ $('g12checkstatus').textContent='Making before photo smaller (under 300 KB)…';
+ try{const photo=await compressPhoto(f);const d=checkGet(g12CheckSite);d.beforePhoto=photo;
+  checkPut(g12CheckSite,d);renderChecklist();
+  $('g12checkstatus').textContent='✅ Before photo saved ('+Math.round(photo.length*3/4096)+' KB).'}
+ catch(e){$('g12checkstatus').textContent='Could not read that photo. Try another photo.'}};
+
+/* ---------- week roster ---------- */
+function renderRoster(){const box=$('g12roster');if(!box)return;
+ const sites=visibleSites(),todayIdx=(new Date().getDay()+6)%7;
+ box.innerHTML=DAYNAMES.map((d,i)=>{const list=sites.filter(s=>{
+   const days=String(s.days||'');
+   if(/mon\s*-\s*fri/i.test(days))return i<5;
+   if(/mon\s*-\s*sat/i.test(days))return i<6;
+   return new RegExp('\\b'+d+'\\b','i').test(days)});
+  return '<div class="g12rosterday"><b>'+d+(i===todayIdx?' (today)':'')+'</b><br>'
+   +(list.length?list.map(s=>esc(s.name)+(s.startTime?' · '+esc(s.startTime):'')+(s.hours?' · '+s.hours+' h':'')).join('<br>')
+     :'<span class="mute">No sites</span>')+'</div>'}).join('')
+  +(sites.some(s=>/fortnightly/i.test(s.days||''))?'<div class="g12rosterday"><b>Fortnightly</b><br>'
+   +sites.filter(s=>/fortnightly/i.test(s.days||'')).map(s=>esc(s.name)).join('<br>')+'</div>':'')}
+
+/* ---------- monthly report print / PDF ---------- */
+$('g12reportmonth').value=todayStr().slice(0,7);
+$('g12printreport').onclick=()=>{const month=$('g12reportmonth').value||todayStr().slice(0,7);
+ let rows;
+ if(isBoss()&&cloudRows.length)rows=cloudRows.filter(e=>String(e.date||'').startsWith(month))
+   .map(e=>({date:e.date,name:(e.jobTypes&&e.jobTypes.length?e.jobTypes.join(' + '):e.siteName||e.name||''),
+     who:e.cleanerName||'',start:e.start,end:e.end}));
+ else rows=db.entries.filter(e=>String(e.date||'').startsWith(month))
+   .map(e=>({date:e.date,name:displayName(e),who:myProfile?(myProfile.name||myProfile.username):'',start:e.start,end:e.end}));
+ rows.sort((a,b)=>a.start-b.start);
+ const tot=rows.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0),rate=payRate();
+ let rep=$('g12report');if(!rep){rep=document.createElement('div');rep.id='g12report';document.body.appendChild(rep)}
+ rep.innerHTML='<h1>Cleaning monthly report — '+esc(month)+'</h1>'
+  +'<p>'+esc(myProfile?((ROLE_LABEL[myProfile.role]||'')+' '+(myProfile.name||myProfile.username||'')):'')+'</p>'
+  +'<table><tr><th>Date</th><th>Site / job</th><th>Cleaner</th><th>Start</th><th>Finish</th><th>Hours</th></tr>'
+  +rows.map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(e.name)+'</td><td>'+esc(e.who)+'</td><td>'+fmtT(e.start)
+   +'</td><td>'+(e.end?fmtT(e.end):'working')+'</td><td>'+(e.end?fmtH((e.end-e.start)/36e5):'')+'</td></tr>').join('')
+  +'</table><h2>Total: '+fmtH(tot)+' · Gross pay estimate: '+money(tot*rate)+' at $'+rate+'/hour</h2>';
+ window.print()};
+
+/* ---------- late alert + swap shift ---------- */
+async function notifyBosses(text){let sent=0;
+ const bosses=peopleRows.filter(u=>u.role==='franchise'||u.role==='owner');
+ for(const b of bosses){if(await sendGpsMessage(b.uid,b.name||b.username,text))sent++}
+ if(!sent){const ou=await ownerUid();if(ou&&await sendGpsMessage(ou,g12OwnerName,text))sent++}
+ return sent}
+function checkLate(){const banner=$('g12latebanner');if(!banner)return;
+ if(role()&&role()!=='cleaner'){banner.style.display='none';return}
+ const now=new Date(),late=visibleSites().filter(s=>siteDueToday(s)&&s.startTime
+  &&!db.entries.some(e=>e.siteId===s.id&&e.date===todayStr())
+  &&now.getTime()>new Date(todayStr()+'T'+s.startTime).getTime()+15*60000);
+ if(!late.length){banner.style.display='none';return}
+ banner.style.display='block';
+ banner.textContent='⏰ Late: '+late.map(s=>s.name+' (start '+s.startTime+')').join(', ')
+  +' — no time started yet. Open the app at the site, or message your Franchise.';
+ late.forEach(async s=>{const key='gps12-late-'+todayStr()+'-'+s.id;
+  if(localStorage.getItem(key)||!me||!myProfile)return;localStorage.setItem(key,'1');
+  popup('⏰ Late alert: '+s.name+' start '+s.startTime+', no entry yet.');
+  await notifyBosses('⏰ Late alert: '+(myProfile.name||myProfile.username)+' has no entry at '
+   +s.name+' yet. Usual start '+s.startTime+' today ('+todayStr()+').')})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-g12swap]');if(!b)return;
+ const s=db.sites.find(x=>x.id===b.dataset.g12swap);if(!s)return;
+ if(!me||!myProfile)return alert('Log in first (Profile tab), then tap Swap shift request.');
+ const reason=prompt('Swap shift request for '+s.name+' ('+(s.days||'')+'). Why / which day?','');
+ if(reason===null)return;
+ const sent=await notifyBosses('🔄 Swap shift request: '+(myProfile.name||myProfile.username)
+  +' asks to swap '+s.name+' ('+(s.days||'')+(s.startTime?' '+s.startTime:'')+'). '+(reason||''));
+ popup(sent?'🔄 Swap request sent to Franchise/Owner.':'Could not send swap request — check login/rules.')});
+
+/* ---------- voice messages ---------- */
+(function(){const panel=$('msgpanel');if(!panel)return;
+ const row=el('<div class="row"><button id="g12voicerec" class="small gold">🎤 Record voice message</button></div><div id="g12voicestatus" class="mute"></div>');
+ panel.appendChild(row);
+ let rec=null,chunks=[];
+ $('g12voicerec').onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Voice recording not supported on this phone/browser.');
+  const to=$('msgto').value;if(!to)return alert('Choose who to message first.');
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   rec=new MediaRecorder(stream);chunks=[];
+   rec.ondataavailable=e=>chunks.push(e.data);
+   rec.onstop=async()=>{stream.getTracks().forEach(tr=>tr.stop());
+    $('g12voicerec').textContent='🎤 Record voice message';
+    const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+    if(blob.size>650000){$('g12voicestatus').textContent='Voice message too long — keep it under about 1 minute.';return}
+    const dataUrl=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(blob)});
+    const contact=peopleRows.find(u=>u.uid===$('msgto').value)||{};
+    try{await fdb.collection('gps_messages').add({fromUid:me.uid,toUid:$('msgto').value,
+      participants:[me.uid,$('msgto').value],franchiseId:myProfile.franchiseId||contact.franchiseId||null,
+      fromName:myProfile.name||myProfile.username,toName:contact.name||contact.username||'',
+      text:'🎤 Voice message',audio:dataUrl,createdAt:Date.now(),read:false});
+     $('g12voicestatus').textContent='✅ Voice message sent.'}
+    catch(err){$('g12voicestatus').textContent='Could not send voice message. Firestore rules may need publishing. ('+(err.code||err.message)+')'}};
+   rec.start();$('g12voicerec').textContent='⏹ Stop + send voice message';
+   $('g12voicestatus').textContent='Recording… tap Stop when finished (keep under 1 minute).';
+  }catch(err){alert('Microphone not allowed. Allow microphone and try again.')}}})();
+const _renderMessages=renderMessages;
+renderMessages=function(){_renderMessages();try{
+ const to=$('msgto').value;
+ const rows=msgRows.filter(m=>(m.fromUid===me.uid&&m.toUid===to)||(m.fromUid===to&&m.toUid===me.uid));
+ const divs=$('msglist').querySelectorAll('.site');
+ rows.forEach((m,i)=>{if(m.audio&&/^data:audio\//.test(m.audio)&&divs[i]&&!divs[i].querySelector('audio')){
+  const a=document.createElement('audio');a.controls=true;a.src=m.audio;a.style.width='100%';divs[i].appendChild(a)}});
+}catch(e){}};
+
+/* ---------- owner multi-franchise overview ---------- */
+let g12FrSig='';
+function franchiseTotals(fid){const sites=db.sites.filter(s=>(s.franchiseId||null)===fid);
+ const cleaners=peopleRows.filter(u=>u.role==='cleaner'&&(u.franchiseId||null)===fid);
+ const mon=weekDates()[0].getTime(),mid=new Date(todayStr()+'T00:00').getTime();
+ const hrsIn=(from,to)=>cloudRows.filter(e=>(e.franchiseId||null)===fid&&e.start>=from&&e.start<to&&e.end)
+   .reduce((a,e)=>a+Math.max(0,(e.end-e.start)/36e5),0);
+ const open=issueRows.filter(x=>(x.franchiseId||null)===fid&&x.status==='open').length;
+ return{sites,cleaners,today:hrsIn(mid,mid+864e5),week:hrsIn(mon,mon+7*864e5),open}}
+function renderFranchises(){const card=$('g12frcard');if(!card)return;
+ card.style.display=role()==='owner'?'block':'none';if(role()!=='owner')return;
+ const q=($('g12frsearch').value||'').toLowerCase();
+ const sig=JSON.stringify([q,franchises.map(f=>f.id+f.name),peopleRows.length,cloudRows.length,issueRows.length,db.sites.length]);
+ if(sig===g12FrSig)return;g12FrSig=sig;
+ const list=franchises.filter(f=>!q||String(f.name).toLowerCase().includes(q));
+ $('g12frlist').innerHTML=list.length?list.map(f=>{const t2=franchiseTotals(f.id);
+   return '<div class="site"><b>'+esc(f.name)+'</b><br><span class="mute">'
+    +t2.sites.length+' sites · '+t2.cleaners.length+' cleaners · today '+fmtH(t2.today)
+    +' · week '+fmtH(t2.week)+' · '+t2.open+' open problems</span>'
+    +'<button class="small" data-g12fr="'+esc(f.id)+'">🏢 Open franchise</button></div>'}).join('')
+  :'<p class="mute">No franchise matches. Add franchise in dashboard below.</p>';
+ document.querySelectorAll('[data-g12fr]').forEach(b=>b.onclick=()=>openFranchise(b.dataset.g12fr))}
+$('g12frsearch').addEventListener('input',()=>{g12FrSig='';renderFranchises()});
+function openFranchise(fid){const f=franchises.find(x=>x.id===fid);if(!f)return;
+ const t2=franchiseTotals(fid);
+ const times=cloudRows.filter(e=>(e.franchiseId||null)===fid).sort((a,b)=>b.start-a.start).slice(0,15);
+ const probs=issueRows.filter(x=>(x.franchiseId||null)===fid);
+ $('g12frdetail').innerHTML='<h2>🏢 '+esc(f.name)+'</h2><p class="big">Today '+fmtH(t2.today)
+  +' · Week '+fmtH(t2.week)+' · '+t2.open+' open problems</p>'
+  +'<h2>📍 Sites ('+t2.sites.length+')</h2>'+(t2.sites.length?t2.sites.map(s=>'<div class="site"><b>'+esc(s.name)
+    +'</b><br><span class="mute">'+esc(s.address||'')+' · '+esc(s.days||'')+'</span></div>').join(''):'<p class="mute">No sites saved for this franchise yet.</p>')
+  +'<h2>👥 Cleaners ('+t2.cleaners.length+')</h2>'+(t2.cleaners.length?t2.cleaners.map(u=>'<div class="site"><b>'
+    +esc(u.name||u.username)+'</b> <span class="mute">('+esc(u.username||'')+')</span>'
+    +'<button class="small" data-g12frmsg="'+esc(u.uid)+'">💬 Message</button></div>').join(''):'<p class="mute">No cleaners yet.</p>')
+  +'<h2>🕘 Recent timesheets</h2>'+(times.length?times.map(e=>'<div class="site"><b>'+esc(e.siteName||e.name||'')
+    +'</b><br><span class="mute">'+esc(e.cleanerName||'')+' · '+esc(e.date||'')+' · '+fmtT(e.start)+' → '
+    +(e.end?fmtT(e.end):'working…')+'</span></div>').join(''):'<p class="mute">No timesheets yet.</p>')
+  +'<h2>⚠️ Problems</h2>'+(probs.length?probs.map(x=>issueHtml(x,true)).join(''):'<p class="mute">No problems. 🎉</p>');
+ document.querySelectorAll('[data-g12frmsg]').forEach(b=>b.onclick=()=>{showG12Tab('messages');
+  $('msgto').value=b.dataset.g12frmsg;renderMessages()});
+ document.querySelectorAll('#g12frdetail [data-sorted]').forEach(b=>b.onclick=()=>markSorted(b.dataset.sorted));
+ $('g12frdetail').scrollIntoView({behavior:'smooth'})}
+
+/* ---------- language selector EN / Nepali / Hindi / Tagalog ---------- */
+const I18N={
+ en:{home:'Home',sites:'Sites',messages:'Messages',profile:'Profile',login:'Login',more:'More',route:"🗺️ Today's route",pay:'💰 Pay calculator',oneoff:'🧹 One-off job',report:'📷 Report problem',roster:'📅 Week roster',monthly:'🖨️ Monthly report'},
+ ne:{home:'गृह',sites:'साइटहरू',messages:'सन्देशहरू',profile:'प्रोफाइल',login:'लगइन',more:'थप',route:'🗺️ आजको रुट',pay:'💰 तलब हिसाब',oneoff:'🧹 एकपटकको काम',report:'📷 समस्या बताउनुहोस्',roster:'📅 हप्ताको तालिका',monthly:'🖨️ मासिक रिपोर्ट'},
+ hi:{home:'होम',sites:'साइटें',messages:'संदेश',profile:'प्रोफ़ाइल',login:'लॉगिन',more:'और',route:'🗺️ आज का रूट',pay:'💰 वेतन कैलकुलेटर',oneoff:'🧹 एक बार का काम',report:'📷 समस्या बताएं',roster:'📅 सप्ताह का रोस्टर',monthly:'🖨️ मासिक रिपोर्ट'},
+ tl:{home:'Home',sites:'Mga Site',messages:'Mensahe',profile:'Profile',login:'Mag-login',more:'Higit pa',route:'🗺️ Ruta ngayon',pay:'💰 Kalkulador ng sahod',oneoff:'🧹 Isang beses na trabaho',report:'📷 I-report ang problema',roster:'📅 Roster ng linggo',monthly:'🖨️ Buwanang report'}};
+const I18N_HEADINGS={'👤 Login':'login','📍 Sites':'sites','💬 Messages':'messages','One-off job (someone\'s home)':'oneoff',
+ '⚠️ Problem at this site?':'report','Today':'home','My sites':'sites','All entries':'more'};
+function curLang(){return localStorage.getItem('gps12-lang')||'en'}
+function t(key){const d=I18N[curLang()]||I18N.en;return d[key]||I18N.en[key]||key}
+function applyLang(){const lang=curLang();$('g12lang').value=lang;
+ document.querySelectorAll('[data-i18n]').forEach(n=>{n.textContent=t(n.dataset.i18n)});
+ document.querySelectorAll('.g12tabtitle').forEach(n=>{const map={'g12tab-sites':'sites','g12tab-messages':'messages','g12tab-profile':'profile','g12tab-more':'more'};
+  const key=map[n.parentElement.id];if(key)n.textContent=t(key)});
+ document.querySelectorAll('main h2').forEach(h=>{if(!h.dataset.g12orig)h.dataset.g12orig=h.textContent.trim();
+  const key=I18N_HEADINGS[h.dataset.g12orig];if(key&&lang!=='en')h.textContent=t(key);
+  else if(key)h.textContent=h.dataset.g12orig})}
+$('g12lang').onchange=()=>{localStorage.setItem('gps12-lang',$('g12lang').value);applyLang();g12Render()};
+
+
+/* ---------- init ---------- */
+showG12Tab('home');applyLang();g12Render();renderAddSitePeople();
+setInterval(()=>{try{
+ if(me&&myProfile&&!mustChangePass)startLive();
+ if(!me&&g12LiveUid)stopLive();
+ g12Render();
+}catch(e){}},4000);
+window.g12={version:G12_VER,showTab:showG12Tab,openChecklist,render:g12Render};
+})();
 </script>
 </body></html>
