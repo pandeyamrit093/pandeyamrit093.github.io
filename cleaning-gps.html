@@ -141,6 +141,7 @@ a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;
 <button id="pfclose" class="small">Close profile</button></div>
 <div id="msgpanel" style="display:none;border:3px solid #f4b400;border-radius:16px;padding:14px;margin:12px 0;background:#fffaf0">
 <h2 id="msgtitle">💬 Messages</h2>
+<h2>👥 My cleaning team</h2><div id="msgteam"><p class="mute">Loading team…</p></div>
 <label>Message to</label><select id="msgto"></select>
 <div id="msglist" style="max-height:420px;overflow:auto"></div>
 <label>Write message</label><textarea id="msgtext" rows="3" placeholder="Type message here"></textarea>
@@ -302,11 +303,40 @@ function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block'
  if(window.Notification&&Notification.permission==='granted')try{new Notification('Cleaning Timesheet',{body:msg})}catch(e){}}
 function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
 function startSite(site,auto,extra){if(openEntry(site.id))return openEntry(site.id);
+ if(auto&&db.entries.some(e=>e.siteId===site.id&&e.date===todayStr()&&e.alreadyDone))return null;
  const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
  popup(auto?'📍 You are in '+site.name+' now — time started '+fmtT(Date.now()):'✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
 function finishEntry(e,when){if(!e||e.end)return;e.end=when||Date.now();e.awaySince=null;save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
  popup('📍 You left '+e.name+' — time finished '+fmtT(e.end)+' ('+fmtH(hrs(e))+'). Today total '+fmtH(dayTotal()));}
 function finishSite(site,auto,when){finishEntry(openEntry(site.id),when)}
+/* gps19: mark a site already done today (work done before app opened) */
+function todayEntryFor(siteId){return db.entries.find(e=>e.siteId===siteId&&e.date===todayStr())}
+function markAlreadyDone(siteId){
+ const site=db.sites.find(x=>x.id===siteId);if(!site)return;
+ const existing=todayEntryFor(site.id);
+ if(existing){alert(existing.end?('✅ '+site.name+' is already counted today ('+fmtH(hrs(existing))+'). No double count.\n\nWrong? More tab → All entries → Delete, then tap Already done again.')
+   :('▶ '+site.name+' is already started today. Finish it first — hours will count.'));return}
+ let hours=parseFloat(site.hours);
+ if(!(hours>0)){
+  const v=prompt('How many hours did you work at '+site.name+' today?\nType hours, e.g. 2 or 1.5','2');
+  if(v===null)return;hours=parseFloat(v);
+  if(!(hours>0)||hours>24)return alert('Type hours between 0.25 and 24, e.g. 2');}
+ if(!confirm('Mark "'+site.name+'" as ALREADY DONE today?\n\n+'+fmtH(hours)+' will count in today + week total.'))return;
+ const now=Date.now(),mid=new Date();mid.setHours(0,0,0,0);
+ let end=now,start=now-hours*36e5;
+ if(start<mid.getTime()){start=mid.getTime();end=start+hours*36e5}
+ const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),
+  start,end,auto:false,alreadyDone:true,awaySince:null};
+ db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
+ popup('✅ Already done: '+site.name+' +'+fmtH(hours)+'. Today total '+fmtH(dayTotal()));}
+function undoAlreadyDone(siteId){
+ const e=db.entries.find(x=>x.siteId===siteId&&x.date===todayStr()&&x.alreadyDone&&x.end);
+ if(!e)return;
+ if(!confirm('Undo "Already done" for '+e.name+'?\n'+fmtH(hrs(e))+' will be removed from today total.'))return;
+ db.entries=db.entries.filter(x=>x.id!==e.id);save();render();
+ if(window.cloudDeleteEntry)cloudDeleteEntry(e.id);
+ popup('↩ Undone: '+e.name+'. Today total '+fmtH(dayTotal()));}
+window.markAlreadyDone=markAlreadyDone;window.undoAlreadyDone=undoAlreadyDone;
 function dayTotal(d){d=d||todayStr();return db.entries.filter(e=>e.date===d&&e.end).reduce((a,e)=>a+hrs(e),0)}
 function dist(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
  return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
@@ -335,7 +365,7 @@ function startGPS(){if(watchId!=null)return;
 window.startGPSAuto=startGPS;
 function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('status').textContent='GPS off — tap Start, or reopen app';$('toggle').textContent='▶ Start GPS watching';return}
  startGPS();}
-function entryHtml(e,editable){return `<div class="site"><b>${esc(displayName(e))}</b> ${e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
+function entryHtml(e,editable){return `<div class="site"><b>${esc(displayName(e))}</b> ${e.alreadyDone?'<span class="tag">✓ already done</span>':e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
  ${e.address&&!typesOf(e).length?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
  ${e.oneoff?`<button class="small" data-types="${e.id}">🧹 Edit job types</button>`:''}
  ${editable?`<div class="row"><button class="small" data-edit="${e.id}">✏️ Edit times</button><button class="small" data-del="${e.id}">🗑 Delete</button></div>`:''}</div>`}
@@ -346,9 +376,17 @@ function render(){renderToday();renderWeek();
  $('msite').innerHTML=visibleSites().map(s=>`<option value="${s.id}">${esc(s.name)}${openEntry(s.id)?' (working)':''}</option>`).join('');
  $('sites').innerHTML=visibleSites().map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
  <div class="row"><button class="small" data-here="${s.id}">📍 I am here: save location</button>
- <button class="small" data-geo="${s.id}">Find from address</button></div></div>`).join('');
+ <button class="small" data-geo="${s.id}">Find from address</button></div>
+ ${(()=>{const t=todayEntryFor(s.id);
+   if(t&&t.alreadyDone&&t.end)return `<button class="small gold" data-undodone="${s.id}">↩ Undo already done (${fmtH(hrs(t))} counted)</button>`;
+   if(t&&t.end)return `<p class="mute">✅ Done today · ${fmtH(hrs(t))} counted</p>`;
+   if(t)return `<p class="mute">▶ Working now — finish to count hours</p>`;
+   return `<button class="go" style="font-size:19px" data-alreadydone="${s.id}">✓ Already done today${s.hours?' (+'+s.hours+' h)':''}</button>`})()}
+ </div>`).join('');
  $('entries').innerHTML=db.entries.slice().reverse().slice(0,60).map(e=>entryHtml(e,true)).join('')||'<p class="mute">No entries yet.</p>';
  document.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>saveHere(b.dataset.here));
+ document.querySelectorAll('[data-alreadydone]').forEach(b=>b.onclick=()=>markAlreadyDone(b.dataset.alreadydone));
+ document.querySelectorAll('[data-undodone]').forEach(b=>b.onclick=()=>undoAlreadyDone(b.dataset.undodone));
  document.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>geocodeSite(db.sites.find(s=>s.id===b.dataset.geo)));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render();if(window.cloudDeleteEntry)cloudDeleteEntry(b.dataset.del)}});
  document.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>finishEntry(db.entries.find(e=>e.id===b.dataset.finish)));
@@ -432,7 +470,7 @@ function startOneOff(){if(!navigator.geolocation)return alert('This phone/browse
  if(lastPos)go(lastPos);
  else navigator.geolocation.getCurrentPosition(p=>go(p.coords),e=>{$('oneoffstatus').textContent='GPS error: '+e.message},{enableHighAccuracy:true,timeout:20000});}
 function sheetText(){const d=todayStr(),list=db.entries.filter(e=>e.date===d);
- return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${displayName(e)}${e.address&&!typesOf(e).length?' ('+e.address+')':''}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
+ return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${displayName(e)}${e.address&&!typesOf(e).length?' ('+e.address+')':''}${e.alreadyDone?' (already done)':''}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
  +'\nTotal: '+fmtH(dayTotal(d));}
 $('toggle').onclick=toggleGPS;
 $('allowgps').onclick=()=>{startGPS();if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})};
@@ -481,7 +519,13 @@ function setPeopleRows(rows){const synth=peopleRows.find(u=>u.role==='owner'&&!r
 function fillMsgContacts(){const box=$('msgto');if(!box||!me||!myProfile)return;
  const contacts=msgContacts(),cur=box.value;
  box.innerHTML=contacts.length?contacts.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.name||u.username)+' ('+esc(ROLE_LABEL[u.role]||u.role)+')</option>').join(''):'<option value="">No contact yet</option>';
- if(cur&&contacts.some(u=>u.uid===cur))box.value=cur}
+ if(cur&&contacts.some(u=>u.uid===cur))box.value=cur;
+ const team=$('msgteam');
+ if(team){team.innerHTML=contacts.length?contacts.map(u=>'<button class="small" style="text-align:left;font-size:18px" data-teammsg="'+esc(u.uid)+'">💬 '+esc(u.name||u.username)+' <span class="mute">('+esc(ROLE_LABEL[u.role]||u.role)+' · '+esc(u.username||'')+')</span></button>').join('')
+  :'<p class="mute">No team member yet. The other person must be invited first, then log in once with username + 123456 and make their own password. After that they appear here by themselves.</p>'
+   +(myProfile.role==='owner'||myProfile.role==='franchise'?'<p class="mute">Invite: Profile tab → Invite a person (e.g. username dhurba, role Cleaner).</p>':'');
+  team.querySelectorAll('[data-teammsg]').forEach(b=>b.onclick=()=>{box.value=b.dataset.teammsg;renderMessages();
+   const t=$('msgtext');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus()}})}}
 function renderPeopleList(){if(!myProfile||myProfile.role==='siteowner')return;
  const rows=peopleRows,isCleaner=myProfile.role==='cleaner';
  $('peoplehead').textContent=myProfile.role==='franchise'?'👥 My cleaners & people':isCleaner?'👥 My cleaning team':'👥 People';
@@ -495,7 +539,7 @@ function showTab(t){const map={sites:'tab-sites',cleaners:'tab-cleaners',message
  const el=t==='all'?$('dashcard'):$(map[t]);if(el)el.scrollIntoView({behavior:'smooth'});}
 function entryDoc(e){return{cleanerId:me.uid,cleanerName:myProfile.name||showUser(me.email),cleanerUsername:myProfile.username||showUser(me.email),cleanerEmail:me.email,
  franchiseId:myProfile.franchiseId||null,siteId:e.siteId||null,siteName:e.name||'',name:e.name||'',
- jobTypes:typesOf(e),address:e.address||'',oneoff:!!e.oneoff,date:e.date,start:e.start,end:e.end||null,
+ jobTypes:typesOf(e),address:e.address||'',oneoff:!!e.oneoff,alreadyDone:!!e.alreadyDone,date:e.date,start:e.start,end:e.end||null,
  hours:e.end?hrs(e):0,auto:!!e.auto,updatedAt:Date.now()}}
 window.cloudSyncEntry=function(e){if(!fdb||!me||!myProfile||myProfile.role==='siteowner')return;
  fdb.collection('gps_entries').doc(String(e.id)).set(entryDoc(e),{merge:true})
@@ -630,12 +674,13 @@ async function loadMessages(){if(!me||!myProfile||myProfile.role==='siteowner'){
  }catch(e){msgRows=JSON.parse(localStorage.getItem('gps-local-messages')||'[]');
   $('msgstatus').textContent='Messages online not ready yet — Firestore rules may need publishing. Messages you send are saved on this phone for now.';}
  renderMessages();}
-function renderMessages(){const to=$('msgto').value;
+function renderMessages(){if(!me||!myProfile)return;const to=$('msgto').value;
  const rows=msgRows.filter(m=>(m.fromUid===me.uid&&m.toUid===to)||(m.fromUid===to&&m.toUid===me.uid));
  $('msglist').innerHTML=rows.length?rows.map(m=>'<div class="site" style="'+(m.fromUid===me.uid?'text-align:right':'')+'"><span class="tag">'+esc(m.fromUid===me.uid?'You':(m.fromName||'Them'))+'</span><br><b>'+esc(m.text)+'</b><br><span class="mute">'+new Date(m.createdAt).toLocaleString()+'</span></div>').join(''):'<p class="mute">No messages yet. Write below.</p>';
  $('msglist').scrollTop=$('msglist').scrollHeight;
  rows.filter(m=>m.toUid===me.uid&&!m.read&&m.id).forEach(m=>{m.read=true;fdb.collection('gps_messages').doc(m.id).update({read:true}).catch(()=>{})});}
-async function sendMessage(){const to=$('msgto').value,text=$('msgtext').value.trim();
+async function sendMessage(){if(!me||!myProfile)return alert('Log in first (Profile tab), then send message.');
+ const to=$('msgto').value,text=$('msgtext').value.trim();
  if(!to)return alert('Choose who to message first.');if(!text)return alert('Type a message first.');
  const contact=peopleRows.find(u=>u.uid===to)||{};
  const m={fromUid:me.uid,toUid:to,participants:[me.uid,to],franchiseId:myProfile.franchiseId||contact.franchiseId||null,
@@ -716,12 +761,17 @@ async function sendIssue(){const site=db.sites.find(s=>s.id===$('issuesite').val
  $('issuepreview').style.display='none';$('issuephotostatus').textContent='';$('issuepanel').style.display='none';
  renderIssues();popup('⚠️ Problem report saved: '+site.name);}
 
-let authSeq=0;
+let authSeq=0;window.profileLoadError='';window.profileLoading=false;
+window.retryProfileLoad=function(){if(!me){alert('Log in first on the Profile tab.');return}
+ window.profileLoadError='';syncAuthUI();afterAuth(me)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!myProfile&&!window.profileLoading)window.retryProfileLoad()});
 function syncAuthUI(){try{render()}catch(e){}
  const lbl=document.querySelector('[data-g12label="profile"]');if(lbl)lbl.textContent='Profile';
  const note=$('g12msgnote');
  if(note){note.style.display=myProfile?'none':'block';
-  const np=note.querySelector('p');if(np)np.textContent=me?'Loading your profile… messages open in a moment.':'Log in on the Profile tab to see and send messages.'}
+  const np=note.querySelector('p');if(np)np.textContent=window.profileLoadError?window.profileLoadError
+   :(me?'Loading your profile… messages open in a moment.':'Log in on the Profile tab to see and send messages.');
+  const rb=$('g19retryprofile');if(rb)rb.style.display=(me&&!myProfile&&window.profileLoadError)?'block':'none'}
  if(myProfile&&myProfile.role!=='siteowner'&&$('msgpanel'))$('msgpanel').style.display='block'}
 window.syncAuthUI=syncAuthUI;
 async function afterAuth(user){const seq=++authSeq;me=user;
@@ -729,15 +779,44 @@ async function afterAuth(user){const seq=++authSeq;me=user;
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');syncAuthUI();checkBootstrap();loadIssues();if(window.startGPSAuto)startGPSAuto();return}
  $('authstatus').textContent='Logged in: '+showUser(user.email);
- $('authform').style.display='none';$('logoutbtn').style.display='block';$('changepassbtn').style.display='block';syncAuthUI();
+ $('authform').style.display='none';$('logoutbtn').style.display='block';$('changepassbtn').style.display='block';
+ window.profileLoadError='';window.profileLoading=true;syncAuthUI();
  try{let d=null;
-  /* gps18: account creation fires auth BEFORE gps_users doc is written;
-     retry a few times instead of staying "not logged in" forever. */
-  for(let i=0;i<6;i++){d=await fdb.collection('gps_users').doc(user.uid).get();
+  /* gps18/gps19: account creation fires auth BEFORE gps_users doc is written;
+     retry with timeout instead of staying on "Loading your profile…" forever. */
+  const getDoc=()=>Promise.race([fdb.collection('gps_users').doc(user.uid).get(),
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error('profile-timeout')),8000))]);
+  for(let i=0;i<4;i++){d=await getDoc();
    if(d.exists||seq!==authSeq)break;
-   await new Promise(r=>setTimeout(r,700))}
+   await new Promise(r=>setTimeout(r,600))}
   if(seq!==authSeq)return;
-  if(!d.exists){myProfile=null;syncAuthUI();authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this username.');return}
+  if(!d.exists){
+   /* gps19 self-heal: profile doc missing (e.g. owner creation half-finished).
+      Recreate it from bootstrap (Main owner) or from the invite, if rules allow. */
+   let healed=null;
+   try{const meta=await fdb.collection('gps_meta').doc('bootstrap').get().catch(()=>null);
+    if(meta&&meta.exists&&meta.data().ownerUid===user.uid){
+     healed={username:showUser(user.email),email:user.email,name:meta.data().username||showUser(user.email),
+      role:'owner',franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',contractDetails:'',
+      payDetails:'',assignedSiteIds:null,mustChangePassword:false,createdAt:Date.now(),healedAt:Date.now()};
+    }else{
+     const inv=await fdb.collection('gps_invites').doc(showUser(user.email)).get().catch(()=>null);
+     if(inv&&inv.exists){const i=inv.data();
+      healed={username:showUser(user.email),email:user.email,name:i.name||showUser(user.email),role:i.role,
+       franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,phone:'',
+       joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',
+       assignedSiteIds:i.role==='cleaner'?(Array.isArray(i.assignedSiteIds)?i.assignedSiteIds:defaultAssigned(showUser(user.email))):null,
+       mustChangePassword:i.status!=='accepted',createdAt:Date.now(),healedAt:Date.now()};}}
+    if(healed)await fdb.collection('gps_users').doc(user.uid).set(healed);
+   }catch(e){healed=null}
+   if(seq!==authSeq)return;
+   if(!healed){myProfile=null;window.profileLoading=false;
+    window.profileLoadError='⚠️ Login works ('+showUser(user.email)+'), but no role/profile was found for this username. '
+     +'Ask Main owner/Franchise to invite this exact username, then tap Try again below. '
+     +'If you are the Main owner, log out and log in again, or check Firestore rules are published.';
+    syncAuthUI();authMsg(window.profileLoadError);return}
+   d={exists:true,data:()=>healed};}
+  window.profileLoadError='';window.profileLoading=false;
   myProfile=d.data();
   $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||myProfile.username||showUser(user.email));
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');if(myProfile.role!=='siteowner'&&window.startGPSAuto)startGPSAuto();
@@ -747,7 +826,10 @@ async function afterAuth(user){const seq=++authSeq;me=user;
   authMsg('☁️ Online login ready.');
   await refreshDash();syncAuthUI();
   if(myProfile.role!=='siteowner')syncAll();
- }catch(e){syncAuthUI();authMsg('Could not load your role. Firestore rules may need publishing. Cleaner GPS still works on this phone. ('+(e.code||e.message)+')')}}
+ }catch(e){window.profileLoading=false;
+  if(!myProfile)window.profileLoadError='⚠️ Could not load your profile ('+(e.code||e.message)+'). '
+   +'Check internet, then tap Try again below. If it keeps happening, Firestore rules may need publishing. Cleaner GPS still works on this phone.';
+  syncAuthUI();authMsg(window.profileLoadError||('Could not load your role. ('+(e.code||e.message)+')'))}}
 async function checkBootstrap(){if(!fdb)return;
  try{const d=await fdb.collection('gps_meta').doc('bootstrap').get();
   if(d.exists){$('ownerbtn').style.display='none'}
@@ -828,7 +910,7 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
  $('refreshdash').onclick=refreshDash;
  $('pfsave').onclick=saveProfile;
  $('pfclose').onclick=()=>{$('profilepanel').style.display='none';profileUid=null};
- $('pfmessage').onclick=()=>{if(profileUid){$('msgto').value=profileUid;renderMessages();$('msgpanel').scrollIntoView({behavior:'smooth'});$('msgtext').focus()}};
+ $('pfmessage').onclick=()=>{if(profileUid){showTab('messages');fillMsgContacts();$('msgto').value=profileUid;renderMessages();$('msgtext').focus()}};
  $('msgsend').onclick=sendMessage;
  $('msgto').onchange=renderMessages;
 }
@@ -843,7 +925,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps18';
+const G12_VER='gps19';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
@@ -873,7 +955,9 @@ const homeCard=el('<div class="card" id="g12homecard"><h2 id="g12greet">👋 Hel
  +'<p class="big" id="g12todaytotal"></p>'
  +'<div class="g12btnrow"><button id="g12quickoneoff" class="go" data-i18n="oneoff">🧹 One-off job</button><button id="g12quickreport" class="stop" data-i18n="report">📷 Report problem</button></div></div>');
 wraps.home.appendChild(homeCard);
-const routeCard=el('<div class="card" id="g12routecard"><h2 data-i18n="route">🗺️ Today\'s route</h2><div id="g12route"></div></div>');
+const routeCard=el('<div class="card" id="g12routecard"><h2 data-i18n="route">🗺️ Today\'s route</h2>'
+ +'<p class="mute">Finished a site before opening the app? Tap <b>✓ Already done today</b> — default hours count straight away. Wrong tap? Tap Undo.</p>'
+ +'<div id="g12route"></div></div>');
 const lateBanner=el('<div id="g12latebanner" role="alert"></div>');wraps.home.appendChild(lateBanner);
 wraps.home.appendChild(routeCard);
 const payCard=el('<div class="card" id="g12paycard"><h2 data-i18n="pay">💰 Pay calculator</h2>'
@@ -899,7 +983,9 @@ const rosterCard=el('<div class="card" id="g12rostercard"><h2 data-i18n="roster"
 wraps.sites.appendChild(rosterCard);
 move(cardOf('sites'),'sites');
 /* Messages: message panel (from dashboard) + logged-out note */
-const msgNote=el('<div class="card" id="g12msgnote"><p class="mute">Log in on the Profile tab to see and send messages.</p></div>');
+const msgNote=el('<div class="card" id="g12msgnote"><p class="mute">Log in on the Profile tab to see and send messages.</p>'
+ +'<button id="g19retryprofile" class="go" style="display:none;font-size:19px">↻ Try loading my profile again</button></div>');
+msgNote.querySelector('#g19retryprofile').onclick=()=>{if(window.retryProfileLoad)window.retryProfileLoad()};
 wraps.messages.appendChild(msgNote);
 move($('msgpanel'),'messages');
 /* Profile: account/login + people + profile panel */
@@ -971,7 +1057,11 @@ document.querySelectorAll('[data-g12day]').forEach(c=>c.onchange=()=>{
 /* ---------- tab switching ---------- */
 function showG12Tab(t){g12Tab=t;Object.keys(wraps).forEach(k=>wraps[k].classList.toggle('on',k===t));
  document.querySelectorAll('[data-g12nav]').forEach(b=>b.classList.toggle('on',b.dataset.g12nav===t));
- window.scrollTo({top:0,behavior:'smooth'});g12Render()}
+ window.scrollTo({top:0,behavior:'smooth'});g12Render();
+ if(t==='messages'){
+  if(me&&!myProfile&&window.retryProfileLoad)window.retryProfileLoad();
+  else if(me&&myProfile){fillMsgContacts();loadMessages();
+   if(!msgContacts().length)refreshDash().then(()=>{fillMsgContacts();renderMessages()}).catch(()=>{})}}}
 window.g12ShowTab=showG12Tab;
 document.querySelectorAll('[data-g12nav]').forEach(b=>b.onclick=()=>showG12Tab(b.dataset.g12nav));
 $('g12quickoneoff').onclick=()=>{showG12Tab('more');setTimeout(()=>$('oneoff').click(),60)};
@@ -1011,6 +1101,10 @@ function renderRoute(){const box=$('g12route');if(!box)return;
    +(open?'<br>Started '+fmtT(open.start):'')+'</span>'
    +'<div class="g12btnrow"><a class="g12map" target="_blank" rel="noopener" href="'+mapsLink(s)+'">🧭 Directions</a>'
    +'<button class="small" data-g12check="'+esc(s.id)+'">✅ Checklist</button></div>'
+   +(function(){const t=todayEntryFor(s.id);
+     if(t&&t.alreadyDone&&t.end)return '<button class="small gold" data-undodone="'+esc(s.id)+'">↩ Undo already done ('+fmtH(hrs(t))+' counted)</button>';
+     if(t)return '';
+     return '<button class="go" style="font-size:19px" data-alreadydone="'+esc(s.id)+'">✓ Already done today'+(s.hours?' (+'+s.hours+' h)':'')+'</button>'})()
    +'<div data-g12access="'+esc(s.id)+'"></div>'
     +'<div class="g12btnrow"><button class="small" data-g12swap="'+esc(s.id)+'">🔄 Swap shift request</button>'
    +'<button class="small" data-g12contract="'+esc(s.id)+'">📄 Contract</button></div></div>'}).join('');
@@ -1105,6 +1199,9 @@ $('g12checkphoto').onchange=async()=>{const f=$('g12checkphoto').files[0];if(!f|
   $('g12checkstatus').textContent='✅ Finished photo saved ('+Math.round(photo.length*3/4096)+' KB).'}
  catch(e){$('g12checkstatus').textContent='Could not read that photo. Try another photo.'}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-g12check]');if(b)openChecklist(b.dataset.g12check)});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('#g12route [data-alreadydone]');if(a){markAlreadyDone(a.dataset.alreadydone);return}
+ const u=e.target.closest('#g12route [data-undodone]');if(u)undoAlreadyDone(u.dataset.undodone)});
 
 /* ---------- sites list extras + role gating ---------- */
 function decorateSites(){document.querySelectorAll('#sites .site').forEach((div,i)=>{
@@ -1137,7 +1234,9 @@ function gate(){const r=role(),logged=!!myProfile;
  $('tab-sites').style.display=logged?'':'none';
  $('g12msgnote').style.display=logged?'none':'block';
  const _np=$('g12msgnote').querySelector('p');
- if(_np)_np.textContent=me?'Loading your profile… messages open in a moment.':'Log in on the Profile tab to see and send messages.';
+ if(_np)_np.textContent=window.profileLoadError?window.profileLoadError
+  :(me?'Loading your profile… messages open in a moment.':'Log in on the Profile tab to see and send messages.');
+ const _rb=$('g19retryprofile');if(_rb)_rb.style.display=(me&&!myProfile&&window.profileLoadError)?'block':'none';
  if(r==='siteowner'||!logged)$('msgpanel').style.display='none';
  else $('msgpanel').style.display='block';
  if(mustChangePass&&g12Tab!=='profile')showG12Tab('profile')}
@@ -1298,7 +1397,7 @@ function startLive(){if(!fdb||!me||!myProfile)return;
  /* synthetic Main-owner contact so franchise/cleaner can message owner */
  ownerUid().then(ou=>{if(ou&&ou!==me.uid&&!peopleRows.some(u=>u.uid===ou)){
   peopleRows.push({uid:ou,username:g12OwnerName,name:(g12OwnerName||'Main owner')+' (Main owner)',role:'owner',franchiseId:null});
-  renderAddSitePeople()}});
+  renderAddSitePeople();fillMsgContacts();renderPeopleList();renderMessages()}});
  /* sites */
  try{let q=fdb.collection('gps_sites');
   if(role()==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
@@ -1484,7 +1583,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-g12s
    $('g12voicestatus').textContent='Recording… tap Stop when finished (keep under 1 minute).';
   }catch(err){alert('Microphone not allowed. Allow microphone and try again.')}}})();
 const _renderMessages=renderMessages;
-renderMessages=function(){_renderMessages();try{
+renderMessages=function(){_renderMessages();try{if(!me||!myProfile)return;
  const to=$('msgto').value;
  const rows=msgRows.filter(m=>(m.fromUid===me.uid&&m.toUid===to)||(m.fromUid===to&&m.toUid===me.uid));
  const divs=$('msglist').querySelectorAll('.site');
@@ -1825,7 +1924,7 @@ const _g13Render=g13Render;
 g13Render=function(){_g13Render();renderResetRequests()};
 
 
-/* ---------- gps18: update notification for everyone ---------- */
+/* ---------- gps18/gps19: update notification for everyone ---------- */
 let g18UpdateVer=null;
 function g18ShowUpdate(ver){if(g18UpdateVer===ver&&$('g18updatebar'))return;g18UpdateVer=ver;
  try{localStorage.setItem('gps-seen-version',ver);localStorage.setItem('gps-banner-seen',ver)}catch(e){} /* banner once per version */
