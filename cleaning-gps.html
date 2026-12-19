@@ -28,13 +28,13 @@ label{font-weight:700;display:block;margin-top:10px}
 <div id="authstatus" class="big">Checking login…</div>
 <p class="mute">Main owner sees everything. Franchise sees his sites + cleaners. Cleaner sees his sites + GPS timesheet. Site owner sees only his site. No login? Cleaner GPS still works on this phone only.</p>
 <div id="authform">
-<label>Your name</label><input id="authname" autocomplete="name" placeholder="Your name">
-<label>Email</label><input id="authemail" type="email" autocomplete="email" placeholder="you@example.com">
-<label>Password (8 or more)</label><input id="authpass" type="password" autocomplete="current-password" placeholder="Password">
+<label>Your name (only first time)</label><input id="authname" autocomplete="name" placeholder="e.g. Amrit Pandey" style="font-size:21px;min-height:64px">
+<label>Username — short name, no email</label><input id="authuser" autocomplete="username" autocapitalize="none" placeholder="e.g. amrit" style="font-size:24px;min-height:64px">
+<label>Password / PIN (6 or more)</label><input id="authpass" type="password" autocomplete="current-password" placeholder="Password or PIN" style="font-size:21px;min-height:64px">
 <button id="loginbtn" class="go" style="font-size:21px">▶ Log in</button>
 <button id="signupbtn" class="gold">Create my login (I was invited)</button>
 <button id="ownerbtn" class="small">First time only: Create Main owner</button>
-<button id="forgotbtn" class="small">Forgot password? Email me reset link</button>
+<p class="mute">Forgot password? Ask Main owner to reset it for you.</p>
 </div>
 <button id="logoutbtn" class="stop" style="display:none">Log out</button>
 <div id="authmsg" class="mute"></div></div>
@@ -42,10 +42,10 @@ label{font-weight:700;display:block;margin-top:10px}
 <div class="card" id="dashcard" style="display:none"><h2 id="dashtitle">Dashboard</h2>
 <div id="dashmsg" class="mute"></div>
 <div id="invitebox">
-<h2>✉️ Invite a person</h2>
-<p class="mute">Invite first. Then that person opens this page, taps “Create my login (I was invited)” with the same email.</p>
-<label>Their name</label><input id="invname" placeholder="Name">
-<label>Their email</label><input id="invemail" type="email" placeholder="person@example.com">
+<h2>👤 Invite a person</h2>
+<p class="mute">Invite first with a short username. Then that person opens this page, types the same username, taps “Create my login (I was invited)”.</p>
+<label>Their name</label><input id="invname" placeholder="e.g. Dhurba" style="font-size:21px;min-height:64px">
+<label>Their username — short, no email</label><input id="invuser" autocapitalize="none" placeholder="e.g. dhurba" style="font-size:24px;min-height:64px">
 <label>Role</label><select id="invrole"></select>
 <label>Franchise</label><select id="invfranchise"></select>
 <label>Site (for Site owner)</label><select id="invsite"></select>
@@ -322,7 +322,10 @@ function dashMsg(t){$('dashmsg').textContent=t||''}
 try{firebase.initializeApp(FB_CONFIG);fauth=firebase.auth();fdb=firebase.firestore();
  try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 }catch(e){$('authstatus').textContent='Online login not available. Cleaner GPS works on this phone.'}
-function entryDoc(e){return{cleanerId:me.uid,cleanerName:myProfile.name||me.email,cleanerEmail:me.email,
+function cleanUser(v){return (v||'').trim().toLowerCase().replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'').replace(/^[._-]+|[._-]+$/g,'')}
+function userEmail(u){return u+'@waikato-cleaning.local'}
+function showUser(e){return (e||'').replace('@waikato-cleaning.local','')}
+function entryDoc(e){return{cleanerId:me.uid,cleanerName:myProfile.name||showUser(me.email),cleanerUsername:myProfile.username||showUser(me.email),cleanerEmail:me.email,
  franchiseId:myProfile.franchiseId||null,siteId:e.siteId||null,siteName:e.name||'',name:e.name||'',
  jobTypes:typesOf(e),address:e.address||'',oneoff:!!e.oneoff,date:e.date,start:e.start,end:e.end||null,
  hours:e.end?hrs(e):0,auto:!!e.auto,updatedAt:Date.now()}}
@@ -342,7 +345,7 @@ async function loadFranchises(){franchises=[];
  const opts=franchises.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
  $('invfranchise').innerHTML=(myProfile&&myProfile.role==='owner'?'<option value="">No franchise / main</option>':'')+opts;
  if(myProfile&&myProfile.franchiseId)$('invfranchise').value=myProfile.franchiseId;
- $('frlist').innerHTML=franchises.length?franchises.map(f=>`<div class="site"><b>${esc(f.name)}</b><br><span class="mute">${esc(f.ownerEmail||'')}</span></div>`).join(''):'<p class="mute">No franchise yet. Main owner adds franchise first.</p>';}
+ $('frlist').innerHTML=franchises.length?franchises.map(f=>`<div class="site"><b>${esc(f.name)}</b><br><span class="mute">${esc(f.ownerUsername||showUser(f.ownerEmail)||'')}</span></div>`).join(''):'<p class="mute">No franchise yet. Main owner adds franchise first.</p>';}
 function fillInviteOptions(){$('invsite').innerHTML=db.sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
  const roles=myProfile.role==='owner'?['franchise','cleaner','siteowner']:['cleaner','siteowner'];
  $('invrole').innerHTML=roles.map(r=>`<option value="${r}">${ROLE_LABEL[r]}</option>`).join('');
@@ -352,14 +355,14 @@ function fillInviteOptions(){$('invsite').innerHTML=db.sites.map(s=>`<option val
  $('syncallbtn').style.display=myProfile.role==='siteowner'?'none':'block';}
 async function refreshDash(){if(!me||!myProfile)return;
  $('dashcard').style.display='block';
- $('dashtitle').textContent=ROLE_LABEL[myProfile.role]+' dashboard — '+(myProfile.name||me.email);
+ $('dashtitle').textContent=ROLE_LABEL[myProfile.role]+' dashboard — '+(myProfile.name||myProfile.username||showUser(me.email));
  fillInviteOptions();await loadFranchises();
  // People
  try{let q=fdb.collection('gps_users');
   if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
   if(myProfile.role==='siteowner'){$('peoplelist').innerHTML='<p class="mute">Site owner sees only his site times below.</p>'}
   else{const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push(d.data()));
-   $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">${esc(u.email||'')}${u.siteName?' · '+esc(u.siteName):''}</span></div>`).join(''):'<p class="mute">No people yet.</p>';}
+   $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">${esc(u.username||showUser(u.email)||'')}${u.siteName?' · '+esc(u.siteName):''}</span></div>`).join(''):'<p class="mute">No people yet.</p>';}
  }catch(e){$('peoplelist').innerHTML='<p class="mute">People list not available yet. Firestore rules may need publishing.</p>'}
  // Cloud sites
  try{let q=fdb.collection('gps_sites');
@@ -387,12 +390,12 @@ async function afterAuth(user){me=user;myProfile=null;
  if(!user){$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();return}
- $('authstatus').textContent='Logged in: '+user.email;
+ $('authstatus').textContent='Logged in: '+showUser(user.email);
  $('authform').style.display='none';$('logoutbtn').style.display='block';
  try{const d=await fdb.collection('gps_users').doc(user.uid).get();
-  if(!d.exists){authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this email, then create login again or contact owner.');return}
+  if(!d.exists){authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this username.');return}
   myProfile=d.data();
-  $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||user.email);
+  $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||myProfile.username||showUser(user.email));
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');
   authMsg('☁️ Online login ready.');
   await refreshDash();
@@ -403,50 +406,49 @@ async function checkBootstrap(){if(!fdb)return;
   if(d.exists){$('ownerbtn').style.display='none'}
   else{$('ownerbtn').style.display='block';authMsg('First setup: Main owner creates account first, then invites everyone.')}
  }catch(e){/* rules not published yet; keep button, degrade gracefully */}}
-function creds(){return{name:$('authname').value.trim(),email:$('authemail').value.trim().toLowerCase(),pass:$('authpass').value}}
+function creds(){const username=cleanUser($('authuser').value);return{name:$('authname').value.trim(),username,email:userEmail(username),pass:$('authpass').value}}
 function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name first.');return false}
- if(!c.email||c.pass.length<8){alert('Type email and password of 8 or more characters.');return false}return true}
+ if(!c.username||c.username.length<2){alert('Type a short username, e.g. amrit');return false}
+ if(c.pass.length<6){alert('Password / PIN must be 6 or more.');return false}return true}
 if(fauth){fauth.onAuthStateChanged(afterAuth);
  $('loginbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,false))return;
   try{authMsg('Logging in…');await fauth.signInWithEmailAndPassword(c.email,c.pass)}
-  catch(e){authMsg('Login failed: wrong email/password, or account not created yet.')}};
- $('forgotbtn').onclick=async()=>{const c=creds();if(!c.email)return alert('Type your email first.');
-  try{await fauth.sendPasswordResetEmail(c.email);authMsg('Reset email sent. Check inbox/spam.')}catch(e){authMsg('Could not send reset email.')}};
+  catch(e){authMsg('Login failed: wrong username/password, or account not created yet.')}};
  $('ownerbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
   try{const meta=await fdb.collection('gps_meta').doc('bootstrap').get().catch(()=>null);
    if(meta&&meta.exists)return alert('Main owner already created. Log in, or ask owner to invite you.');
    authMsg('Creating Main owner…');
    const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
-   await fdb.collection('gps_meta').doc('bootstrap').set({ownerUid:cred.user.uid,email:c.email,createdAt:Date.now()});
-   await fdb.collection('gps_users').doc(cred.user.uid).set({email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,createdAt:Date.now()});
+   await fdb.collection('gps_meta').doc('bootstrap').set({ownerUid:cred.user.uid,username:c.username,email:c.email,createdAt:Date.now()});
+   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,createdAt:Date.now()});
    authMsg('✅ Main owner created. Now add franchise and invite people below.');afterAuth(cred.user);
   }catch(e){authMsg('Could not create Main owner: '+(e.code||e.message)+'. If rules are not published yet, owner must publish Firestore rules first.')}};
  $('signupbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
   try{authMsg('Creating your login…');
    const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
-   const inv=await fdb.collection('gps_invites').doc(c.email).get();
-   if(!inv.exists){authMsg('Account created, but no invite found for this email. Ask Main owner/Franchise to invite this exact email.');return}
+   const inv=await fdb.collection('gps_invites').doc(c.username).get();
+   if(!inv.exists){authMsg('Account created, but no invite found for username '+c.username+'. Ask Main owner/Franchise to invite this exact username.');return}
    const i=inv.data();
-   await fdb.collection('gps_users').doc(cred.user.uid).set({email:c.email,name:c.name||i.name||'',role:i.role,
+   await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name||i.name||'',role:i.role,
     franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,createdAt:Date.now()});
-   await fdb.collection('gps_invites').doc(c.email).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
+   await fdb.collection('gps_invites').doc(c.username).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
    authMsg('✅ Welcome, '+ROLE_LABEL[i.role]+'.');afterAuth(cred.user);
   }catch(e){authMsg('Could not create login: '+(e.code||e.message))}};
  $('logoutbtn').onclick=()=>fauth.signOut();
  $('addfrbtn').onclick=async()=>{const name=$('frname').value.trim();if(!name)return alert('Type franchise name.');
-  try{await fdb.collection('gps_franchises').add({name,ownerUid:me.uid,ownerEmail:me.email,createdAt:Date.now()});
+  try{await fdb.collection('gps_franchises').add({name,ownerUid:me.uid,ownerUsername:myProfile.username||showUser(me.email),ownerEmail:me.email,createdAt:Date.now()});
    $('frname').value='';dashMsg('✅ Franchise added: '+name);refreshDash()}catch(e){dashMsg('Could not add franchise: '+(e.code||e.message))}};
- $('invitebtn').onclick=async()=>{const email=$('invemail').value.trim().toLowerCase(),name=$('invname').value.trim(),role=$('invrole').value;
-  if(!name||!email)return alert('Type their name and email.');
+ $('invitebtn').onclick=async()=>{const username=cleanUser($('invuser').value),name=$('invname').value.trim(),role=$('invrole').value;
+  if(!name||username.length<2)return alert('Type their name and a short username, e.g. dhurba');
   let franchiseId=$('invfranchise').value||null;
   if(myProfile.role==='franchise')franchiseId=myProfile.franchiseId||null;
   const site=db.sites.find(s=>s.id===$('invsite').value);
   const fr=franchises.find(f=>f.id===franchiseId);
-  try{await fdb.collection('gps_invites').doc(email).set({email,name,role,franchiseId,
+  try{await fdb.collection('gps_invites').doc(username).set({username,email:userEmail(username),name,role,franchiseId,
     franchiseName:fr?fr.name:null,siteId:role==='siteowner'&&site?site.id:null,
-    siteName:role==='siteowner'&&site?site.name:null,invitedBy:me.uid,invitedByEmail:me.email,
+    siteName:role==='siteowner'&&site?site.name:null,invitedBy:me.uid,invitedByUsername:myProfile.username||showUser(me.email),invitedByEmail:me.email,
     status:'pending',createdAt:Date.now()});
-   dashMsg('✅ Invite saved for '+email+' as '+ROLE_LABEL[role]+'. Tell them: open this page, tap Create my login with same email.');
+   dashMsg('✅ Invite saved for username '+username+' as '+ROLE_LABEL[role]+'. Tell them: open this page, type username '+username+', tap Create my login.');
   }catch(e){dashMsg('Could not save invite: '+(e.code||e.message))}};
  $('seedsitesbtn').onclick=async()=>{let franchiseId=myProfile.franchiseId||($('invfranchise').value||null);
   let ok=0;for(const s of db.sites){try{await fdb.collection('gps_sites').doc((franchiseId||'main')+'_'+s.id).set(
