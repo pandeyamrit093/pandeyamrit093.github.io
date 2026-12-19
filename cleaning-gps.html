@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cleaning GPS Timesheet</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}html{font-size:18px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b2e35;color:#fff;line-height:1.45}
+main{width:100%;padding:14px 12px 90px}h1{font-size:27px;margin:4px 0}h2{font-size:22px;margin:6px 0}
+.card{background:#fff;color:#123;border-radius:16px;padding:16px;margin:12px 0}
+button,input,select,textarea{font-size:18px;min-height:56px;border-radius:12px;border:2px solid #789;padding:10px;width:100%}
+button{background:#eef6f3;font-weight:700;cursor:pointer;margin:5px 0}
+.go{background:#0a7a42;color:#fff;border-color:#0a7a42}.stop{background:#b42318;color:#fff;border-color:#b42318}
+.gold{background:#f4b400}.small{min-height:48px;font-size:16px}.row{display:flex;gap:8px}.row>*{flex:1}
+.mute{color:#456;font-size:16px}.big{font-size:24px;font-weight:800}.warn{background:#fff3cd}
+#popup{position:fixed;inset:auto 12px 16px 12px;background:#0a7a42;color:#fff;border-radius:16px;padding:18px;font-size:21px;font-weight:800;display:none;z-index:99;box-shadow:0 8px 30px #0008}
+.site{border-top:1px solid #ccd;padding:12px 0}.tag{display:inline-block;background:#e8f3ee;border-radius:20px;padding:2px 10px;font-size:15px}
+label{font-weight:700;display:block;margin-top:10px}
+</style></head><body><main>
+<h1>🧹 Cleaning GPS Timesheet</h1>
+<p>Auto start when you reach a saved site. Auto finish when you leave.</p>
+<div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Location is checked only against your saved sites below, and entries stay on this phone.</div>
+
+<div class="card"><h2>GPS</h2><div id="status" class="big">GPS off</div><p id="near" class="mute"></p>
+<button id="toggle" class="go">▶ Start GPS watching</button>
+<button id="notify" class="small">🔔 Allow notifications</button></div>
+
+<div class="card"><h2>Today</h2><div id="today"></div>
+<button id="copy" class="gold">📋 Copy today timesheet</button>
+<button id="share" class="small">Share timesheet</button></div>
+
+<div class="card"><h2>Manual start / finish</h2>
+<label>Site</label><select id="msite"></select>
+<div class="row"><button id="mstart" class="go">Start now</button><button id="mfinish" class="stop">Finish now</button></div></div>
+
+<div class="card"><h2>My sites</h2><p class="mute">Tap “I am here” when standing at a site to fix its exact location. Approx = address found on map, please correct on site if wrong.</p><div id="sites"></div>
+<h2>Add site</h2><label>Name</label><input id="newname" placeholder="Site name">
+<label>Address (optional)</label><input id="newaddr" placeholder="Street address, Hamilton">
+<label>Default hours</label><input id="newhours" inputmode="decimal" placeholder="2">
+<button id="addsite" class="go">Add site</button></div>
+
+<div class="card"><h2>All entries</h2><div id="entries"></div></div>
+</main><div id="popup" role="alert"></div>
+<script>
+'use strict';
+const SEED=[
+['Kihikihi School','Kihikihi','Mon Wed Fri',3,-38.04009,175.35478,'approx'],
+['Fairview Ford / Motors','473 Te Rapa Rd, Hamilton','Mon Wed Fri Sat',3,-37.76110,175.24906,'approx'],
+['Virbac NZ','26 Maui St, Pukete, Hamilton','Mon Wed Fri',3,-37.73857,175.22711,'approx'],
+['Lugtons, big building','1010 Victoria St, Whitiora','Mon-Fri',2,-37.77889,175.27569,'approx'],
+['Lugtons, small building','1010 Victoria St, Whitiora','Mon Wed Fri',1,-37.77889,175.27569,'approx'],
+['River Road site 1','748 River Road, Chartwell','Mon Wed Fri',1,-37.75999,175.26756,'approx'],
+['River Road site 2','748 River Road, Chartwell','Mon Wed Fri',1.5,-37.75999,175.26756,'approx'],
+['Parkwood','6 Gordonton Road, Hamilton','Mon Wed Fri',1,-37.74919,175.29408,'approx'],
+['Roadmarkers NZ','69 Killarney Road, Hamilton','Fri',null,-37.79580,175.26271,'approx'],
+['Waikato Vet Centre, equine','11 Pickering Rd, Cambridge','Sat',2,-37.84557,175.43805,'approx'],
+['Habitat office','422 Te Rapa Road, Hamilton','Sat',2,-37.76317,175.25196,'approx'],
+['Argus Fire','11 Tasman Road, Avalon','Sat',2,-37.75507,175.23204,'approx'],
+['Turn and Gymnastic Circle','Willoughby St / Richmond St, Hamilton','Sat',2,-37.77955,175.26931,'approx - street only'],
+['The Bedroom Store','856 Victoria St, Hamilton','Fortnightly',null,-37.78032,175.27708,'approx'],
+['Cutshop Waikato','47 Northway Street, Hamilton','Fortnightly',null,-37.75754,175.23903,'approx'],
+['Dairy Goat Co-operative','18 Gallagher Dr, Melville, Hamilton','Casual',8,-37.81050,175.26792,'approx']
+].map((s,i)=>({id:'s'+i,name:s[0],address:s[1],days:s[2],hours:s[3],lat:s[4],lon:s[5],conf:s[6]}));
+const K='gps-timesheet-v1';
+let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!db||!db.sites){db={sites:SEED,entries:[]};save()}
+function save(){localStorage.setItem(K,JSON.stringify(db))}
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr=()=>new Date().toLocaleDateString('en-CA');
+const fmtT=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
+const hrs=e=>e.end?Math.max(0,(e.end-e.start)/36e5):0;
+const fmtH=h=>h.toFixed(2).replace(/\.?0+$/,'')+' h';
+function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block';setTimeout(()=>p.style.display='none',8000);
+ if(navigator.vibrate)navigator.vibrate([300,150,300]);
+ if(window.Notification&&Notification.permission==='granted')try{new Notification('Cleaning Timesheet',{body:msg})}catch(e){}}
+function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
+function startSite(site,auto){if(openEntry(site.id))return;
+ db.entries.push({id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null});save();render();
+ popup('✅ Started: '+site.name+' at '+fmtT(Date.now()));}
+function finishSite(site,auto,when){const e=openEntry(site.id);if(!e)return;e.end=when||Date.now();e.awaySince=null;save();render();
+ popup('🏁 Finished: '+site.name+' — '+fmtH(hrs(e))+' today total '+fmtH(dayTotal()));}
+function dayTotal(d){d=d||todayStr();return db.entries.filter(e=>e.date===d&&e.end).reduce((a,e)=>a+hrs(e),0)}
+function dist(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
+ return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
+let watchId=null,lastPos=null;
+function onPos(p){lastPos=p.coords;const c=p.coords;
+ const near=db.sites.filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,c.latitude,c.longitude)})).sort((a,b)=>a.d-b.d);
+ $('status').textContent='GPS on (±'+Math.round(c.accuracy)+' m)';
+ $('near').textContent=near.length?('Nearest: '+near[0].s.name+' — '+Math.round(near[0].d)+' m away'):'No saved site locations';
+ near.forEach(({s,d})=>{const e=openEntry(s.id);
+  if(d<=200&&!e)startSite(s,true);
+  if(e){if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}
+     else if(Date.now()-e.awaySince>=120000)finishSite(s,true,e.awaySince);}
+    else if(e.awaySince){e.awaySince=null;save()}}});
+ renderToday();}
+function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('status').textContent='GPS off';$('toggle').textContent='▶ Start GPS watching';return}
+ if(!navigator.geolocation){alert('This phone/browser has no GPS.');return}
+ watchId=navigator.geolocation.watchPosition(onPos,e=>{$('status').textContent='GPS error: '+e.message},
+  {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+ $('status').textContent='Finding GPS…';$('toggle').textContent='⏹ Stop GPS watching';}
+function entryHtml(e,editable){return `<div class="site"><b>${esc(e.name)}</b> ${e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
+ ${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}
+ ${editable?`<div class="row"><button class="small" data-edit="${e.id}">✏️ Edit times</button><button class="small" data-del="${e.id}">🗑 Delete</button></div>`:''}</div>`}
+function renderToday(){const list=db.entries.filter(e=>e.date===todayStr());
+ $('today').innerHTML=(list.length?list.map(e=>entryHtml(e,false)).join(''):'<p class="mute">No entries today yet.</p>')
+  +`<p class="big">Total finished today: ${fmtH(dayTotal())}</p>`}
+function render(){renderToday();
+ $('msite').innerHTML=db.sites.map(s=>`<option value="${s.id}">${esc(s.name)}${openEntry(s.id)?' (working)':''}</option>`).join('');
+ $('sites').innerHTML=db.sites.map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
+ <div class="row"><button class="small" data-here="${s.id}">📍 I am here: save location</button>
+ <button class="small" data-geo="${s.id}">Find from address</button></div></div>`).join('');
+ $('entries').innerHTML=db.entries.slice().reverse().slice(0,60).map(e=>entryHtml(e,true)).join('')||'<p class="mute">No entries yet.</p>';
+ document.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>saveHere(b.dataset.here));
+ document.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>geocodeSite(db.sites.find(s=>s.id===b.dataset.geo)));
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render()}});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));}
+function saveHere(id){const go=c=>{const s=db.sites.find(x=>x.id===id);s.lat=c.latitude;s.lon=c.longitude;s.conf='exact, saved on site';save();render();popup('📍 Location saved for '+s.name)};
+ if(lastPos&&confirm('Use current GPS position for this site?'))return go(lastPos);
+ navigator.geolocation.getCurrentPosition(p=>go(p.coords),e=>alert('GPS error: '+e.message),{enableHighAccuracy:true,timeout:20000});}
+async function geocodeSite(s){if(!s.address)return alert('No address saved.');
+ try{const q=encodeURIComponent(s.address+', New Zealand');
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+q);
+  const j=await r.json();if(!j.length)return alert('Address not found. Use “I am here” at the site.');
+  s.lat=+j[0].lat;s.lon=+j[0].lon;s.conf='approx, from address';save();render();popup('📍 Approx location saved for '+s.name);
+ }catch(e){alert('Could not search address. Check internet, or use “I am here”.')}}
+function editEntry(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
+ const toLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+ const s=prompt('Start time (YYYY-MM-DDTHH:MM)',toLocal(e.start));if(!s)return;
+ const en=prompt('Finish time, blank = still working',e.end?toLocal(e.end):'');
+ const st=new Date(s).getTime();if(!st)return alert('Start time not understood.');
+ e.start=st;e.end=en?new Date(en).getTime():null;e.date=new Date(st).toLocaleDateString('en-CA');save();render();}
+function sheetText(){const d=todayStr(),list=db.entries.filter(e=>e.date===d);
+ return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${e.name}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
+ +'\nTotal: '+fmtH(dayTotal(d));}
+$('toggle').onclick=toggleGPS;
+$('notify').onclick=()=>{if(window.Notification)Notification.requestPermission().then(p=>popup('Notifications: '+p));else alert('Notifications not supported here.')};
+$('mstart').onclick=()=>startSite(db.sites.find(s=>s.id===$('msite').value),false);
+$('mfinish').onclick=()=>finishSite(db.sites.find(s=>s.id===$('msite').value),false);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(sheetText());popup('📋 Timesheet copied')}catch(e){prompt('Copy your timesheet:',sheetText())}};
+$('share').onclick=async()=>{if(navigator.share)try{await navigator.share({title:'Cleaning timesheet',text:sheetText()})}catch(e){}else $('copy').click()};
+$('addsite').onclick=async()=>{const name=$('newname').value.trim();if(!name)return alert('Type site name first.');
+ const s={id:'s'+Date.now(),name,address:$('newaddr').value.trim(),days:'Casual',hours:parseFloat($('newhours').value)||null,lat:null,lon:null,conf:'not saved yet'};
+ db.sites.push(s);save();render();if(s.address)geocodeSite(s);popup('Site added: '+name)};
+render();
+</script></body></html>
