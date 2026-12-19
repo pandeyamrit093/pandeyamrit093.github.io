@@ -716,24 +716,38 @@ async function sendIssue(){const site=db.sites.find(s=>s.id===$('issuesite').val
  $('issuepreview').style.display='none';$('issuephotostatus').textContent='';$('issuepanel').style.display='none';
  renderIssues();popup('⚠️ Problem report saved: '+site.name);}
 
-async function afterAuth(user){me=user;myProfile=null;
- if(!user){myProfile=null;window.assignedSiteIds=null;mustChangePass=false;$('changepasspanel').style.display='none';$('changepassbtn').style.display='none';render();$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
+let authSeq=0;
+function syncAuthUI(){try{render()}catch(e){}
+ const lbl=document.querySelector('[data-g12label="profile"]');if(lbl)lbl.textContent='Profile';
+ const note=$('g12msgnote');
+ if(note){note.style.display=myProfile?'none':'block';
+  const np=note.querySelector('p');if(np)np.textContent=me?'Loading your profile… messages open in a moment.':'Log in on the Profile tab to see and send messages.'}
+ if(myProfile&&myProfile.role!=='siteowner'&&$('msgpanel'))$('msgpanel').style.display='block'}
+window.syncAuthUI=syncAuthUI;
+async function afterAuth(user){const seq=++authSeq;me=user;
+ if(!user){myProfile=null;window.assignedSiteIds=null;mustChangePass=false;$('changepasspanel').style.display='none';$('changepassbtn').style.display='none';$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
-  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();loadIssues();if(window.startGPSAuto)startGPSAuto();return}
+  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');syncAuthUI();checkBootstrap();loadIssues();if(window.startGPSAuto)startGPSAuto();return}
  $('authstatus').textContent='Logged in: '+showUser(user.email);
- $('authform').style.display='none';$('logoutbtn').style.display='block';$('changepassbtn').style.display='block';
- try{const d=await fdb.collection('gps_users').doc(user.uid).get();
-  if(!d.exists){authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this username.');return}
+ $('authform').style.display='none';$('logoutbtn').style.display='block';$('changepassbtn').style.display='block';syncAuthUI();
+ try{let d=null;
+  /* gps18: account creation fires auth BEFORE gps_users doc is written;
+     retry a few times instead of staying "not logged in" forever. */
+  for(let i=0;i<6;i++){d=await fdb.collection('gps_users').doc(user.uid).get();
+   if(d.exists||seq!==authSeq)break;
+   await new Promise(r=>setTimeout(r,700))}
+  if(seq!==authSeq)return;
+  if(!d.exists){myProfile=null;syncAuthUI();authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this username.');return}
   myProfile=d.data();
   $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||myProfile.username||showUser(user.email));
   document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');if(myProfile.role!=='siteowner'&&window.startGPSAuto)startGPSAuto();
-  applyAssigned();
+  applyAssigned();syncAuthUI();
   mustChangePass=!!myProfile.mustChangePassword;
-  if(mustChangePass){showChangePass(true);authMsg('🔑 First time: make your own new password below. Then app opens.');return}
+  if(mustChangePass){showChangePass(true);authMsg('🔑 First time: make your own new password below. Then app opens.');syncAuthUI();return}
   authMsg('☁️ Online login ready.');
-  await refreshDash();
+  await refreshDash();syncAuthUI();
   if(myProfile.role!=='siteowner')syncAll();
- }catch(e){authMsg('Could not load your role. Firestore rules may need publishing. Cleaner GPS still works on this phone. ('+(e.code||e.message)+')')}}
+ }catch(e){syncAuthUI();authMsg('Could not load your role. Firestore rules may need publishing. Cleaner GPS still works on this phone. ('+(e.code||e.message)+')')}}
 async function checkBootstrap(){if(!fdb)return;
  try{const d=await fdb.collection('gps_meta').doc('bootstrap').get();
   if(d.exists){$('ownerbtn').style.display='none'}
@@ -750,7 +764,9 @@ async function saveNewPassword(){const a=$('newpass').value,b=$('newpass2').valu
   if(myProfile){await fdb.collection('gps_users').doc(me.uid).update({mustChangePassword:false,updatedAt:Date.now()}).catch(()=>{});myProfile.mustChangePassword=false;}
   mustChangePass=false;$('newpass').value='';$('newpass2').value='';$('changepasspanel').style.display='none';
   popup('✅ Password changed. Use your new password next time.');authMsg('✅ Password changed.');
-  await refreshDash();if(myProfile&&myProfile.role!=='siteowner')syncAll();
+  if(!myProfile&&me)await afterAuth(me); /* gps18: profile may not have loaded yet */
+  syncAuthUI();
+  await refreshDash();syncAuthUI();if(myProfile&&myProfile.role!=='siteowner')syncAll();
  }catch(e){$('passmsg').textContent='Could not change password. Log out, log in again, then change. ('+(e.code||e.message)+')'}}
 async function firstTimeCreate(c){const cred=await fauth.createUserWithEmailAndPassword(c.email,'123456');
  const inv=await fdb.collection('gps_invites').doc(c.username).get();
@@ -770,7 +786,7 @@ function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name firs
 if(fauth){fauth.onAuthStateChanged(afterAuth);
  $('loginbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,false))return;
   try{authMsg('Logging in…');await fauth.signInWithEmailAndPassword(c.email,c.pass)}
-  catch(e){if(c.pass==='123456'){try{authMsg('First time: creating your account…');await firstTimeCreate(c)}
+  catch(e){if(c.pass==='123456'){try{authMsg('First time: creating your account…');const cred=await firstTimeCreate(c);await afterAuth(cred.user)}
     catch(e2){authMsg(e2.message==='no-invite'?'No invite found for username '+c.username+'. Ask Main owner/Franchise to invite this exact username first.':'Could not create first login: '+(e2.code||e2.message))}}
    else authMsg('Login failed: wrong username/password. First time? Use password 123456.')}};
  $('ownerbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;if(c.pass!=='123456')return alert('First time Main owner: use password 123456. App will ask you to make your own password next.');
@@ -827,7 +843,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps17';
+const G12_VER='gps18';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
@@ -1033,8 +1049,8 @@ function renderHome(){const name=myProfile?(myProfile.name||myProfile.username):
  const h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  $('g12greet').textContent='👋 '+greet+(name?', '+name:'')
   +(myProfile&&myProfile.cleanerOfMonth===todayStr().slice(0,7)?' 🏆 Cleaner of the Month':'');
- $('g12role').textContent=myProfile?((ROLE_LABEL[myProfile.role]||myProfile.role)+' · '+(myProfile.name||myProfile.username||'')):'Cleaning GPS Timesheet · not logged in';
- const lbl=document.querySelector('[data-g12label="profile"]');if(lbl)lbl.textContent=t(myProfile?'profile':'login');
+ $('g12role').textContent=myProfile?((ROLE_LABEL[myProfile.role]||myProfile.role)+' · '+(myProfile.name||myProfile.username||'')):(me?('Cleaning GPS Timesheet · logged in: '+showUser(me.email)):'Cleaning GPS Timesheet · not logged in');
+ const lbl=document.querySelector('[data-g12label="profile"]');if(lbl)lbl.textContent=t('profile');
  const open=db.entries.find(e=>!e.end);
  if(open){const mins=Math.max(0,Math.round((Date.now()-open.start)/60000));
   $('g12status').textContent='▶ Working: '+displayName(open);
@@ -1120,7 +1136,10 @@ function gate(){const r=role(),logged=!!myProfile;
  $('tab-cleaners').style.display=logged?'':'none';
  $('tab-sites').style.display=logged?'':'none';
  $('g12msgnote').style.display=logged?'none':'block';
- if(!logged||r==='siteowner')$('msgpanel').style.display='none';
+ const _np=$('g12msgnote').querySelector('p');
+ if(_np)_np.textContent=me?'Loading your profile… messages open in a moment.':'Log in on the Profile tab to see and send messages.';
+ if(r==='siteowner'||!logged)$('msgpanel').style.display='none';
+ else $('msgpanel').style.display='block';
  if(mustChangePass&&g12Tab!=='profile')showG12Tab('profile')}
 const addSiteBtn=$('addsite');
 if(addSiteBtn)addSiteBtn.addEventListener('click',e=>{if(role()==='cleaner'||role()==='siteowner'){
@@ -1805,6 +1824,39 @@ async function approveReset(id,username){
 const _g13Render=g13Render;
 g13Render=function(){_g13Render();renderResetRequests()};
 
+
+/* ---------- gps18: update notification for everyone ---------- */
+let g18UpdateVer=null;
+function g18ShowUpdate(ver){if(g18UpdateVer===ver&&$('g18updatebar'))return;g18UpdateVer=ver;
+ let bar=$('g18updatebar');
+ if(!bar){bar=el('<div id="g18updatebar" role="alert" style="position:fixed;left:12px;right:12px;bottom:86px;z-index:9999;background:#0a7a42;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:18px">'
+  +'<b>🔔 New update available</b><br><span id="g18updatetxt"></span>'
+  +'<div style="display:flex;gap:10px;margin-top:10px"><button id="g18updatebtn" style="flex:1;background:#fff;color:#0a7a42;font-weight:800;border-radius:12px;padding:12px;font-size:18px">⬆️ Tap update</button>'
+  +'<button id="g18updatelater" style="background:transparent;color:#fff;border:2px solid #fff;border-radius:12px;padding:12px;font-size:16px">Later</button></div></div>');
+  document.body.appendChild(bar);
+  $('g18updatebtn').onclick=()=>{try{sessionStorage.setItem('gps-updated-to',ver)}catch(e){}
+   location.replace(location.pathname+'?v='+encodeURIComponent(ver)+'&t='+Date.now())};
+  $('g18updatelater').onclick=()=>{bar.style.display='none';
+   try{sessionStorage.setItem('gps-update-later',ver)}catch(e){}}}
+ bar.style.display='block';
+ $('g18updatetxt').textContent='Version '+ver+' is ready (you have '+G12_VER+'). Tap update to load the latest app.';
+ try{if(window.Notification&&Notification.permission==='granted'
+   &&sessionStorage.getItem('gps-update-notified')!==ver){
+  sessionStorage.setItem('gps-update-notified',ver);
+  new Notification('🔔 Cleaning GPS update available',{body:'New version '+ver+' ready. Open the app and tap Update.'})}}catch(e){}
+ try{popup('🔔 New update available — tap Update')}catch(e){}}
+async function g18CheckUpdate(){try{
+  const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});
+  if(!r.ok)return;const html=await r.text();
+  const m=html.match(/G12_VER='(gps\d+)'/);if(!m)return;
+  const latest=m[1],num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
+  if(num(latest)>num(G12_VER)){
+   let later='';try{later=sessionStorage.getItem('gps-update-later')||''}catch(e){}
+   if(later!==latest)g18ShowUpdate(latest)}
+ }catch(e){/* offline: try again later */}}
+setTimeout(g18CheckUpdate,2500);
+setInterval(g18CheckUpdate,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)g18CheckUpdate()});
 
 /* ---------- init ---------- */
 showG12Tab('home');applyLang();g12Render();renderAddSitePeople();
