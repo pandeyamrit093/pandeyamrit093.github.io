@@ -14,6 +14,10 @@ button{background:#eef6f3;font-weight:700;cursor:pointer;margin:5px 0}
 #popup{position:fixed;inset:auto 12px 16px 12px;background:#0a7a42;color:#fff;border-radius:16px;padding:18px;font-size:21px;font-weight:800;display:none;z-index:99;box-shadow:0 8px 30px #0008}
 .site{border-top:1px solid #ccd;padding:12px 0}.tag{display:inline-block;background:#e8f3ee;border-radius:20px;padding:2px 10px;font-size:15px}
 label{font-weight:700;display:block;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{width:auto;flex:1 1 42%;min-height:60px;font-size:19px;border-radius:999px;background:#fff;border:3px solid #789}
+.chip.on{background:#0a7a42;color:#fff;border-color:#0a7a42}
+#oneoffpanel{border:3px solid #0a7a42;border-radius:16px;padding:14px;margin-top:12px;background:#f2fbf6}
 </style></head><body><main>
 <h1>🧹 Cleaning GPS Timesheet</h1>
 <p>Auto start when you reach a saved site. Auto finish when you leave.</p>
@@ -22,7 +26,16 @@ label{font-weight:700;display:block;margin-top:10px}
 <div class="card"><h2>One-off job (someone's home)</h2>
 <p class="mute">Carpet cleaning or extra job, not a regular site? Tap when you arrive. It finds the address, starts timing, and auto-stops when you leave.</p>
 <button id="oneoff" class="go" style="font-size:21px">🧹 I'm here for cleaning (one-off job)</button>
-<div id="oneoffstatus" class="mute"></div></div>
+<div id="oneoffstatus" class="mute"></div>
+<div id="oneoffpanel" style="display:none">
+<div class="big" id="oneoffaddr"></div>
+<p><b>What job are you doing here? Tap one or more:</b></p>
+<div id="jobchips" class="chips"></div>
+<div id="otherwrap" style="display:none"><label>Other job — type it:</label>
+<input id="otherjob" placeholder="e.g. Oven cleaning"></div>
+<button id="oneoffstart" class="go" style="font-size:22px">▶ Start timing</button>
+<button id="oneoffcancel" class="small">Cancel</button>
+</div></div>
 
 <div class="card"><h2>GPS</h2><div id="status" class="big">GPS off</div><p id="near" class="mute"></p>
 <button id="toggle" class="go">▶ Start GPS watching</button>
@@ -107,6 +120,9 @@ const todayStr=()=>new Date().toLocaleDateString('en-CA');
 const fmtT=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
 const hrs=e=>e.end?Math.max(0,(e.end-e.start)/36e5):0;
 const fmtH=h=>h.toFixed(2).replace(/\.?0+$/,'')+' h';
+const JOB_TYPES=['Carpet cleaning','Deep cleaning','Water blasting','Window cleaning / squeegee','Hedge trimming','Lawn mowing','Regular house cleaning','End of tenancy','Rubbish removal','Other'];
+const typesOf=e=>Array.isArray(e.jobTypes)?e.jobTypes.filter(Boolean):[];
+const displayName=e=>{const t=typesOf(e);return t.length?t.join(' + ')+(e.address?' - '+e.address:''):e.name};
 function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block';setTimeout(()=>p.style.display='none',8000);
  if(navigator.vibrate)navigator.vibrate([300,150,300]);
  if(window.Notification&&Notification.permission==='granted')try{new Notification('Cleaning Timesheet',{body:msg})}catch(e){}}
@@ -139,8 +155,9 @@ function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId)
  watchId=navigator.geolocation.watchPosition(onPos,e=>{$('status').textContent='GPS error: '+e.message},
   {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
  $('status').textContent='Finding GPS…';$('toggle').textContent='⏹ Stop GPS watching';}
-function entryHtml(e,editable){return `<div class="site"><b>${esc(e.name)}</b> ${e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
- ${e.address?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
+function entryHtml(e,editable){return `<div class="site"><b>${esc(displayName(e))}</b> ${e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
+ ${e.address&&!typesOf(e).length?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
+ ${e.oneoff?`<button class="small" data-types="${e.id}">🧹 Edit job types</button>`:''}
  ${editable?`<div class="row"><button class="small" data-edit="${e.id}">✏️ Edit times</button><button class="small" data-del="${e.id}">🗑 Delete</button></div>`:''}</div>`}
 function renderToday(){const list=db.entries.filter(e=>e.date===todayStr());
  $('today').innerHTML=(list.length?list.map(e=>entryHtml(e,false)).join(''):'<p class="mute">No entries today yet.</p>')
@@ -155,7 +172,8 @@ function render(){renderToday();renderWeek();
  document.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>geocodeSite(db.sites.find(s=>s.id===b.dataset.geo)));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render()}});
  document.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>finishEntry(db.entries.find(e=>e.id===b.dataset.finish)));
- document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));}
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));
+ document.querySelectorAll('[data-types]').forEach(b=>b.onclick=()=>editJobTypes(b.dataset.types));}
 function saveHere(id){const go=c=>{const s=db.sites.find(x=>x.id===id);s.lat=c.latitude;s.lon=c.longitude;s.conf='exact, saved on site';save();render();popup('📍 Location saved for '+s.name)};
  if(lastPos&&confirm('Use current GPS position for this site?'))return go(lastPos);
  navigator.geolocation.getCurrentPosition(p=>go(p.coords),e=>alert('GPS error: '+e.message),{enableHighAccuracy:true,timeout:20000});}
@@ -176,11 +194,11 @@ function weekDates(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),
 function renderWeek(){const days=weekDates();let tot=0;
  $('week').innerHTML=days.map(d=>{const ds=d.toLocaleDateString('en-CA'),t=dayTotal(ds);tot+=t;
   const list=db.entries.filter(e=>e.date===ds);
-  return `<div class="site"><b>${d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}</b> — ${fmtH(t)}${list.length?'<br><span class="mute">'+list.map(e=>esc(e.name)+' '+fmtT(e.start)+'–'+(e.end?fmtT(e.end):'working')).join('<br>')+'</span>':''}</div>`}).join('')
+  return `<div class="site"><b>${d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}</b> — ${fmtH(t)}${list.length?'<br><span class="mute">'+list.map(e=>esc(displayName(e))+' '+fmtT(e.start)+'–'+(e.end?fmtT(e.end):'working')).join('<br>')+'</span>':''}</div>`}).join('')
  +`<p class="big">Week total: ${fmtH(tot)}</p>`}
 function weekText(){const days=weekDates();let tot=0;const lines=days.map(d=>{const ds=d.toLocaleDateString('en-CA'),t=dayTotal(ds);tot+=t;
   const list=db.entries.filter(e=>e.date===ds);
-  return d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})+' — '+fmtH(t)+(list.length?'\n'+list.map(e=>'  '+e.name+': '+fmtT(e.start)+' - '+(e.end?fmtT(e.end):'working')+(e.end?' ('+fmtH(hrs(e))+')':'')).join('\n'):'')});
+  return d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})+' — '+fmtH(t)+(list.length?'\n'+list.map(e=>'  '+displayName(e)+': '+fmtT(e.start)+' - '+(e.end?fmtT(e.end):'working')+(e.end?' ('+fmtH(hrs(e))+')':'')).join('\n'):'')});
  return 'Cleaning weekly timesheet\n'+lines.join('\n')+'\nWeek total: '+fmtH(tot)}
 async function reverseGeocode(lat,lon){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat='+lat+'&lon='+lon);
   const j=await r.json();const a=j.address||{};
@@ -189,21 +207,57 @@ async function reverseGeocode(lat,lon){try{const r=await fetch('https://nominati
   const addr=[short,area].filter(Boolean).join(', ')||j.display_name;
   if(addr)return addr}catch(e){}
  return 'GPS '+lat.toFixed(5)+', '+lon.toFixed(5)}
+let pendingJob=null;
+function renderChips(){const sel=pendingJob?pendingJob.selected:new Set();
+ $('jobchips').innerHTML=JOB_TYPES.map(t=>`<button type="button" class="chip${sel.has(t)?' on':''}" data-chip="${esc(t)}" aria-pressed="${sel.has(t)}">${sel.has(t)?'✓ ':''}${esc(t)}</button>`).join('');
+ document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const t=b.dataset.chip;
+  if(pendingJob.selected.has(t))pendingJob.selected.delete(t);else pendingJob.selected.add(t);
+  $('otherwrap').style.display=pendingJob.selected.has('Other')?'block':'none';renderChips();
+  if(pendingJob.selected.has('Other'))$('otherjob').focus();});}
+function showJobPanel(){const pj=pendingJob;
+ $('oneoffaddr').textContent='📍 '+pj.address;
+ $('oneoffstart').textContent=pj.editingId?'💾 Save job types':'▶ Start timing';
+ $('otherjob').value=pj.other||'';
+ $('otherwrap').style.display=pj.selected.has('Other')?'block':'none';
+ $('oneoffpanel').style.display='block';renderChips();
+ $('oneoffpanel').scrollIntoView({behavior:'smooth',block:'center'});}
+function hideJobPanel(){pendingJob=null;$('oneoffpanel').style.display='none'}
+function chosenTypes(){const out=[];
+ JOB_TYPES.forEach(t=>{if(!pendingJob.selected.has(t))return;
+  if(t==='Other'){const v=$('otherjob').value.trim();out.push(v||'Other')}else out.push(t)});
+ return out}
+function confirmJob(){if(!pendingJob)return;const types=chosenTypes();
+ if(!types.length){alert('Tap at least one job type first, e.g. Carpet cleaning.');return}
+ const pj=pendingJob;
+ if(pj.editingId){const e=db.entries.find(x=>x.id===pj.editingId);
+  if(e){e.jobTypes=types;e.name=types.join(' + ')+(e.address?' - '+e.address:'');save();render();
+   popup('🧹 Job types saved: '+types.join(' + '));}
+  $('oneoffstatus').textContent='Job types updated.';hideJobPanel();return}
+ const name=types.join(' + ')+' - '+pj.address;
+ const site={id:'oneoff-'+Date.now(),name};
+ startSite(site,true,{oneoff:true,address:pj.address,lat:pj.lat,lon:pj.lon,jobTypes:types});
+ $('oneoffstatus').textContent='Working: '+name+'. Keep page open — auto-stops after you leave (300 m, 2 min).';
+ hideJobPanel();if(watchId==null)toggleGPS();}
+function editJobTypes(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
+ const cur=typesOf(e),sel=new Set(),known=new Set(JOB_TYPES);let other='';
+ cur.forEach(t=>{if(known.has(t)&&t!=='Other')sel.add(t);else{sel.add('Other');other=t}});
+ pendingJob={address:e.address||e.name,lat:e.lat,lon:e.lon,selected:sel,other,editingId:id};
+ showJobPanel();}
 function startOneOff(){if(!navigator.geolocation)return alert('This phone/browser has no GPS.');
  $('oneoffstatus').textContent='Finding your location…';
  const go=async c=>{const addr=await reverseGeocode(c.latitude,c.longitude);
-  const name=prompt('Job name:', 'Carpet cleaning - '+addr);if(name===null){$('oneoffstatus').textContent='Cancelled, nothing started.';return}
-  const site={id:'oneoff-'+Date.now(),name:name.trim()||('Carpet cleaning - '+addr)};
-  startSite(site,true,{oneoff:true,address:addr,lat:c.latitude,lon:c.longitude});
-  $('oneoffstatus').textContent='Working: '+site.name+'. Keep page open — auto-stops after you leave (300 m, 2 min).';
-  if(watchId==null)toggleGPS();};
+  pendingJob={address:addr,lat:c.latitude,lon:c.longitude,selected:new Set(),other:'',editingId:null};
+  $('oneoffstatus').textContent='Address found. Tap job type, then Start timing.';
+  showJobPanel();};
  if(lastPos)go(lastPos);
  else navigator.geolocation.getCurrentPosition(p=>go(p.coords),e=>{$('oneoffstatus').textContent='GPS error: '+e.message},{enableHighAccuracy:true,timeout:20000});}
 function sheetText(){const d=todayStr(),list=db.entries.filter(e=>e.date===d);
- return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${e.name}${e.address?' ('+e.address+')':''}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
+ return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${displayName(e)}${e.address&&!typesOf(e).length?' ('+e.address+')':''}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
  +'\nTotal: '+fmtH(dayTotal(d));}
 $('toggle').onclick=toggleGPS;
 $('oneoff').onclick=startOneOff;
+$('oneoffstart').onclick=confirmJob;
+$('oneoffcancel').onclick=()=>{hideJobPanel();$('oneoffstatus').textContent='Cancelled, nothing started.'};
 $('copyweek').onclick=async()=>{try{await navigator.clipboard.writeText(weekText());popup('📋 Weekly timesheet copied')}catch(e){prompt('Copy your weekly timesheet:',weekText())}};
 $('notify').onclick=()=>{if(window.Notification)Notification.requestPermission().then(p=>popup('Notifications: '+p));else alert('Notifications not supported here.')};
 $('mstart').onclick=()=>startSite(db.sites.find(s=>s.id===$('msite').value),false);
