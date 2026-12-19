@@ -215,9 +215,9 @@ a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;
 <script>
 'use strict';
 const SEED=[
-['Kihikihi School','Kihikihi','Mon Wed Fri',3,-38.04009,175.35478,'approx'],
-['Fairview Ford / Motors','473 Te Rapa Rd, Hamilton','Mon Wed Fri Sat',3,-37.76110,175.24906,'approx'],
-['Virbac NZ','26 Maui St, Pukete, Hamilton','Mon Wed Fri',3,-37.73857,175.22711,'approx'],
+['Kihikihi School','Kihikihi','Mon-Fri',3,-38.04009,175.35478,'approx'],
+['Fairview Ford / Motors','473 Te Rapa Rd, Hamilton','Mon Tue Wed Thu Fri Sat',3,-37.76110,175.24906,'approx'],
+['Virbac NZ','26 Maui St, Pukete, Hamilton','Mon-Fri',3,-37.73857,175.22711,'approx'],
 ['Lugtons, big building','1010 Victoria St, Whitiora','Mon-Fri',2,-37.77889,175.27569,'approx'],
 ['Lugtons, small building','1010 Victoria St, Whitiora','Mon Wed Fri',1,-37.77889,175.27569,'approx'],
 ['River Road site 1','748 River Road, Chartwell','Mon Wed Fri',1,-37.75999,175.26756,'approx'],
@@ -237,6 +237,24 @@ const K='gps-timesheet-v1';
 let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!db||!db.sites){db={sites:SEED,entries:[]}}
 if(!Array.isArray(db.entries))db.entries=[];
+// Migration gps16: correct roster days for seeded sites on existing phones.
+// Only `days` changes — coords, hours, entries and all other sites are preserved.
+// Fairview keeps its existing Saturday as well as Mon-Fri (explicit days so
+// the Mon-Fri roster shortcut does not hide Saturday).
+(function(){const SEED_VERSION=16;
+ if((db.seedVersion||0)>=SEED_VERSION)return;
+ const DAYS=[
+  [/^kihikihi school$/i,'Mon-Fri'],
+  [/^fairview (ford|motors)/i,'Mon Tue Wed Thu Fri Sat'],
+  [/^virbac/i,'Mon-Fri'],
+  [/^lugtons,?\s*big/i,'Mon-Fri'],
+  [/^lugtons,?\s*small/i,'Mon Wed Fri'],
+  [/^river road site [12]$/i,'Mon Wed Fri'],
+  [/^parkwood$/i,'Mon Wed Fri']
+ ];
+ db.sites.forEach(s=>{const name=String(s.name||'').trim();
+  const hit=DAYS.find(([re])=>re.test(name));if(hit)s.days=hit[1];});
+ db.seedVersion=SEED_VERSION;save();})();
 // Migration: rename/merge old Bedroom Store so existing phones don't duplicate/auto-start twice.
 (function(){const NEW="The Bedroom Store (Victoria St, near new McDonald's)";
  const isBed=s=>s&&(/^(the )?bedroom store( \(victoria st.*\))?$/i.test(String(s.name||'').trim())||/856\s+victoria\s+st/i.test(String(s.address||'')));
