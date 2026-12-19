@@ -21,9 +21,49 @@ label{font-weight:700;display:block;margin-top:10px}
 </style></head><body><main>
 <h1>🧹 Cleaning GPS Timesheet</h1>
 <p>Auto start when you reach a saved site. Auto finish when you leave.</p>
-<div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Location is checked only against your saved sites below, and entries stay on this phone.</div>
+<div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Location is checked only against your saved sites below, and entries stay on this phone, and sync online when a Cleaner is logged in.</div>
 
-<div class="card"><h2>One-off job (someone's home)</h2>
+
+<div class="card" id="accountcard"><h2>👤 Login</h2>
+<div id="authstatus" class="big">Checking login…</div>
+<p class="mute">Main owner sees everything. Franchise sees his sites + cleaners. Cleaner sees his sites + GPS timesheet. Site owner sees only his site. No login? Cleaner GPS still works on this phone only.</p>
+<div id="authform">
+<label>Your name</label><input id="authname" autocomplete="name" placeholder="Your name">
+<label>Email</label><input id="authemail" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password (8 or more)</label><input id="authpass" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginbtn" class="go" style="font-size:21px">▶ Log in</button>
+<button id="signupbtn" class="gold">Create my login (I was invited)</button>
+<button id="ownerbtn" class="small">First time only: Create Main owner</button>
+<button id="forgotbtn" class="small">Forgot password? Email me reset link</button>
+</div>
+<button id="logoutbtn" class="stop" style="display:none">Log out</button>
+<div id="authmsg" class="mute"></div></div>
+
+<div class="card" id="dashcard" style="display:none"><h2 id="dashtitle">Dashboard</h2>
+<div id="dashmsg" class="mute"></div>
+<div id="invitebox">
+<h2>✉️ Invite a person</h2>
+<p class="mute">Invite first. Then that person opens this page, taps “Create my login (I was invited)” with the same email.</p>
+<label>Their name</label><input id="invname" placeholder="Name">
+<label>Their email</label><input id="invemail" type="email" placeholder="person@example.com">
+<label>Role</label><select id="invrole"></select>
+<label>Franchise</label><select id="invfranchise"></select>
+<label>Site (for Site owner)</label><select id="invsite"></select>
+<button id="invitebtn" class="go">Send invite (save)</button>
+</div>
+<div id="franchisebox"><h2>🏢 Add franchise</h2>
+<label>Franchise / company name</label><input id="frname" placeholder="e.g. New Tech Cleaning Supplies">
+<button id="addfrbtn" class="gold">Add franchise</button></div>
+<button id="seedsitesbtn" class="small">☁️ Save my site list online</button>
+<button id="syncallbtn" class="small">☁️ Sync my timesheet online now</button>
+<h2>People</h2><div id="peoplelist"></div>
+<h2>Franchises</h2><div id="frlist"></div>
+<h2>Sites online</h2><div id="cloudsites"></div>
+<h2>Timesheets this week</h2><div id="cloudentries"></div>
+<button id="refreshdash" class="go">↻ Refresh dashboard</button>
+</div>
+
+<div class="card cleaner-only"><h2>One-off job (someone's home)</h2>
 <p class="mute">Carpet cleaning or extra job, not a regular site? Tap when you arrive. It finds the address, starts timing, and auto-stops when you leave.</p>
 <button id="oneoff" class="go" style="font-size:21px">🧹 I'm here for cleaning (one-off job)</button>
 <div id="oneoffstatus" class="mute"></div>
@@ -37,28 +77,28 @@ label{font-weight:700;display:block;margin-top:10px}
 <button id="oneoffcancel" class="small">Cancel</button>
 </div></div>
 
-<div class="card"><h2>GPS</h2><div id="status" class="big">GPS off</div><p id="near" class="mute"></p>
+<div class="card cleaner-only"><h2>GPS</h2><div id="status" class="big">GPS off</div><p id="near" class="mute"></p>
 <button id="toggle" class="go">▶ Start GPS watching</button>
 <button id="notify" class="small">🔔 Allow notifications</button></div>
 
-<div class="card"><h2>Today</h2><div id="today"></div>
+<div class="card cleaner-only"><h2>Today</h2><div id="today"></div>
 <button id="copy" class="gold">📋 Copy today timesheet</button>
 <button id="share" class="small">Share timesheet</button></div>
 
-<div class="card"><h2>This week (Mon–Sun)</h2><div id="week"></div>
+<div class="card cleaner-only"><h2>This week (Mon–Sun)</h2><div id="week"></div>
 <button id="copyweek" class="gold">📋 Copy weekly timesheet</button></div>
 
-<div class="card"><h2>Manual start / finish</h2>
+<div class="card cleaner-only"><h2>Manual start / finish</h2>
 <label>Site</label><select id="msite"></select>
 <div class="row"><button id="mstart" class="go">Start now</button><button id="mfinish" class="stop">Finish now</button></div></div>
 
-<div class="card"><h2>My sites</h2><p class="mute">Tap “I am here” when standing at a site to fix its exact location. Approx = address found on map, please correct on site if wrong.</p><div id="sites"></div>
+<div class="card cleaner-only"><h2>My sites</h2><p class="mute">Tap “I am here” when standing at a site to fix its exact location. Approx = address found on map, please correct on site if wrong.</p><div id="sites"></div>
 <h2>Add site</h2><label>Name</label><input id="newname" placeholder="Site name">
 <label>Address (optional)</label><input id="newaddr" placeholder="Street address, Hamilton">
 <label>Default hours</label><input id="newhours" inputmode="decimal" placeholder="2">
 <button id="addsite" class="go">Add site</button></div>
 
-<div class="card"><h2>All entries</h2><div id="entries"></div></div>
+<div class="card cleaner-only"><h2>All entries</h2><div id="entries"></div></div>
 </main><div id="popup" role="alert"></div>
 <script>
 'use strict';
@@ -128,9 +168,9 @@ function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block'
  if(window.Notification&&Notification.permission==='granted')try{new Notification('Cleaning Timesheet',{body:msg})}catch(e){}}
 function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
 function startSite(site,auto,extra){if(openEntry(site.id))return openEntry(site.id);
- const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();
+ const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
  popup('✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
-function finishEntry(e,when){if(!e||e.end)return;e.end=when||Date.now();e.awaySince=null;save();render();
+function finishEntry(e,when){if(!e||e.end)return;e.end=when||Date.now();e.awaySince=null;save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
  popup('🏁 Finished: '+e.name+' — '+fmtH(hrs(e))+'. Today total '+fmtH(dayTotal()));}
 function finishSite(site,auto,when){finishEntry(openEntry(site.id),when)}
 function dayTotal(d){d=d||todayStr();return db.entries.filter(e=>e.date===d&&e.end).reduce((a,e)=>a+hrs(e),0)}
@@ -170,7 +210,7 @@ function render(){renderToday();renderWeek();
  $('entries').innerHTML=db.entries.slice().reverse().slice(0,60).map(e=>entryHtml(e,true)).join('')||'<p class="mute">No entries yet.</p>';
  document.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>saveHere(b.dataset.here));
  document.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>geocodeSite(db.sites.find(s=>s.id===b.dataset.geo)));
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render()}});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render();if(window.cloudDeleteEntry)cloudDeleteEntry(b.dataset.del)}});
  document.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>finishEntry(db.entries.find(e=>e.id===b.dataset.finish)));
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));
  document.querySelectorAll('[data-types]').forEach(b=>b.onclick=()=>editJobTypes(b.dataset.types));}
@@ -188,7 +228,7 @@ function editEntry(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
  const s=prompt('Start time (YYYY-MM-DDTHH:MM)',toLocal(e.start));if(!s)return;
  const en=prompt('Finish time, blank = still working',e.end?toLocal(e.end):'');
  const st=new Date(s).getTime();if(!st)return alert('Start time not understood.');
- e.start=st;e.end=en?new Date(en).getTime():null;e.date=new Date(st).toLocaleDateString('en-CA');save();render();}
+ e.start=st;e.end=en?new Date(en).getTime():null;e.date=new Date(st).toLocaleDateString('en-CA');save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);}
 function weekDates(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);
  return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
 function renderWeek(){const days=weekDates();let tot=0;
@@ -230,7 +270,7 @@ function confirmJob(){if(!pendingJob)return;const types=chosenTypes();
  if(!types.length){alert('Tap at least one job type first, e.g. Carpet cleaning.');return}
  const pj=pendingJob;
  if(pj.editingId){const e=db.entries.find(x=>x.id===pj.editingId);
-  if(e){e.jobTypes=types;e.name=types.join(' + ')+(e.address?' - '+e.address:'');save();render();
+  if(e){e.jobTypes=types;e.name=types.join(' + ')+(e.address?' - '+e.address:'');save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
    popup('🧹 Job types saved: '+types.join(' + '));}
   $('oneoffstatus').textContent='Job types updated.';hideJobPanel();return}
  const name=types.join(' + ')+' - '+pj.address;
@@ -268,4 +308,153 @@ $('addsite').onclick=async()=>{const name=$('newname').value.trim();if(!name)ret
  const s={id:'s'+Date.now(),name,address:$('newaddr').value.trim(),days:'Casual',hours:parseFloat($('newhours').value)||null,lat:null,lon:null,conf:'not saved yet'};
  db.sites.push(s);save();render();if(s.address)geocodeSite(s);popup('Site added: '+name)};
 render();
-</script></body></html>
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+const FB_CONFIG={"apiKey": "AIzaSyDHafd9tVyZznvu84ekUlSW__wDnUxdKaU", "authDomain": "waikato-cleaning-app.firebaseapp.com", "projectId": "waikato-cleaning-app", "storageBucket": "waikato-cleaning-app.firebasestorage.app", "messagingSenderId": "16025373742", "appId": "1:16025373742:web:baeaf3e89784d59367e3bf"};
+let fdb=null,fauth=null,me=null,myProfile=null,franchises=[];
+const ROLE_LABEL={owner:'Main owner',franchise:'Franchise',cleaner:'Cleaner',siteowner:'Site owner'};
+function authMsg(t){$('authmsg').textContent=t||''}
+function dashMsg(t){$('dashmsg').textContent=t||''}
+try{firebase.initializeApp(FB_CONFIG);fauth=firebase.auth();fdb=firebase.firestore();
+ try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+}catch(e){$('authstatus').textContent='Online login not available. Cleaner GPS works on this phone.'}
+function entryDoc(e){return{cleanerId:me.uid,cleanerName:myProfile.name||me.email,cleanerEmail:me.email,
+ franchiseId:myProfile.franchiseId||null,siteId:e.siteId||null,siteName:e.name||'',name:e.name||'',
+ jobTypes:typesOf(e),address:e.address||'',oneoff:!!e.oneoff,date:e.date,start:e.start,end:e.end||null,
+ hours:e.end?hrs(e):0,auto:!!e.auto,updatedAt:Date.now()}}
+window.cloudSyncEntry=function(e){if(!fdb||!me||!myProfile||myProfile.role==='siteowner')return;
+ fdb.collection('gps_entries').doc(String(e.id)).set(entryDoc(e),{merge:true})
+ .then(()=>authMsg('☁️ Timesheet synced online.'))
+ .catch(err=>authMsg('Saved on phone. Online sync will retry later. ('+err.code+')'))};
+window.cloudDeleteEntry=function(id){if(!fdb||!me||!myProfile||myProfile.role==='siteowner')return;
+ fdb.collection('gps_entries').doc(String(id)).delete().catch(()=>{})};
+async function syncAll(){if(!me||!myProfile)return authMsg('Log in first to sync.');
+ let ok=0;for(const e of db.entries){try{await fdb.collection('gps_entries').doc(String(e.id)).set(entryDoc(e),{merge:true});ok++}catch(err){}}
+ authMsg('☁️ Synced '+ok+' of '+db.entries.length+' entries online.');refreshDash()}
+async function loadFranchises(){franchises=[];
+ try{let q=fdb.collection('gps_franchises');
+  if(myProfile&&myProfile.role==='franchise'&&myProfile.franchiseId)q=q.where(firebase.firestore.FieldPath.documentId(),'==',myProfile.franchiseId);
+  const s=await q.get();s.forEach(d=>franchises.push({id:d.id,...d.data()}));}catch(e){}
+ const opts=franchises.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+ $('invfranchise').innerHTML=(myProfile&&myProfile.role==='owner'?'<option value="">No franchise / main</option>':'')+opts;
+ if(myProfile&&myProfile.franchiseId)$('invfranchise').value=myProfile.franchiseId;
+ $('frlist').innerHTML=franchises.length?franchises.map(f=>`<div class="site"><b>${esc(f.name)}</b><br><span class="mute">${esc(f.ownerEmail||'')}</span></div>`).join(''):'<p class="mute">No franchise yet. Main owner adds franchise first.</p>';}
+function fillInviteOptions(){$('invsite').innerHTML=db.sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+ const roles=myProfile.role==='owner'?['franchise','cleaner','siteowner']:['cleaner','siteowner'];
+ $('invrole').innerHTML=roles.map(r=>`<option value="${r}">${ROLE_LABEL[r]}</option>`).join('');
+ $('invitebox').style.display=(myProfile.role==='owner'||myProfile.role==='franchise')?'block':'none';
+ $('franchisebox').style.display=myProfile.role==='owner'?'block':'none';
+ $('seedsitesbtn').style.display=(myProfile.role==='owner'||myProfile.role==='franchise')?'block':'none';
+ $('syncallbtn').style.display=myProfile.role==='siteowner'?'none':'block';}
+async function refreshDash(){if(!me||!myProfile)return;
+ $('dashcard').style.display='block';
+ $('dashtitle').textContent=ROLE_LABEL[myProfile.role]+' dashboard — '+(myProfile.name||me.email);
+ fillInviteOptions();await loadFranchises();
+ // People
+ try{let q=fdb.collection('gps_users');
+  if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+  if(myProfile.role==='siteowner'){$('peoplelist').innerHTML='<p class="mute">Site owner sees only his site times below.</p>'}
+  else{const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push(d.data()));
+   $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">${esc(u.email||'')}${u.siteName?' · '+esc(u.siteName):''}</span></div>`).join(''):'<p class="mute">No people yet.</p>';}
+ }catch(e){$('peoplelist').innerHTML='<p class="mute">People list not available yet. Firestore rules may need publishing.</p>'}
+ // Cloud sites
+ try{let q=fdb.collection('gps_sites');
+  if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+  if(myProfile.role==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
+  if(myProfile.role==='cleaner')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+  const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push(d.data()));
+  $('cloudsites').innerHTML=rows.length?rows.map(x=>`<div class="site"><b>${esc(x.name)}</b><br><span class="mute">${esc(x.address||'')} · ${esc(x.days||'')}</span></div>`).join(''):'<p class="mute">No sites online yet. Tap “Save my site list online”.</p>';
+ }catch(e){$('cloudsites').innerHTML='<p class="mute">Sites online not available yet.</p>'}
+ // Entries this week
+ try{let q=fdb.collection('gps_entries');
+  if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+  if(myProfile.role==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
+  if(myProfile.role==='cleaner')q=q.where('cleanerId','==',me.uid);
+  const s=await q.limit(500).get();let rows=[];s.forEach(d=>rows.push({id:d.id,...d.data()}));
+  const mon=weekDates()[0].getTime(),sun=mon+7*864e5;
+  rows=rows.filter(e=>e.start>=mon&&e.start<sun).sort((a,b)=>a.start-b.start);
+  const tot=rows.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0);
+  $('cloudentries').innerHTML=(rows.length?rows.map(e=>`<div class="site"><b>${esc((e.jobTypes&&e.jobTypes.length?e.jobTypes.join(' + '):e.siteName||e.name))}</b><br>
+   <span class="mute">${esc(e.cleanerName||'')} · ${esc(e.date||'')} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'}${e.end?' · <b>'+fmtH((e.end-e.start)/36e5)+'</b>':''}${e.address?'<br>'+esc(e.address):''}</span></div>`).join('')
+   :'<p class="mute">No online times this week yet.</p>')+`<p class="big">Week total online: ${fmtH(tot)}</p>`;
+ }catch(e){$('cloudentries').innerHTML='<p class="mute">Online times not available yet. Firestore rules may need publishing.</p>'}
+}
+async function afterAuth(user){me=user;myProfile=null;
+ if(!user){$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
+  $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
+  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();return}
+ $('authstatus').textContent='Logged in: '+user.email;
+ $('authform').style.display='none';$('logoutbtn').style.display='block';
+ try{const d=await fdb.collection('gps_users').doc(user.uid).get();
+  if(!d.exists){authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this email, then create login again or contact owner.');return}
+  myProfile=d.data();
+  $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||user.email);
+  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');
+  authMsg('☁️ Online login ready.');
+  await refreshDash();
+  if(myProfile.role!=='siteowner')syncAll();
+ }catch(e){authMsg('Could not load your role. Firestore rules may need publishing. Cleaner GPS still works on this phone. ('+(e.code||e.message)+')')}}
+async function checkBootstrap(){if(!fdb)return;
+ try{const d=await fdb.collection('gps_meta').doc('bootstrap').get();
+  if(d.exists){$('ownerbtn').style.display='none'}
+  else{$('ownerbtn').style.display='block';authMsg('First setup: Main owner creates account first, then invites everyone.')}
+ }catch(e){/* rules not published yet; keep button, degrade gracefully */}}
+function creds(){return{name:$('authname').value.trim(),email:$('authemail').value.trim().toLowerCase(),pass:$('authpass').value}}
+function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name first.');return false}
+ if(!c.email||c.pass.length<8){alert('Type email and password of 8 or more characters.');return false}return true}
+if(fauth){fauth.onAuthStateChanged(afterAuth);
+ $('loginbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,false))return;
+  try{authMsg('Logging in…');await fauth.signInWithEmailAndPassword(c.email,c.pass)}
+  catch(e){authMsg('Login failed: wrong email/password, or account not created yet.')}};
+ $('forgotbtn').onclick=async()=>{const c=creds();if(!c.email)return alert('Type your email first.');
+  try{await fauth.sendPasswordResetEmail(c.email);authMsg('Reset email sent. Check inbox/spam.')}catch(e){authMsg('Could not send reset email.')}};
+ $('ownerbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
+  try{const meta=await fdb.collection('gps_meta').doc('bootstrap').get().catch(()=>null);
+   if(meta&&meta.exists)return alert('Main owner already created. Log in, or ask owner to invite you.');
+   authMsg('Creating Main owner…');
+   const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
+   await fdb.collection('gps_meta').doc('bootstrap').set({ownerUid:cred.user.uid,email:c.email,createdAt:Date.now()});
+   await fdb.collection('gps_users').doc(cred.user.uid).set({email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,createdAt:Date.now()});
+   authMsg('✅ Main owner created. Now add franchise and invite people below.');afterAuth(cred.user);
+  }catch(e){authMsg('Could not create Main owner: '+(e.code||e.message)+'. If rules are not published yet, owner must publish Firestore rules first.')}};
+ $('signupbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
+  try{authMsg('Creating your login…');
+   const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
+   const inv=await fdb.collection('gps_invites').doc(c.email).get();
+   if(!inv.exists){authMsg('Account created, but no invite found for this email. Ask Main owner/Franchise to invite this exact email.');return}
+   const i=inv.data();
+   await fdb.collection('gps_users').doc(cred.user.uid).set({email:c.email,name:c.name||i.name||'',role:i.role,
+    franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,createdAt:Date.now()});
+   await fdb.collection('gps_invites').doc(c.email).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
+   authMsg('✅ Welcome, '+ROLE_LABEL[i.role]+'.');afterAuth(cred.user);
+  }catch(e){authMsg('Could not create login: '+(e.code||e.message))}};
+ $('logoutbtn').onclick=()=>fauth.signOut();
+ $('addfrbtn').onclick=async()=>{const name=$('frname').value.trim();if(!name)return alert('Type franchise name.');
+  try{await fdb.collection('gps_franchises').add({name,ownerUid:me.uid,ownerEmail:me.email,createdAt:Date.now()});
+   $('frname').value='';dashMsg('✅ Franchise added: '+name);refreshDash()}catch(e){dashMsg('Could not add franchise: '+(e.code||e.message))}};
+ $('invitebtn').onclick=async()=>{const email=$('invemail').value.trim().toLowerCase(),name=$('invname').value.trim(),role=$('invrole').value;
+  if(!name||!email)return alert('Type their name and email.');
+  let franchiseId=$('invfranchise').value||null;
+  if(myProfile.role==='franchise')franchiseId=myProfile.franchiseId||null;
+  const site=db.sites.find(s=>s.id===$('invsite').value);
+  const fr=franchises.find(f=>f.id===franchiseId);
+  try{await fdb.collection('gps_invites').doc(email).set({email,name,role,franchiseId,
+    franchiseName:fr?fr.name:null,siteId:role==='siteowner'&&site?site.id:null,
+    siteName:role==='siteowner'&&site?site.name:null,invitedBy:me.uid,invitedByEmail:me.email,
+    status:'pending',createdAt:Date.now()});
+   dashMsg('✅ Invite saved for '+email+' as '+ROLE_LABEL[role]+'. Tell them: open this page, tap Create my login with same email.');
+  }catch(e){dashMsg('Could not save invite: '+(e.code||e.message))}};
+ $('seedsitesbtn').onclick=async()=>{let franchiseId=myProfile.franchiseId||($('invfranchise').value||null);
+  let ok=0;for(const s of db.sites){try{await fdb.collection('gps_sites').doc((franchiseId||'main')+'_'+s.id).set(
+   {siteId:s.id,name:s.name,address:s.address||'',days:s.days||'',hours:s.hours||null,lat:s.lat,lon:s.lon,
+    franchiseId:franchiseId||null,updatedBy:me.uid,updatedAt:Date.now()},{merge:true});ok++}catch(e){}}
+  dashMsg('☁️ Saved '+ok+' sites online.');refreshDash()};
+ $('syncallbtn').onclick=syncAll;
+ $('refreshdash').onclick=refreshDash;
+}
+</script>
+</body></html>
