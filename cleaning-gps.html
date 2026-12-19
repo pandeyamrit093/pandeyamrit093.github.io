@@ -469,6 +469,26 @@ function showUser(e){return (e||'').replace('@waikato-cleaning.local','')}
 function assignedFor(u){if(!u)return null;if(u.role!=='cleaner')return null;
  return Array.isArray(u.assignedSiteIds)?u.assignedSiteIds:defaultAssigned(u.username||showUser(u.email))}
 function applyAssigned(){window.assignedSiteIds=myProfile?assignedFor(myProfile):null;render()}
+/* gps17: cleaner-to-cleaner messaging (same franchise only) */
+function sameFranchise(u){return !!u&&(u.franchiseId||null)===(myProfile&&myProfile.franchiseId||null)}
+function publicPerson(u){if(!u)return u;
+ if(!myProfile||myProfile.role!=='cleaner'||(me&&u.uid===me.uid))return u;
+ const keep=['uid','name','username','email','role','franchiseId','photo','phone','contactEmail','whatsapp','facebook','instagram','cleanerOfMonth'];
+ const out={};keep.forEach(k=>{if(u[k]!==undefined)out[k]=u[k]});return out}
+function setPeopleRows(rows){const synth=peopleRows.find(u=>u.role==='owner'&&!rows.some(r=>r.uid===u.uid));
+ peopleRows=rows.map(publicPerson);if(synth)peopleRows.push(synth);
+ if(typeof fillMsgContacts==='function')fillMsgContacts()}
+function fillMsgContacts(){const box=$('msgto');if(!box||!me||!myProfile)return;
+ const contacts=msgContacts(),cur=box.value;
+ box.innerHTML=contacts.length?contacts.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.name||u.username)+' ('+esc(ROLE_LABEL[u.role]||u.role)+')</option>').join(''):'<option value="">No contact yet</option>';
+ if(cur&&contacts.some(u=>u.uid===cur))box.value=cur}
+function renderPeopleList(){if(!myProfile||myProfile.role==='siteowner')return;
+ const rows=peopleRows,isCleaner=myProfile.role==='cleaner';
+ $('peoplehead').textContent=myProfile.role==='franchise'?'👥 My cleaners & people':isCleaner?'👥 My cleaning team':'👥 People';
+ $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||u.username||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">Username: ${esc(u.username||showUser(u.email)||'')}${u.phone?' · '+esc(u.phone):''}${!isCleaner&&u.joinedDate?' · Joined '+esc(u.joinedDate):''}${!isCleaner&&u.siteName?' · '+esc(u.siteName):''}</span><button class="small" data-person="${esc(u.uid)}">👤 View profile</button>${me&&u.uid!==me.uid&&u.role!=='siteowner'?`<button class="small" data-pmsg="${esc(u.uid)}">💬 Message</button>`:''}</div>`).join(''):'<p class="mute">No people yet.</p>';
+ document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openProfile(b.dataset.person));
+ document.querySelectorAll('[data-pmsg]').forEach(b=>b.onclick=()=>{showTab('messages');fillMsgContacts();$('msgto').value=b.dataset.pmsg;renderMessages();$('msgtext').focus()});
+ if(typeof decoratePeople==='function')try{decoratePeople()}catch(e){}}
 function showTab(t){const map={sites:'tab-sites',cleaners:'tab-cleaners',messages:'msgpanel',problems:'tab-problems'};
  Object.values(map).forEach(id=>{const el=$(id);if(el)el.style.display=(t==='all'||map[t]===id)?'':'none'});
  if(t==='messages'&&myProfile&&myProfile.role==='siteowner')$('msgpanel').style.display='none';
@@ -506,14 +526,20 @@ async function refreshDash(){if(!me||!myProfile)return;
  $('dashtitle').textContent=ROLE_LABEL[myProfile.role]+' dashboard — '+(myProfile.name||myProfile.username||showUser(me.email));
  fillInviteOptions();await loadFranchises();
  // People
- try{let q=fdb.collection('gps_users');
-  if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+ try{
   if(myProfile.role==='siteowner'){$('peoplelist').innerHTML='<p class="mute">Site owner sees only his site times below.</p>'}
-  else{const s=await q.limit(200).get();const rows=[];s.forEach(d=>rows.push({uid:d.id,...d.data()}));peopleRows=rows;
-   $('peoplehead').textContent=myProfile.role==='franchise'?'👥 My cleaners & people':myProfile.role==='cleaner'?'👥 My franchise & owner':'👥 People';
-   $('peoplelist').innerHTML=rows.length?rows.map(u=>`<div class="site"><b>${esc(u.name||'')}</b> <span class="tag">${esc(ROLE_LABEL[u.role]||u.role)}</span><br><span class="mute">Username: ${esc(u.username||showUser(u.email)||'')}${u.phone?' · '+esc(u.phone):''}${u.joinedDate?' · Joined '+esc(u.joinedDate):''}${u.siteName?' · '+esc(u.siteName):''}</span><button class="small" data-person="${esc(u.uid)}">👤 View profile</button></div>`).join(''):'<p class="mute">No people yet.</p>';
-   document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openProfile(b.dataset.person));}
- }catch(e){$('peoplelist').innerHTML='<p class="mute">People list not available yet. Firestore rules may need publishing.</p>'}
+  else{let rows=[];
+   if(myProfile.role==='cleaner'){
+    /* same-franchise cleaners + franchise only (rules gps17); owner added as synthetic contact */
+    for(const r of ['cleaner','franchise']){
+     const s=await fdb.collection('gps_users').where('franchiseId','==',myProfile.franchiseId||null)
+      .where('role','==',r).limit(200).get();
+     s.forEach(d=>rows.push({uid:d.id,...d.data()}));}
+   }else{let q=fdb.collection('gps_users');
+    if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+    const s=await q.limit(200).get();s.forEach(d=>rows.push({uid:d.id,...d.data()}));}
+   setPeopleRows(rows);renderPeopleList();}
+ }catch(e){$('peoplelist').innerHTML='<p class="mute">People list not available yet. Firestore rules may need publishing (gps17 cleaner team list).</p>'}
  // Cloud sites
  try{let q=fdb.collection('gps_sites');
   if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
@@ -561,21 +587,26 @@ function openProfile(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid===me
  profileUid=uid;$('profilepanel').style.display='block';
  $('pftitle').textContent='👤 '+(u.name||u.username||'Profile');
  $('pfsummary').innerHTML='<b>'+esc(ROLE_LABEL[u.role]||u.role)+'</b> · Username: '+esc(u.username||showUser(u.email)||'')+'<br>Franchise: '+esc(franchiseName(u.franchiseId))+(u.siteName?'<br>Site: '+esc(u.siteName):'');
- $('pfname').value=u.name||'';$('pfphone').value=u.phone||'';$('pfjoined').value=u.joinedDate||'';
- $('pfcontract').value=u.contractDetails||'';$('pfpay').value=u.payDetails||'';
  const mine=me&&uid===me.uid,work=canEditWork(u);
+ const peerView=myProfile&&myProfile.role==='cleaner'&&!mine;
+ $('pfname').value=u.name||'';$('pfphone').value=u.phone||'';
+ $('pfjoined').value=peerView?'':(u.joinedDate||'');
+ $('pfcontract').value=peerView?'':(u.contractDetails||'');
+ $('pfpay').value=peerView?'':(u.payDetails||'');
+ ['pfjoined','pfcontract','pfpay'].forEach(id=>{const n=$(id);n.style.display=peerView?'none':'';
+  const lab=n.previousElementSibling;if(lab&&lab.tagName==='LABEL')lab.style.display=peerView?'none':''});
  $('pfname').disabled=!mine&&!work;$('pfphone').disabled=!mine&&!work;
  $('pfjoined').disabled=!work;$('pfcontract').disabled=!work;$('pfpay').disabled=!work;
  $('pfsave').style.display=(mine||work)?'block':'none';
- $('pfmsg').textContent=work?'You can edit joined date, contract and pay for this cleaner.':mine?'You can edit your name and phone. Joined/contract/pay are edited by Franchise/Owner.':'';
+ $('pfmsg').textContent=work?'You can edit joined date, contract and pay for this cleaner.':mine?'You can edit your name and phone. Joined/contract/pay are edited by Franchise/Owner.':peerView?'Cleaning team member — you can message each other.':'';
  const rows=cloudRows.filter(e=>e.cleanerId===uid).sort((a,b)=>b.start-a.start);
  const mon=weekDates()[0].getTime(),week=rows.filter(e=>e.start>=mon&&e.start<mon+7*864e5);
  const tot=week.reduce((a,e)=>a+(e.end?Math.max(0,(e.end-e.start)/36e5):0),0);
- $('pftimes').innerHTML='<p class="big">This week: '+fmtH(tot)+'</p>'+(rows.length?rows.slice(0,20).map(e=>'<div class="site"><b>'+esc(e.siteName||e.name||'')+'</b><br><span class="mute">'+esc(e.date||'')+' · '+fmtT(e.start)+' → '+(e.end?fmtT(e.end):'working…')+(e.end?' · '+fmtH((e.end-e.start)/36e5):'')+'</span></div>').join(''):'<p class="mute">No online timesheet entries yet.</p>');
+ $('pftimes').innerHTML=peerView?'<p class="mute">Timesheet is private.</p>':'<p class="big">This week: '+fmtH(tot)+'</p>'+(rows.length?rows.slice(0,20).map(e=>'<div class="site"><b>'+esc(e.siteName||e.name||'')+'</b><br><span class="mute">'+esc(e.date||'')+' · '+fmtT(e.start)+' → '+(e.end?fmtT(e.end):'working…')+(e.end?' · '+fmtH((e.end-e.start)/36e5):'')+'</span></div>').join(''):'<p class="mute">No online timesheet entries yet.</p>');
  $('pfmessage').style.display=(mine||myProfile.role==='siteowner'||u.role==='siteowner')?'none':'block';
  $('pfchangepass').style.display=mine?'block':'none';
  const assigned=assignedFor(u);
- $('pfassigned').innerHTML=u.role==='cleaner'?db.sites.map(s=>'<label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" data-assigned="'+esc(s.id)+'" '+(assigned&&assigned.includes(s.id)?'checked':'')+' '+((work)?'':'disabled')+' style="width:32px;height:32px;min-height:32px"> '+esc(s.name)+'</label>').join(''):'<p class="mute">Only cleaners have assigned sites.</p>';
+ $('pfassigned').innerHTML=peerView?'<p class="mute">Assigned sites are private.</p>':u.role==='cleaner'?db.sites.map(s=>'<label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" data-assigned="'+esc(s.id)+'" '+(assigned&&assigned.includes(s.id)?'checked':'')+' '+((work)?'':'disabled')+' style="width:32px;height:32px;min-height:32px"> '+esc(s.name)+'</label>').join(''):'<p class="mute">Only cleaners have assigned sites.</p>';
  $('profilepanel').scrollIntoView({behavior:'smooth'});}
 async function saveProfile(){if(!profileUid)return;const u=peopleRows.find(x=>x.uid===profileUid)||myProfile;
  const data={name:$('pfname').value.trim(),phone:$('pfphone').value.trim(),updatedAt:Date.now()};
@@ -586,12 +617,11 @@ async function saveProfile(){if(!profileUid)return;const u=peopleRows.find(x=>x.
  }catch(e){$('pfmsg').textContent='Could not save profile. Firestore rules may need publishing. ('+(e.code||e.message)+')'}}
 function msgContacts(){return peopleRows.filter(u=>u.uid!==me.uid&&u.role!=='siteowner'&&(
  myProfile.role==='owner'||myProfile.role==='franchise'||
- (myProfile.role==='cleaner'&&(u.role==='franchise'||u.role==='owner'))))}
+ (myProfile.role==='cleaner'&&(u.role==='owner'||((u.role==='cleaner'||u.role==='franchise')&&sameFranchise(u))))))
+ .sort((a,b)=>String(a.name||a.username||'').localeCompare(String(b.name||b.username||'')))}
 async function loadMessages(){if(!me||!myProfile||myProfile.role==='siteowner'){$('msgpanel').style.display='none';return}
  $('msgpanel').style.display='block';
- const contacts=msgContacts(),cur=$('msgto').value;
- $('msgto').innerHTML=contacts.length?contacts.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.name||u.username)+' ('+esc(ROLE_LABEL[u.role]||u.role)+')</option>').join(''):'<option value="">No contact yet</option>';
- if(cur&&contacts.some(u=>u.uid===cur))$('msgto').value=cur;
+ fillMsgContacts();
  try{const s=await fdb.collection('gps_messages').where('participants','array-contains',me.uid).limit(300).get();
   msgRows=[];s.forEach(d=>msgRows.push({id:d.id,...d.data()}));msgRows.sort((a,b)=>a.createdAt-b.createdAt);
   const unread=msgRows.filter(m=>m.toUid===me.uid&&!m.read).length;
@@ -797,7 +827,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps14';
+const G12_VER='gps17';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
@@ -1281,11 +1311,17 @@ function startLive(){if(!fdb||!me||!myProfile)return;
     const s=db.sites.find(x=>x.id===id);
     notifySiteOnce('assigned-'+id,s?('📍 '+siteNotifyText(s)):'📍 New site for you — check Sites tab')})}
  },liveError('profile')))}catch(e){}
- /* people (owner/franchise only; rules deny list for cleaner/siteowner) */
+ /* people: owner/franchise list; cleaner = same-franchise cleaners+franchise (gps17) */
  if(isBoss()){try{let q=fdb.collection('gps_users');
    if(role()==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
    g12Unsubs.push(q.onSnapshot(snap=>{const rows=[];snap.forEach(d=>rows.push({uid:d.id,...d.data()}));
-    if(rows.length)peopleRows=rows;renderAddSitePeople()},liveError('people')))}catch(e){}}
+    if(rows.length){setPeopleRows(rows);renderPeopleList()}renderAddSitePeople()},liveError('people')))}catch(e){}}
+ else if(role()==='cleaner'){const byRole={cleaner:[],franchise:[]};
+  ['cleaner','franchise'].forEach(r=>{try{
+   g12Unsubs.push(fdb.collection('gps_users').where('franchiseId','==',myProfile.franchiseId||null)
+    .where('role','==',r).onSnapshot(snap=>{const rows=[];snap.forEach(d=>rows.push({uid:d.id,...d.data()}));
+     byRole[r]=rows;setPeopleRows(byRole.cleaner.concat(byRole.franchise));renderPeopleList();renderMessages()},
+     liveError('people')))}catch(e){}})}
  /* messages */
  if(role()!=='siteowner'){try{g12Unsubs.push(fdb.collection('gps_messages')
    .where('participants','array-contains',me.uid).onSnapshot(snap=>{
@@ -1299,10 +1335,7 @@ function startLive(){if(!fdb||!me||!myProfile)return;
     const unread=rows.filter(m=>m.toUid===me.uid&&!m.read).length;
     $('msgtitle').textContent='💬 Messages'+(unread?' ('+unread+' new)':'');
     $('msgpanel').style.display='block';
-    const contacts=msgContacts(),cur=$('msgto').value;
-    $('msgto').innerHTML=contacts.length?contacts.map(u=>'<option value="'+esc(u.uid)+'">'
-     +esc(u.name||u.username)+' ('+esc(ROLE_LABEL[u.role]||u.role)+')</option>').join(''):'<option value="">No contact yet</option>';
-    if(cur&&contacts.some(u=>u.uid===cur))$('msgto').value=cur;
+    fillMsgContacts();
     renderMessages();
    },liveError('messages')))}catch(e){}}
  /* issues */
@@ -1597,7 +1630,7 @@ async function loadEmployment(uid){const box=$('g13empcontract');
   const f=d.data();box.innerHTML=contractFileHtml(f).replace('Contract','Employment contract')}
  catch(e){box.innerHTML='<p class="mute">Employment contract not available — Firestore rules may need publishing.</p>'}}
 function g13ProfileExtras(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid===me.uid?{uid,...myProfile}:null);
- const hide=!u||role()==='siteowner'||(role()==='cleaner'&&uid!==me.uid);
+ const hide=!u||role()==='siteowner';
  pfExtras.style.display=hide?'none':'block';if(hide)return;
  $('g13pfbadge').textContent=u.cleanerOfMonth===todayStr().slice(0,7)?'🏆 Cleaner of the Month':'';
  const img=$('g13pfphoto');
@@ -1606,7 +1639,9 @@ function g13ProfileExtras(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid
  $('g13pfemail').value=u.contactEmail||'';$('g13pfwhatsapp').value=u.whatsapp||'';
  $('g13pffacebook').value=u.facebook||'';$('g13pfinstagram').value=u.instagram||'';
  const canEdit=isBoss()||uid===me.uid;
- ['g13pfphotofile','g13pfemail','g13pfwhatsapp','g13pffacebook','g13pfinstagram'].forEach(id=>$(id).disabled=!canEdit);
+ ['g13pfphotofile','g13pfemail','g13pfwhatsapp','g13pffacebook','g13pfinstagram'].forEach(id=>{
+  $(id).disabled=!canEdit;$(id).style.display=canEdit?'':'none';
+  const lab=$(id).previousElementSibling;if(lab&&lab.tagName==='LABEL')lab.style.display=canEdit?'':'none'});
  $('g13pfsavecontact').style.display=canEdit?'block':'none';
  $('g13award').style.display=(isBoss()&&u.role==='cleaner')?'block':'none';
  loadEmployment(uid)}
