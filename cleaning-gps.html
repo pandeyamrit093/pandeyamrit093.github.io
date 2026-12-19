@@ -779,7 +779,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps12';
+const G12_VER='gps13';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
@@ -790,7 +790,7 @@ function isBoss(){return role()==='owner'||role()==='franchise'}
 /* ---------- build header, nav, tab wrappers, new cards ---------- */
 const main=document.querySelector('main');
 const oldH1=main.querySelector('h1'),oldIntro=oldH1?oldH1.nextElementSibling:null;
-const header=el('<div id="g12header"><div id="g12logo">🧹</div><div><h1>Waikato Cleaning</h1><div id="g12role">Cleaning GPS Timesheet</div></div><select id="g12lang" aria-label="Language"><option value="en">English</option><option value="ne">नेपाली</option><option value="hi">हिन्दी</option><option value="tl">Tagalog</option></select><span id="g12ver">'+G12_VER+'</span></div>');
+const header=el('<div id="g12header"><div id="g12logo"><img src="data:image/webp;base64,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" alt="Cleaning GPS logo" style="width:54px;height:54px;border-radius:16px;object-fit:cover"></div><div><h1>Waikato Cleaning</h1><div id="g12role">Cleaning GPS Timesheet</div></div><select id="g12lang" aria-label="Language"><option value="en">English</option><option value="ne">नेपाली</option><option value="hi">हिन्दी</option><option value="tl">Tagalog</option></select><span id="g12ver">'+G12_VER+'</span></div>');
 main.insertBefore(header,main.firstChild);
 if(oldH1)oldH1.style.display='none';
 if(oldIntro&&oldIntro.tagName==='P')oldIntro.style.display='none';
@@ -885,6 +885,15 @@ const addForm=el('<div id="g12addsitebox" style="display:none;border:3px solid #
  +'<label>Key location</label><input id="g12sitekey" placeholder="e.g. Lockbox by back door">'
  +'<label>Alarm code</label><input id="g12sitealarm" placeholder="Alarm code (assigned cleaner only)">'
  +'<div id="g12sitefrwrap"><label>Franchise</label><select id="g12sitefranchise"></select></div>'
+ +'<div id="g12financebox"><h2>💼 Contract price / profit (Owner/Franchise only)</h2>'
+ +'<label>Contract price ($)</label><input id="g12finprice" inputmode="decimal" placeholder="e.g. 450">'
+ +'<label>Price period</label><select id="g12finperiod"><option value="visit">Per visit</option><option value="week">Per week</option><option value="fortnight">Per fortnight</option><option value="month">Per month</option></select>'
+ +'<label>Contract expiry date</label><input id="g12finexpiry" type="date">'
+ +'<label>Finance notes</label><textarea id="g12finnotes" rows="2" placeholder="Private notes"></textarea>'
+ +'<label>Contract file — photo / PDF / Word, max 700 KB</label><input id="g12finfile" type="file" accept="image/*,.pdf,.doc,.docx">'
+ +'<div id="g12finfilename" class="mute">Larger files need Firebase Storage later.</div>'
+ +'<label class="g12cleanerpick"><input type="checkbox" id="g12finshare"> Share contract with assigned cleaners</label>'
+ +'<label>Share note (cleaner sees this only if shared)</label><input id="g12finsharenote" placeholder="Optional note for cleaners"></div>'
  +'<h2>👥 Assign cleaners</h2><div id="g12sitecleaners"><p class="mute">Loading people…</p></div>'
  +'<label class="g12cleanerpick"><input type="checkbox" id="g12sitenotify" checked> Notify assigned cleaners (message + pop-up)</label>'
  +'<button id="g12sitesave" class="go" style="font-size:20px">💾 Save site</button>'
@@ -939,7 +948,8 @@ function renderRoute(){const box=$('g12route');if(!box)return;
    +'<div class="g12btnrow"><a class="g12map" target="_blank" rel="noopener" href="'+mapsLink(s)+'">🧭 Directions</a>'
    +'<button class="small" data-g12check="'+esc(s.id)+'">✅ Checklist</button></div>'
    +'<div data-g12access="'+esc(s.id)+'"></div>'
-   +'<button class="small" data-g12swap="'+esc(s.id)+'">🔄 Swap shift request</button></div>'}).join('');
+    +'<div class="g12btnrow"><button class="small" data-g12swap="'+esc(s.id)+'">🔄 Swap shift request</button>'
+   +'<button class="small" data-g12contract="'+esc(s.id)+'">📄 Contract</button></div></div>'}).join('');
  due.forEach(s=>loadSiteAccess(s.id))}
 
 /* ---------- pay ---------- */
@@ -973,7 +983,8 @@ $('g12copyPay').onclick=async()=>{const p=payData();
 /* ---------- home greeting / status ---------- */
 function renderHome(){const name=myProfile?(myProfile.name||myProfile.username):'';
  const h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
- $('g12greet').textContent='👋 '+greet+(name?', '+name:'');
+ $('g12greet').textContent='👋 '+greet+(name?', '+name:'')
+  +(myProfile&&myProfile.cleanerOfMonth===todayStr().slice(0,7)?' 🏆 Cleaner of the Month':'');
  $('g12role').textContent=myProfile?((ROLE_LABEL[myProfile.role]||myProfile.role)+' · '+(myProfile.name||myProfile.username||'')):'Cleaning GPS Timesheet · not logged in';
  const lbl=document.querySelector('[data-g12label="profile"]');if(lbl)lbl.textContent=t(myProfile?'profile':'login');
  const open=db.entries.find(e=>!e.end);
@@ -1061,14 +1072,14 @@ function gate(){const r=role(),logged=!!myProfile;
  $('tab-cleaners').style.display=logged?'':'none';
  $('tab-sites').style.display=logged?'':'none';
  $('g12msgnote').style.display=logged?'none':'block';
- if(!logged)$('msgpanel').style.display='none';
+ if(!logged||r==='siteowner')$('msgpanel').style.display='none';
  if(mustChangePass&&g12Tab!=='profile')showG12Tab('profile')}
 const addSiteBtn=$('addsite');
 if(addSiteBtn)addSiteBtn.addEventListener('click',e=>{if(role()==='cleaner'||role()==='siteowner'){
  e.stopImmediatePropagation();e.preventDefault();
  alert('Cleaners cannot add regular sites. Ask Main owner / Franchise to add it. Use One-off job for extra work.')}},true);
 
-function g12Render(){try{renderHome();renderRoute();renderPay();decorateSites();gate();renderRoster();renderFranchises();checkLate()}catch(e){}}
+function g12Render(){try{renderHome();renderRoute();renderPay();decorateSites();gate();renderRoster();renderFranchises();checkLate();g13Render()}catch(e){}}
 const _render=render;render=function(){_render();g12Render()};
 const _renderToday=renderToday;renderToday=function(){_renderToday();try{renderHome()}catch(e){}};
 const _refreshDash=refreshDash;refreshDash=async function(){await _refreshDash();
@@ -1136,6 +1147,7 @@ async function saveSiteForm(){if(!isBoss())return alert('Only Main owner / Franc
    alarmCode:$('g12sitealarm').value.trim(),updatedBy:me.uid,updatedAt:Date.now()},{merge:true});
    g12Access[siteId]={entryNotes:$('g12siteentry').value.trim(),keyLocation:$('g12sitekey').value.trim(),alarmCode:$('g12sitealarm').value.trim()}}
  catch(e){$('g12sitemsg').textContent='Site saved. Entry/key/alarm notes need Firestore rules published (gps_site_access).'}
+ await saveSiteFinance(siteId,franchiseId);
  /* assign cleaners */
  let assignedOk=0;
  for(const uid of assigned){try{await fdb.collection('gps_users').doc(uid)
@@ -1156,6 +1168,8 @@ async function saveSiteForm(){if(!isBoss())return alert('Only Main owner / Franc
  popup('📍 '+(editing?'Site updated: ':'New site added: ')+name);
  g12Editing=null;$('g12addtitle').textContent='📍 Add new site';$('g12sitecancel').style.display='none';
  ['g12sitename','g12siteaddr','g12sitedays','g12sitehours','g12sitecontract','g12sitestart','g12sitestarttime','g12siteentry','g12sitekey','g12sitealarm'].forEach(id=>$(id).value='');
+ ['g12finprice','g12finexpiry','g12finnotes','g12finsharenote'].forEach(id=>$(id).value='');
+ $('g12finshare').checked=false;$('g12finfile').value='';$('g12finfilename').textContent='Larger files need Firebase Storage later.';
  document.querySelectorAll('[data-g12day]').forEach(c=>c.checked=false);
  document.querySelectorAll('[data-g12assign]').forEach(c=>c.checked=false);
  fillInviteOptions()}
@@ -1177,6 +1191,10 @@ function editSite(siteId){if(!isBoss())return;
   :peopleRows.filter(u=>u.role==='cleaner'&&(assignedFor(u)||[]).includes(siteId)).map(u=>u.uid));
  document.querySelectorAll('[data-g12assign]').forEach(c=>c.checked=assigned.has(c.dataset.g12assign));
  if(s.franchiseId)$('g12sitefranchise').value=s.franchiseId;
+ loadSiteFinance(siteId).then(f=>{if(f){$('g12finprice').value=f.contractPrice||'';$('g12finperiod').value=f.period||'visit';
+  $('g12finexpiry').value=f.expiryDate||'';$('g12finnotes').value=f.notes||'';
+  $('g12finshare').checked=!!f.shareWithCleaners;$('g12finsharenote').value=f.shareNote||'';
+  $('g12finfilename').textContent=f.fileName?('Current file: '+f.fileName):'Larger files need Firebase Storage later.'}});
  showG12Tab('more');setTimeout(()=>$('g12addsitebox').scrollIntoView({behavior:'smooth'}),60)}
 async function deleteSite(siteId){if(!isBoss())return;
  const s=db.sites.find(x=>x.id===siteId);if(!s)return;
@@ -1465,6 +1483,198 @@ function applyLang(){const lang=curLang();$('g12lang').value=lang;
   const key=I18N_HEADINGS[h.dataset.g12orig];if(key&&lang!=='en')h.textContent=t(key);
   else if(key)h.textContent=h.dataset.g12orig})}
 $('g12lang').onchange=()=>{localStorage.setItem('gps12-lang',$('g12lang').value);applyLang();g12Render()};
+
+
+
+/* ---------- gps13: site finance / contract sharing ---------- */
+function readUpload(file){return new Promise((res,rej)=>{
+ if(!file)return res(null);
+ if(file.size>700*1024)return rej(new Error('File is bigger than 700 KB. Make it smaller, or it needs Firebase Storage later.'));
+ const ok=/^(image\/|application\/pdf$|application\/msword$|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document$)/.test(file.type||'')
+  ||/\.(pdf|doc|docx|jpg|jpeg|png|webp)$/i.test(file.name);
+ if(!ok)return rej(new Error('Only photo, PDF, Word .doc/.docx files.'));
+ const r=new FileReader();r.onload=()=>res({fileName:file.name,fileType:file.type||'',fileData:r.result,fileDate:Date.now()});
+ r.onerror=()=>rej(new Error('Could not read file.'));r.readAsDataURL(file)})}
+async function loadSiteFinance(siteId){if(!fdb||!me||!myProfile||role()==='siteowner')return null;
+ try{const d=await fdb.collection('gps_site_finance').doc(siteId).get();
+  return d.exists?d.data():null}catch(e){return null}}
+async function saveSiteFinance(siteId,franchiseId){if(!isBoss())return;
+ const price=parseFloat($('g12finprice').value),file=$('g12finfile').files[0];
+ const has=$('g12finprice').value||$('g12finexpiry').value||$('g12finnotes').value||file||$('g12finshare').checked;
+ if(!has&&!g12Editing)return;
+ let up=null;try{up=await readUpload(file)}catch(e){alert(e.message);return}
+ const data={siteId,franchiseId:franchiseId||null,contractPrice:isNaN(price)?null:price,
+  period:$('g12finperiod').value,expiryDate:$('g12finexpiry').value||'',notes:$('g12finnotes').value.trim(),
+  shareWithCleaners:$('g12finshare').checked,shareNote:$('g12finsharenote').value.trim(),
+  updatedBy:me.uid,updatedAt:Date.now()};
+ if(up)Object.assign(data,up);
+ try{await fdb.collection('gps_site_finance').doc(siteId).set(data,{merge:true})}
+ catch(e){$('g12sitemsg').textContent='Site saved. Contract/finance needs Firestore rules published (gps_site_finance). ('+(e.code||e.message)+')'}}
+function contractFileHtml(f){if(!f||!f.fileData)return '<p class="mute">No contract file uploaded.</p>';
+ const isImg=/^data:image\//.test(f.fileData);
+ return (isImg?'<img class="issuephoto" src="'+f.fileData+'" alt="Contract photo">':'')
+  +'<p class="mute">📄 '+esc(f.fileName||'Contract')+(f.fileDate?' · '+new Date(f.fileDate).toLocaleDateString():'')
+  +(f.expiryDate?' · expires '+esc(f.expiryDate):'')+'</p>'
+  +'<div class="g12btnrow"><a class="g12map" href="'+f.fileData+'" download="'+esc(f.fileName||'contract')+'">⬇ Download contract</a>'
+  +'<a class="g12map" href="'+f.fileData+'" target="_blank" rel="noopener">👁 View</a></div>'}
+function profitHtml(siteId,f){if(!isBoss()||!f||f.contractPrice==null)return '';
+ const now=Date.now(),win={visit:null,week:7,fortnight:14,month:30}[f.period||'visit'];
+ const rows=cloudRows.filter(e=>e.siteId===siteId&&e.end&&(win==null||e.start>=now-win*864e5));
+ const hours=win==null?(rows.length?rows.reduce((a,e)=>a+(e.end-e.start)/36e5,0)/rows.length:0)
+  :rows.reduce((a,e)=>a+(e.end-e.start)/36e5,0);
+ const cost=hours*payRate(),profit=f.contractPrice-cost;
+ return '<p class="big">Profit estimate: '+money(profit)+'</p><p class="mute">Contract '+money(f.contractPrice)
+  +' / '+esc(f.period||'visit')+' − cleaner cost '+money(cost)+' ('+fmtH(hours)
+  +(win==null?' avg per visit':' in last '+win+' days')+' × $'+payRate()+'). Estimate only.</p>'}
+async function renderFinancePanel(siteId){const d=$('sitedetail');if(!d||role()==='siteowner')return;
+ let box=d.querySelector('#g12finpanel');if(box)box.remove();
+ const f=await loadSiteFinance(siteId);if(!f)return;
+ if(role()==='cleaner'&&!f.shareWithCleaners)return;
+ box=el('<div id="g12finpanel" style="border:3px solid #f4b400;border-radius:16px;padding:14px;margin:12px 0;background:#fffaf0">'
+  +'<h2>💼 Contract'+(isBoss()?' price / profit':' (shared with you)')+'</h2>'
+  +(f.contractPrice!=null?'<p class="big">'+money(f.contractPrice)+' / '+esc(f.period||'visit')+'</p>':'')
+  +(f.expiryDate?'<p class="mute">Expiry: '+esc(f.expiryDate)+'</p>':'')
+  +(isBoss()&&f.notes?'<p>'+esc(f.notes)+'</p>':'')
+  +(f.shareNote?'<p>'+esc(f.shareNote)+'</p>':'')
+  +(isBoss()?'<p class="mute">Shared with assigned cleaners: '+(f.shareWithCleaners?'YES':'NO (private)')+'</p>':'')
+  +profitHtml(siteId,f)+contractFileHtml(f)+'</div>');
+ d.appendChild(box)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g12contract]');
+ if(b)openSiteDetail(b.dataset.g12contract)});
+const _openSiteDetail2=openSiteDetail;
+openSiteDetail=function(id){_openSiteDetail2(id);renderFinancePanel(id)};
+
+/* ---------- gps13: profile photo/contacts, employment contract, badge ---------- */
+const pfExtras=el('<div id="g13pfextras">'
+ +'<div id="g13pfbadge" class="big"></div><img id="g13pfphoto" class="issuephoto" alt="Profile photo" style="display:none;max-height:240px">'
+ +'<div id="g13pfcontacts" class="g12btnrow"></div>'
+ +'<h2>📷 Photo & contact details</h2>'
+ +'<label>Profile photo</label><input id="g13pfphotofile" type="file" accept="image/*">'
+ +'<label>Email</label><input id="g13pfemail" inputmode="email" placeholder="Email (optional)">'
+ +'<label>WhatsApp number</label><input id="g13pfwhatsapp" inputmode="tel" placeholder="e.g. 021 123 4567">'
+ +'<label>Facebook link or username</label><input id="g13pffacebook" placeholder="facebook.com/... (optional)">'
+ +'<label>Instagram link or username</label><input id="g13pfinstagram" placeholder="instagram.com/... (optional)">'
+ +'<button id="g13pfsavecontact" class="gold">💾 Save photo & contacts</button><div id="g13pfmsg" class="mute"></div>'
+ +'<button id="g13award" class="go" style="display:none">🏆 Award Cleaner of the Month</button>'
+ +'<h2>📄 Employment contract</h2><div id="g13empcontract"><p class="mute">Loading…</p></div>'
+ +'<label>Upload contract — photo / PDF / Word, max 700 KB</label><input id="g13empfile" type="file" accept="image/*,.pdf,.doc,.docx">'
+ +'<button id="g13empupload" class="small go">⬆ Upload employment contract</button>'
+ +'<p class="mute">Visible to Main owner / Franchise and this cleaner only. Larger files need Firebase Storage later.</p></div>');
+(function(){const panel=$('profilepanel'),close=$('pfclose');
+ if(panel&&close)panel.insertBefore(pfExtras,close);else if(panel)panel.appendChild(pfExtras)})();
+function contactLinks(u){const out=[];
+ const digits=s=>String(s||'').replace(/[^0-9]/g,'');
+ if(u.phone)out.push('<a class="g12map" href="tel:'+esc(u.phone)+'">📞 Call</a>');
+ if(u.contactEmail)out.push('<a class="g12map" href="mailto:'+esc(u.contactEmail)+'">✉️ Email</a>');
+ if(u.whatsapp)out.push('<a class="g12map" href="https://wa.me/'+digits(u.whatsapp)+'" target="_blank" rel="noopener">💬 WhatsApp</a>');
+ const link=(v,base,label)=>{if(!v)return;const href=/^https?:\/\//i.test(v)?v:base+v.replace(/^@/,'');
+  out.push('<a class="g12map" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>')};
+ link(u.facebook,'https://facebook.com/','📘 Facebook');
+ link(u.instagram,'https://instagram.com/','📸 Instagram');
+ return out.join('')}
+async function loadEmployment(uid){const box=$('g13empcontract');
+ if(role()==='siteowner'||(role()==='cleaner'&&uid!==me.uid)){box.innerHTML='';return}
+ try{const d=await fdb.collection('gps_employment_contracts').doc(uid).get();
+  if(!d.exists){box.innerHTML='<p class="mute">No employment contract uploaded yet.</p>';return}
+  const f=d.data();box.innerHTML=contractFileHtml(f).replace('Contract','Employment contract')}
+ catch(e){box.innerHTML='<p class="mute">Employment contract not available — Firestore rules may need publishing.</p>'}}
+function g13ProfileExtras(uid){const u=peopleRows.find(x=>x.uid===uid)||(me&&uid===me.uid?{uid,...myProfile}:null);
+ const hide=!u||role()==='siteowner'||(role()==='cleaner'&&uid!==me.uid);
+ pfExtras.style.display=hide?'none':'block';if(hide)return;
+ $('g13pfbadge').textContent=u.cleanerOfMonth===todayStr().slice(0,7)?'🏆 Cleaner of the Month':'';
+ const img=$('g13pfphoto');
+ if(u.photo&&/^data:image\//.test(u.photo)){img.src=u.photo;img.style.display='block'}else img.style.display='none';
+ $('g13pfcontacts').innerHTML=contactLinks(u);
+ $('g13pfemail').value=u.contactEmail||'';$('g13pfwhatsapp').value=u.whatsapp||'';
+ $('g13pffacebook').value=u.facebook||'';$('g13pfinstagram').value=u.instagram||'';
+ const canEdit=isBoss()||uid===me.uid;
+ ['g13pfphotofile','g13pfemail','g13pfwhatsapp','g13pffacebook','g13pfinstagram'].forEach(id=>$(id).disabled=!canEdit);
+ $('g13pfsavecontact').style.display=canEdit?'block':'none';
+ $('g13award').style.display=(isBoss()&&u.role==='cleaner')?'block':'none';
+ loadEmployment(uid)}
+const _openProfile2=openProfile;
+openProfile=function(uid){_openProfile2(uid);g13ProfileExtras(uid)};
+$('g13pfsavecontact').onclick=async()=>{if(!profileUid)return;
+ const data={contactEmail:$('g13pfemail').value.trim(),whatsapp:$('g13pfwhatsapp').value.trim(),
+  facebook:$('g13pffacebook').value.trim(),instagram:$('g13pfinstagram').value.trim(),updatedAt:Date.now()};
+ const f=$('g13pfphotofile').files[0];
+ try{if(f)data.photo=await compressPhoto(f);
+  await fdb.collection('gps_users').doc(profileUid).update(data);
+  const u=peopleRows.find(x=>x.uid===profileUid);if(u)Object.assign(u,data);
+  if(profileUid===me.uid)Object.assign(myProfile,data);
+  $('g13pfmsg').textContent='✅ Photo & contacts saved.';g13ProfileExtras(profileUid)}
+ catch(e){$('g13pfmsg').textContent='Could not save. Firestore rules may need publishing. ('+(e.code||e.message)+')'}};
+$('g13award').onclick=async()=>{if(!profileUid||!isBoss())return;
+ try{await fdb.collection('gps_users').doc(profileUid)
+   .update({cleanerOfMonth:todayStr().slice(0,7),updatedAt:Date.now()});
+  const u=peopleRows.find(x=>x.uid===profileUid);if(u)u.cleanerOfMonth=todayStr().slice(0,7);
+  popup('🏆 Cleaner of the Month awarded!');g13ProfileExtras(profileUid)}
+ catch(e){alert('Could not award. Firestore rules may need publishing.')}};
+$('g13empupload').onclick=async()=>{if(!profileUid)return;
+ const f=$('g13empfile').files[0];if(!f)return alert('Choose contract file first.');
+ const u=peopleRows.find(x=>x.uid===profileUid)||myProfile||{};
+ try{const up=await readUpload(f);
+  await fdb.collection('gps_employment_contracts').doc(profileUid).set(
+   {uid:profileUid,franchiseId:u.franchiseId||null,...up,uploadedBy:me.uid,uploadedAt:Date.now()},{merge:true});
+  popup('📄 Employment contract uploaded.');loadEmployment(profileUid)}
+ catch(e){alert(e.message||('Could not upload. Firestore rules may need publishing. ('+(e.code||'')+')'))}};
+
+/* ---------- gps13: site-owner thank-you + fuel/km ---------- */
+const thanksCard=el('<div class="card" id="g13thankscard" style="display:none"><h2>💐 Thank your cleaner</h2>'
+ +'<label>Cleaner</label><select id="g13thanksto"></select>'
+ +'<label>Thank-you note</label><textarea id="g13thanksnote" rows="2" placeholder="Thank you for the great clean!"></textarea>'
+ +'<button id="g13thankssend" class="go">💐 Send thank-you</button><div id="g13thanksmsg" class="mute"></div></div>');
+wraps.more.insertBefore(thanksCard,wraps.more.firstChild);
+$('g13thankssend').onclick=async()=>{const to=$('g13thanksto').value;
+ if(!to)return alert('No cleaner found yet for your site.');
+ const note=$('g13thanksnote').value.trim();
+ try{await fdb.collection('gps_messages').add({fromUid:me.uid,toUid:to,participants:[me.uid,to],
+   franchiseId:myProfile.franchiseId||null,fromName:myProfile.name||myProfile.username,toName:'',
+   type:'thankyou',text:'💐 Thank you from '+(myProfile.siteName||'your site')+'! '+(note||'Great cleaning, thank you!'),
+   createdAt:Date.now(),read:false});
+  $('g13thanksmsg').textContent='✅ Thank-you sent to your cleaner.';$('g13thanksnote').value=''}
+ catch(e){$('g13thanksmsg').textContent='Could not send. Firestore rules may need publishing (thank-you messages). ('+(e.code||e.message)+')'}};
+const fuelCard=el('<div class="card cleaner-only" id="g13fuelcard"><h2>⛽ Fuel / km tracker</h2><div id="g13fuel"></div>'
+ +'<label>Add km manually</label><div class="row"><input id="g13km" inputmode="decimal" placeholder="km">'
+ +'<input id="g13kmnote" placeholder="Note (optional)"></div>'
+ +'<button id="g13kmadd" class="gold">➕ Add km</button></div>');
+wraps.more.appendChild(fuelCard);
+function kmStore(){try{return JSON.parse(localStorage.getItem('gps13-km')||'[]')}catch(e){return[]}}
+$('g13kmadd').onclick=()=>{const km=parseFloat($('g13km').value);if(!(km>0))return alert('Type km first.');
+ const a=kmStore();a.push({date:todayStr(),km,note:$('g13kmnote').value.trim()});
+ localStorage.setItem('gps13-km',JSON.stringify(a));$('g13km').value='';$('g13kmnote').value='';g13Render()};
+function renderFuel(){const box=$('g13fuel');if(!box)return;
+ const todays=db.entries.filter(e=>e.date===todayStr()&&e.siteId)
+  .sort((a,b)=>a.start-b.start).map(e=>db.sites.find(s=>s.id===e.siteId)).filter(s=>s&&s.lat!=null);
+ let est=0;for(let i=1;i<todays.length;i++)est+=dist(todays[i-1].lat,todays[i-1].lon,todays[i].lat,todays[i].lon)/1000;
+ const mon=weekDates()[0].toLocaleDateString('en-CA');
+ const manual=kmStore(),weekKm=manual.filter(x=>x.date>=mon).reduce((a,x)=>a+x.km,0);
+ const todayKm=manual.filter(x=>x.date===todayStr()).reduce((a,x)=>a+x.km,0);
+ box.innerHTML='<p class="big">This week: '+(weekKm+est).toFixed(1)+' km</p>'
+  +'<p class="mute">Manual km this week: '+weekKm.toFixed(1)+' km (today '+todayKm.toFixed(1)+' km). '
+  +'Estimated between today\'s sites (straight line): '+est.toFixed(1)+' km. Saved on this phone.</p>'
+  +(manual.length?manual.slice(-5).reverse().map(x=>'<div class="site">'+esc(x.date)+' · '+x.km+' km '
+    +esc(x.note||'')+'</div>').join(''):'')}
+function decoratePeople(){if(role()==='siteowner')return;
+ document.querySelectorAll('#peoplelist .site').forEach(div=>{if(div.dataset.g13)return;
+  const u=peopleRows.find(x=>x.username&&div.textContent.includes(x.username));if(!u)return;
+  div.dataset.g13='1';let html='';
+  if(u.cleanerOfMonth===todayStr().slice(0,7))html+='<div class="big">🏆 Cleaner of the Month</div>';
+  if(u.photo&&/^data:image\//.test(u.photo))html+='<img src="'+u.photo+'" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover">';
+  const links=contactLinks(u);if(links)html+='<div class="g12btnrow">'+links+'</div>';
+  if(html)div.insertAdjacentHTML('beforeend',html)})}
+function g13Render(){try{
+ $('g13thankscard').style.display=role()==='siteowner'?'block':'none';
+ $('g13fuelcard').style.display=role()==='siteowner'?'none':'block';
+ if(role()==='siteowner'){const seen={};
+  cloudRows.forEach(e=>{if(e.cleanerId)seen[e.cleanerId]=e.cleanerName||'Cleaner'});
+  const cur=$('g13thanksto').value;
+  $('g13thanksto').innerHTML=Object.keys(seen).length?Object.keys(seen)
+   .map(id=>'<option value="'+esc(id)+'">'+esc(seen[id])+'</option>').join('')
+   :'<option value="">No cleaner times yet</option>';
+  if(cur&&seen[cur])$('g13thanksto').value=cur}
+ renderFuel();decoratePeople();
+}catch(e){}}
 
 
 /* ---------- init ---------- */
