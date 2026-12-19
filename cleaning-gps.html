@@ -216,23 +216,23 @@ a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;
 <script>
 'use strict';
 const SEED=[
-['Kihikihi School','Kihikihi','Mon-Fri',3,-38.04009,175.35478,'approx'],
-['Fairview Ford / Motors','473 Te Rapa Rd, Hamilton','Mon Tue Wed Thu Fri Sat',3,-37.76110,175.24906,'approx'],
+['Kihikihi School','Kihikihi','Mon-Fri',4,-38.04009,175.35478,'approx'],
+['Fairview Ford / Motors','473 Te Rapa Rd, Hamilton','Mon Tue Wed Thu Fri Sat',9,-37.76110,175.24906,'approx'],
 ['Virbac NZ','26 Maui St, Pukete, Hamilton','Mon-Fri',3,-37.73857,175.22711,'approx'],
 ['Lugtons, big building','1010 Victoria St, Whitiora','Mon-Fri',2,-37.77889,175.27569,'approx'],
 ['Lugtons, small building','1010 Victoria St, Whitiora','Mon Wed Fri',1,-37.77889,175.27569,'approx'],
 ['River Road site 1','748 River Road, Chartwell','Mon Wed Fri',1,-37.75999,175.26756,'approx'],
-['River Road site 2','748 River Road, Chartwell','Mon Wed Fri',1.5,-37.75999,175.26756,'approx'],
+['River Road site 2','748 River Road, Chartwell','Mon Wed Fri',1,-37.75999,175.26756,'approx'],
 ['Parkwood','6 Gordonton Road, Hamilton','Mon Wed Fri',1,-37.74919,175.29408,'approx'],
-['Roadmarkers NZ','69 Killarney Road, Hamilton','Fri',null,-37.79580,175.26271,'approx'],
-['Waikato Vet Centre, equine','11 Pickering Rd, Cambridge','Sat',2,-37.84557,175.43805,'approx'],
+['Roadmarkers NZ','69 Killarney Road, Hamilton','Fri',2,-37.79580,175.26271,'approx'],
+['Waikato Vet Centre, equine','11 Pickering Rd, Cambridge','Sat',2.5,-37.84557,175.43805,'approx'],
 ['Habitat office','422 Te Rapa Road, Hamilton','Sat',2,-37.76317,175.25196,'approx'],
-['Argus Fire','11 Tasman Road, Avalon','Sat',2,-37.75507,175.23204,'approx'],
+['Argus Fire','11 Tasman Road, Avalon','Sat',2.5,-37.75507,175.23204,'approx'],
 ['Turn and Gymnastic Circle','Willoughby St / Richmond St, Hamilton','Sat',2,-37.77955,175.26931,'approx - street only'],
-["The Bedroom Store (Victoria St, near new McDonald's)",'856 Victoria St, Hamilton','Fortnightly',null,-37.780468,175.277247,'approx'],
+["The Bedroom Store (Victoria St, near new McDonald's)",'856 Victoria St, Hamilton','Fortnightly',1,-37.780468,175.277247,'approx'],
 ['The Bedroom Store 2 (near Wintec)','Near Wintec, Hamilton - tap I am here to save exact location','Fortnightly',null,null,null,'not saved yet - manual start works'],
-['Cutshop Waikato','47 Northway Street, Hamilton','Fortnightly',null,-37.75754,175.23903,'approx'],
-['Dairy Goat Co-operative','18 Gallagher Dr, Melville, Hamilton','Casual',8,-37.81050,175.26792,'approx']
+['Cutshop Waikato','47 Northway Street, Hamilton','Fortnightly',2,-37.75754,175.23903,'approx'],
+['Dairy Goat Co-operative','18 Gallagher Dr, Melville, Hamilton','Mon-Fri',8,-37.81050,175.26792,'approx']
 ].map((s,i)=>({id:'s'+i,name:s[0],address:s[1],days:s[2],hours:s[3],lat:s[4],lon:s[5],conf:s[6]}));
 const K='gps-timesheet-v1';
 let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -276,7 +276,7 @@ if(!Array.isArray(db.entries))db.entries=[];
 (function(){const NEW='The Bedroom Store 2 (near Wintec)';
  const isBed2=s=>s&&(/bedroom store 2/i.test(String(s.name||''))||(/bedroom store/i.test(String(s.name||''))&&/wintec/i.test(String(s.name||'')+' '+String(s.address||''))));
  const matches=db.sites.filter(isBed2);
- if(!matches.length){db.sites.push({id:'bedroom2-wintec',name:NEW,address:'Near Wintec, Hamilton - tap I am here to save exact location',days:'Fortnightly',hours:null,lat:null,lon:null,conf:'not saved yet - manual start works'});}
+ if(!matches.length){db.sites.push({id:'bedroom2-wintec',name:NEW,address:'Near Wintec, Hamilton - tap I am here to save exact location',days:'Fortnightly',hours:1.75,lat:null,lon:null,conf:'not saved yet - manual start works'});}
  else{const keep=matches[0];keep.name=NEW;keep.days='Fortnightly';
   if(keep.lat==null){keep.address='Near Wintec, Hamilton - tap I am here to save exact location';keep.conf='not saved yet - manual start works';}
   const dupIds=new Set(matches.slice(1).map(s=>s.id));
@@ -285,10 +285,35 @@ if(!Array.isArray(db.entries))db.entries=[];
    if(open.length>1){const drop=new Set(open.slice(1).map(e=>e.id));db.entries=db.entries.filter(e=>!drop.has(e.id));}
    db.sites=db.sites.filter(s=>!dupIds.has(s.id));}}
  save();})();
+/* gps21 migration: Amrit-confirmed TOTAL hours/days. Preserves coords + entries.
+   hours = site TOTAL, split equally unless credited{} per-person override.
+   Bedroom: hours=no-glass total, glassHours=with glass squeegee total. */
+(function(){const V=21;if((db.seedVersion||0)>=V)return;
+ const RULES=[
+  [/^kihikihi school$/i,{days:'Mon-Fri',hours:4}],
+  [/^fairview/i,{days:'Mon Tue Wed Thu Fri Sat',hours:9,credited:{amrit:2,dhurba:2},creditedNote:'Amrit 2h, Dhurba 2h, franchise owner 5-6h (not equal split)'}],
+  [/^virbac/i,{days:'Mon-Fri',hours:3}],
+  [/^lugtons,?\s*big/i,{days:'Mon-Fri',hours:2}],
+  [/^lugtons,?\s*small/i,{days:'Mon Wed Fri',hours:1}],
+  [/^river road/i,{days:'Mon Wed Fri',hours:1}],
+  [/^parkwood$/i,{days:'Mon Wed Fri',hours:1}],
+  [/^argus fire$/i,{days:'Sat',hours:2.5}],
+  [/^turn and gymnastic/i,{days:'Sat',hours:2}],
+  [/bedroom store 2|bedroom store.*wintec/i,{days:'Fortnightly',hours:1.75,noGlassHours:1.75,glassHours:2.75}],
+  [/bedroom store/i,{days:'Fortnightly',hours:1,noGlassHours:1,glassHours:1.5}],
+  [/^habitat office$/i,{days:'Sat',hours:2}],
+  [/^roadmarkers/i,{days:'Fri',hours:2}],
+  [/^cutshop/i,{days:'Fortnightly',hours:2}],
+  [/waikato vet|equine/i,{days:'Sat',hours:2.5}],
+  [/^dairy goat/i,{days:'Mon-Fri',hours:8,credited:{dhurba:4},onlyFor:'dhurba'}]
+ ];
+ db.sites.forEach(site=>{const hit=RULES.find(([re])=>re.test(String(site.name||'').trim()));
+  if(hit)Object.assign(site,hit[1])});
+ db.seedVersion=V;save();})();
 function save(){localStorage.setItem(K,JSON.stringify(db))}
 window.assignedSiteIds=null; // null = all sites (not logged in / owner / franchise)
 window.defaultAssigned=function(username){const u=String(username||'').toLowerCase();
- return db.sites.filter(s=>!/dairy goat/i.test(s.name)&&!(u==='dhurba'&&/lugtons/i.test(s.name))).map(s=>s.id)};
+ return db.sites.filter(s=>!(/dairy goat/i.test(s.name)&&u!=='dhurba')&&!(u==='dhurba'&&/lugtons/i.test(s.name))).map(s=>s.id)};
 window.visibleSites=function(){return window.assignedSiteIds==null?db.sites:db.sites.filter(s=>window.assignedSiteIds.includes(s.id))};
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
@@ -303,18 +328,29 @@ function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block'
  if(window.Notification&&Notification.permission==='granted')try{new Notification('Cleaning Timesheet',{body:msg})}catch(e){}}
 function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
 function startSite(site,auto,extra){if(openEntry(site.id))return openEntry(site.id);
- if(auto&&db.entries.some(e=>e.siteId===site.id&&e.date===todayStr()&&e.alreadyDone))return null;
+ if(auto&&db.entries.some(e=>e.siteId===site.id&&e.date===todayStr()&&e.end))return null; // gps21: GPS already tracked/done today, don't restart
  const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
  popup(auto?'📍 You are in '+site.name+' now — time started '+fmtT(Date.now()):'✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
 /* gps20: split hours — alone = full hours, with somebody = divided equally */
-function splitNote(e){if(!e||!e.split||!(e.split.people>1))return '';
+function currentUsername(){try{return String((typeof myProfile!=='undefined'&&myProfile&&myProfile.username)||(typeof me!=='undefined'&&me&&me.email)||'').replace('@waikato-cleaning.local','').toLowerCase()}catch(e){return ''}}
+function creditedShare(site){if(!site||!site.credited)return null;const v=parseFloat(site.credited[currentUsername()]);return v>0?v:null}
+function siteTotalHours(site,askGlass){if(!site)return null;
+ if(site.glassHours&&askGlass){const g=confirm('Glass squeegee at '+site.name+' today?\n\nOK = YES glass ('+fmtH(site.glassHours)+' total)\nCancel = NO glass ('+fmtH(site.noGlassHours||site.hours)+' total)');
+  return g?site.glassHours:(site.noGlassHours||site.hours)}
+ return parseFloat(site.hours)}
+function splitNote(e){if(!e||!e.split)return '';
  const w=(e.split.withNames&&e.split.withNames.length)?' with '+e.split.withNames.join(', '):'';
+ if(e.split.unequal)return '👥 Credited share'+w+': '+fmtH(e.split.shareHours)+' for you (site total '+fmtH(e.split.totalHours)+', not equal split)';
+ if(!(e.split.people>1))return '';
  return '👥 Split'+w+': '+fmtH(e.split.totalHours)+' ÷ '+e.split.people+' people = '+fmtH(e.split.shareHours)+' your share'}
-function askSplit(totalHours,siteName){
+function askSplit(totalHours,siteName,site){
+ const credited=creditedShare(site);
  const c=prompt('Did you work ALONE or WITH SOMEBODY at '+siteName+'?\n\nType 1 = Alone ('+fmtH(totalHours)+' full for you)\nType 2 = With somebody (hours divided equally)','1');
  if(c===null)return null;
  const v=String(c).trim().toLowerCase();
- if(v==='1'||v==='alone'||v==='')return{people:1,withNames:[],totalHours,shareHours:totalHours};
+ if(v==='1'||v==='alone'||v===''){
+   if(credited)return manualShare(totalHours,1,[],credited);
+   return{people:1,withNames:[],totalHours,shareHours:totalHours}}
  if(!(v==='2'||v.startsWith('with')||v==='somebody')){alert('Type 1 for Alone, or 2 for With somebody.');return null}
  const pv=prompt('How many people worked TOTAL, including you?\nExample: you + Dhurba = 2\n'+fmtH(totalHours)+' ÷ 2 = '+fmtH(totalHours/2)+' each','2');
  if(pv===null)return null;
@@ -324,26 +360,40 @@ function askSplit(totalHours,siteName){
  if(nv===null)return null;
  const withNames=String(nv||'').split(',').map(x=>x.trim()).filter(Boolean);
  if(withNames.length+1>people)people=withNames.length+1;
+ if(credited)return manualShare(totalHours,people,withNames,credited);
  return{people,withNames,totalHours,shareHours:totalHours/people}}
+function manualShare(totalHours,people,withNames,credited){
+ const v=prompt('Your credited hours at this site: '+fmtH(credited)+'\n(Site total '+fmtH(totalHours)+' — not equal split.\nExample Fairview: Amrit 2h, Dhurba 2h, owner 5-6h.)\n\nType your hours if different, or keep '+credited,String(credited));
+ if(v===null)return null;const share=parseFloat(v);
+ if(!(share>0)||share>24){alert('Type your hours, e.g. 2');return null}
+ return{people,withNames,totalHours,shareHours:share,unequal:true}}
 function applySplit(e,split){
- e.split={people:split.people,withNames:split.withNames,totalHours:split.totalHours,shareHours:split.shareHours};
+ e.split={people:split.people,withNames:split.withNames,totalHours:split.totalHours,shareHours:split.shareHours,unequal:!!split.unequal};
  e.end=e.start+split.shareHours*36e5;}
 function notifySplit(e){if(e.split&&e.split.people>1&&window.notifySplitColleagues)window.notifySplitColleagues(e)}
 function splitFinishedEntry(id){const e=db.entries.find(x=>x.id===id);if(!e||!e.end||e.split)return;
- const split=askSplit(hrs(e),e.name);if(!split)return;
+ const split=askSplit(hrs(e),e.name,db.sites.find(x=>x.id===e.siteId));if(!split)return;
  if(split.people>1&&!confirm(splitNote({split})+'\n\nOnly your share counts in your total. OK?'))return;
  applySplit(e,split);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);notifySplit(e);
  popup('👥 '+e.name+': '+fmtH(split.shareHours)+' your share. Today total '+fmtH(dayTotal()));}
 window.splitFinishedEntry=splitFinishedEntry;
 function finishEntry(e,when,askSplitFirst){if(!e||e.end)return;
  const end=when||Date.now();
- if(askSplitFirst){const total=(end-e.start)/36e5;
-  const split=askSplit(total,e.name);if(!split)return;
+ if(askSplitFirst){const site=db.sites.find(x=>x.id===e.siteId);
+  const total=(site&&site.glassHours)?siteTotalHours(site,true):(end-e.start)/36e5;
+  const split=askSplit(total,e.name,site);if(!split)return;
   e.end=end;applySplit(e,split);}
  else e.end=end;
  e.awaySince=null;save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);notifySplit(e);
  popup('📍 You left '+e.name+' — time finished '+fmtT(e.end)+' ('+fmtH(hrs(e))+(e.split&&e.split.people>1?' your share':'')+'). Today total '+fmtH(dayTotal()));}
 function finishSite(site,auto,when){finishEntry(openEntry(site.id),when,!auto)}
+/* gps21: manual fallback — I'm here start (finishes other open sites first) */
+function manualStartHere(siteId){const site=db.sites.find(x=>x.id===siteId);if(!site)return;
+ db.entries.filter(e=>!e.end&&e.siteId!==siteId).forEach(e=>finishEntry(e,Date.now(),false));
+ startSite(site,false);render();if(window.g12&&window.g12.render)window.g12.render()}
+function manualFinishSite(siteId){const e=openEntry(siteId);if(e)finishEntry(e,Date.now(),true);
+ render();if(window.g12&&window.g12.render)window.g12.render()}
+window.manualStartHere=manualStartHere;window.manualFinishSite=manualFinishSite;
 /* gps19: mark a site already done today (work done before app opened) */
 function todayEntryFor(siteId){return db.entries.find(e=>e.siteId===siteId&&e.date===todayStr())}
 function markAlreadyDone(siteId){
@@ -351,12 +401,12 @@ function markAlreadyDone(siteId){
  const existing=todayEntryFor(site.id);
  if(existing){alert(existing.end?('✅ '+site.name+' is already counted today ('+fmtH(hrs(existing))+'). No double count.\n\nWrong? More tab → All entries → Delete, then tap Already done again.')
    :('▶ '+site.name+' is already started today. Finish it first — hours will count.'));return}
- let hours=parseFloat(site.hours);
+ let hours=siteTotalHours(site,true);
  if(!(hours>0)){
   const v=prompt('How many hours did you work at '+site.name+' today?\nType hours, e.g. 2 or 1.5','2');
   if(v===null)return;hours=parseFloat(v);
   if(!(hours>0)||hours>24)return alert('Type hours between 0.25 and 24, e.g. 2');}
- const split=askSplit(hours,site.name);if(!split)return;
+ const split=askSplit(hours,site.name,site);if(!split)return;
  const share=split.shareHours;
  if(!confirm('Mark "'+site.name+'" as ALREADY DONE today?\n\n'
   +(split.people>1?splitNote({split})+'\nOnly your share counts.\n':'')
@@ -366,7 +416,7 @@ function markAlreadyDone(siteId){
  if(start<mid.getTime()){start=mid.getTime();end=start+share*36e5}
  const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),
   start,end,auto:false,alreadyDone:true,awaySince:null,
-  split:{people:split.people,withNames:split.withNames,totalHours:hours,shareHours:share}};
+  split:{people:split.people,withNames:split.withNames,totalHours:hours,shareHours:share,unequal:!!split.unequal}};
  db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);notifySplit(e);
  popup('✅ Already done: '+site.name+' +'+fmtH(share)+(split.people>1?' (your share)':'')+'. Today total '+fmtH(dayTotal()));}
 function undoAlreadyDone(siteId){
@@ -381,19 +431,30 @@ function dayTotal(d){d=d||todayStr();return db.entries.filter(e=>e.date===d&&e.e
 function dist(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
  return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
 let watchId=null,lastPos=null;
-function onPos(p){lastPos=p.coords;const c=p.coords;
+function onPos(p){lastPos=p.coords;const c=p.coords,acc=Math.min(c.accuracy||0,150);
  const near=visibleSites().filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,c.latitude,c.longitude)})).sort((a,b)=>a.d-b.d);
  $('status').textContent='GPS on (±'+Math.round(c.accuracy)+' m)';
  $('near').textContent=near.length?('Nearest: '+near[0].s.name+' — '+Math.round(near[0].d)+' m away'):'No saved site locations';
- db.entries.filter(e=>e.oneoff&&!e.end&&e.lat!=null).forEach(e=>{const d=dist(e.lat,e.lon,c.latitude,c.longitude);
-  if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}else if(Date.now()-e.awaySince>=120000)finishEntry(e,e.awaySince)}
-  else if(e.awaySince){e.awaySince=null;save()}});
- near.forEach(({s,d})=>{const e=openEntry(s.id);
-  if(d<=200&&!e)startSite(s,true);
-  if(e){if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}
-     else if(Date.now()-e.awaySince>=120000)finishSite(s,true,e.awaySince);}
-    else if(e.awaySince){e.awaySince=null;save()}}});
- renderToday();}
+ /* gps21: start radius 350m for nearest site only (saved pins can be approx/street-only,
+    e.g. Turn and Gymnastic pin was 278m from inside the building). */
+ const here=(near.length&&near[0].d-acc<=350)?near[0]:null;
+ const capEnd=e=>{const site=db.sites.find(x=>x.id===e.siteId);const dh=creditedShare(site)||(site?parseFloat(site.hours):NaN);
+   const cap=(dh>0)?e.start+dh*36e5:null;return (cap&&cap<Date.now())?cap:Date.now()};
+ /* Finish open entries clearly left: at another site, or >1km away = finish now
+    (end capped at start+default hours so a stale entry doesn't over-count);
+    >300m away = finish after ~2 min (awaySince). */
+ db.entries.filter(e=>!e.end).forEach(e=>{
+   let d=null;
+   if(e.oneoff&&e.lat!=null)d=dist(e.lat,e.lon,c.latitude,c.longitude);
+   else{const m=near.find(x=>x.s.id===e.siteId);if(m)d=m.d}
+   if(d==null)return;
+   const atOther=here&&here.s.id!==e.siteId&&d>600;
+   if(atOther||d>1000){finishEntry(e,e.awaySince||capEnd(e));return}
+   if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}
+     else if(Date.now()-e.awaySince>=120000)finishEntry(e,e.awaySince)}
+   else if(e.awaySince){e.awaySince=null;save()}});
+ if(here&&!openEntry(here.s.id))startSite(here.s,true);
+ renderToday();if(window.g12&&window.g12.render)window.g12.render();}
 function startGPS(){if(watchId!=null)return;
  if(!navigator.geolocation){$('status').textContent='This phone/browser has no GPS.';$('gpsbanner').style.display='block';return}
  $('gpsbanner').style.display='none';
@@ -401,7 +462,13 @@ function startGPS(){if(watchId!=null)return;
    if(e.code===1){watchId=null;$('status').textContent='Location not allowed';$('gpsbanner').style.display='block';$('toggle').textContent='▶ Start GPS watching';}
    else $('status').textContent='GPS error: '+e.message;},
   {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
- $('status').textContent='Finding GPS… automatic';$('toggle').textContent='⏹ Stop GPS (fallback)';}
+ $('status').textContent='Finding GPS… automatic';$('toggle').textContent='⏹ Stop GPS (fallback)';
+ /* gps21: watchPosition may not fire while stationary — recheck every 30s + on return to app */
+ if(!window._gps21Timer){window._gps21Timer=setInterval(()=>{if(watchId==null)return;
+   navigator.geolocation.getCurrentPosition(onPos,()=>{},{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+   if(lastPos)onPos({coords:lastPos})},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watchId!=null)
+   navigator.geolocation.getCurrentPosition(onPos,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:20000})});}}
 window.startGPSAuto=startGPS;
 function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('status').textContent='GPS off — tap Start, or reopen app';$('toggle').textContent='▶ Start GPS watching';return}
  startGPS();}
@@ -419,16 +486,19 @@ function render(){renderToday();renderWeek();
  $('sites').innerHTML=visibleSites().map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
  <div class="row"><button class="small" data-here="${s.id}">📍 I am here: save location</button>
  <button class="small" data-geo="${s.id}">Find from address</button></div>
- ${(()=>{const t=todayEntryFor(s.id);
-   if(t&&t.alreadyDone&&t.end)return `<button class="small gold" data-undodone="${s.id}">↩ Undo already done (${fmtH(hrs(t))} counted)</button>`;
-   if(t&&t.end)return `<p class="mute">✅ Done today · ${fmtH(hrs(t))} counted</p>`;
-   if(t)return `<p class="mute">▶ Working now — finish to count hours</p>`;
-   return `<button class="go" style="font-size:19px" data-alreadydone="${s.id}">✓ Already done today${s.hours?' (+'+s.hours+' h)':''}</button>`})()}
+ ${(()=>{const ts=db.entries.filter(e=>e.siteId===s.id&&e.date===todayStr());
+   const ad=ts.find(e=>e.alreadyDone&&e.end),tracked=ts.find(e=>!e.alreadyDone);
+   if(ad&&!tracked)return `<button class="small gold" data-undodone="${s.id}">↩ Undo already done (${fmtH(hrs(ad))} counted)</button>`;
+   if(tracked&&tracked.end)return `<p class="mute">✅ Done today · ${fmtH(hrs(tracked))} counted</p>`;
+   if(tracked)return `<p class="mute">▶ Working now — finish to count hours</p><button class="stop" style="font-size:19px" data-manualfinish="${s.id}">🏁 Finish now</button>`;
+   return `<button class="go" style="font-size:19px" data-manualstart="${s.id}">📍 I'm here — start now</button><button class="gold" style="font-size:17px" data-alreadydone="${s.id}">✓ Already done (GPS missed it)${s.hours?' (+'+s.hours+' h)':''}</button>`})()}
  </div>`).join('');
  $('entries').innerHTML=db.entries.slice().reverse().slice(0,60).map(e=>entryHtml(e,true)).join('')||'<p class="mute">No entries yet.</p>';
  document.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>saveHere(b.dataset.here));
  document.querySelectorAll('[data-alreadydone]').forEach(b=>b.onclick=()=>markAlreadyDone(b.dataset.alreadydone));
  document.querySelectorAll('[data-undodone]').forEach(b=>b.onclick=()=>undoAlreadyDone(b.dataset.undodone));
+ document.querySelectorAll('[data-manualstart]').forEach(b=>b.onclick=()=>manualStartHere(b.dataset.manualstart));
+ document.querySelectorAll('[data-manualfinish]').forEach(b=>b.onclick=()=>manualFinishSite(b.dataset.manualfinish));
  document.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>geocodeSite(db.sites.find(s=>s.id===b.dataset.geo)));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render();if(window.cloudDeleteEntry)cloudDeleteEntry(b.dataset.del)}});
  document.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>finishEntry(db.entries.find(e=>e.id===b.dataset.finish),null,true));
@@ -968,7 +1038,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps20';
+const G12_VER='gps21';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
@@ -999,7 +1069,7 @@ const homeCard=el('<div class="card" id="g12homecard"><h2 id="g12greet">👋 Hel
  +'<div class="g12btnrow"><button id="g12quickoneoff" class="go" data-i18n="oneoff">🧹 One-off job</button><button id="g12quickreport" class="stop" data-i18n="report">📷 Report problem</button></div></div>');
 wraps.home.appendChild(homeCard);
 const routeCard=el('<div class="card" id="g12routecard"><h2 data-i18n="route">🗺️ Today\'s route</h2>'
- +'<p class="mute">Finished a site before opening the app? Tap <b>✓ Already done today</b> — alone counts full hours, with somebody hours divide equally. Wrong tap? Tap Undo.</p>'
+ +'<p class="mute">GPS starts/finishes by itself. If GPS is wrong: tap <b>📍 I am here — start now</b> or <b>🏁 Finish now</b>. <b>✓ Already done</b> is only for sites GPS missed — it hides once GPS has tracked a site today.</p>'
  +'<div id="g12route"></div></div>');
 const lateBanner=el('<div id="g12latebanner" role="alert"></div>');wraps.home.appendChild(lateBanner);
 wraps.home.appendChild(routeCard);
@@ -1144,14 +1214,21 @@ function renderRoute(){const box=$('g12route');if(!box)return;
    +(open?'<br>Started '+fmtT(open.start):'')+'</span>'
    +'<div class="g12btnrow"><a class="g12map" target="_blank" rel="noopener" href="'+mapsLink(s)+'">🧭 Directions</a>'
    +'<button class="small" data-g12check="'+esc(s.id)+'">✅ Checklist</button></div>'
-   +(function(){const t=todayEntryFor(s.id);
-     if(t&&t.alreadyDone&&t.end)return '<button class="small gold" data-undodone="'+esc(s.id)+'">↩ Undo already done ('+fmtH(hrs(t))+' counted)</button>';
-     if(t)return '';
-     return '<button class="go" style="font-size:19px" data-alreadydone="'+esc(s.id)+'">✓ Already done today'+(s.hours?' (+'+s.hours+' h)':'')+'</button>'})()
+   +(function(){const ts=db.entries.filter(e=>e.siteId===s.id&&e.date===todayStr());
+     const ad=ts.find(e=>e.alreadyDone&&e.end),tracked=ts.find(e=>!e.alreadyDone);
+     if(ad&&!tracked)return '<button class="small gold" data-undodone="'+esc(s.id)+'">↩ Undo already done ('+fmtH(hrs(ad))+' counted)</button>';
+     if(tracked&&!tracked.end)return '<button class="stop" style="font-size:19px" data-manualfinish="'+esc(s.id)+'">🏁 Finish now</button>';
+     if(tracked)return '';
+     return '<button class="go" style="font-size:19px" data-manualstart="'+esc(s.id)+'">📍 I\'m here — start now</button>'
+       +'<button class="gold" style="font-size:17px" data-alreadydone="'+esc(s.id)+'">✓ Already done (GPS missed it)'+(s.hours?' (+'+s.hours+' h)':'')+'</button>'})()
    +'<div data-g12access="'+esc(s.id)+'"></div>'
     +'<div class="g12btnrow"><button class="small" data-g12swap="'+esc(s.id)+'">🔄 Swap shift request</button>'
    +'<button class="small" data-g12contract="'+esc(s.id)+'">📄 Contract</button></div></div>'}).join('');
- due.forEach(s=>loadSiteAccess(s.id))}
+ due.forEach(s=>loadSiteAccess(s.id));
+ box.querySelectorAll('[data-alreadydone]').forEach(b=>b.onclick=()=>markAlreadyDone(b.dataset.alreadydone));
+ box.querySelectorAll('[data-undodone]').forEach(b=>b.onclick=()=>undoAlreadyDone(b.dataset.undodone));
+ box.querySelectorAll('[data-manualstart]').forEach(b=>b.onclick=()=>manualStartHere(b.dataset.manualstart));
+ box.querySelectorAll('[data-manualfinish]').forEach(b=>b.onclick=()=>manualFinishSite(b.dataset.manualfinish))}
 
 /* ---------- pay ---------- */
 function payRate(){const input=parseFloat(($('g12rate')||{}).value);
