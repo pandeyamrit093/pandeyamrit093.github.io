@@ -779,7 +779,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps13';
+const G12_VER='gps14';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
@@ -1675,6 +1675,82 @@ function g13Render(){try{
   if(cur&&seen[cur])$('g13thanksto').value=cur}
  renderFuel();decoratePeople();
 }catch(e){}}
+
+
+
+/* ---------- gps14: password recovery (honest) ---------- */
+(function(){const form=$('authform');if(!form)return;
+ const box=el('<div id="g14forgotbox" style="border-top:1px solid #ccd;margin-top:12px;padding-top:8px">'
+  +'<button id="g14forgotbtn" class="small gold">🔑 Forgot password?</button>'
+  +'<div id="g14forgotpanel" style="display:none">'
+  +'<p class="mute">If your account uses a real email, type it and Firebase will email a reset link. '
+  +'Most accounts here log in with a short username (not a real email), so email reset will not work for them — use “Ask Franchise/Owner” below.</p>'
+  +'<label>Real email (only if your account uses it)</label><input id="g14resetemail" inputmode="email" placeholder="you@example.com">'
+  +'<button id="g14sendreset" class="small go">✉️ Send Firebase reset email</button>'
+  +'<label>Your username</label><input id="g14resetuser" autocapitalize="none" placeholder="e.g. amrit">'
+  +'<label>Your Franchise / Owner name (optional)</label><input id="g14resetboss" placeholder="Who should reset it?">'
+  +'<label>Note (optional)</label><input id="g14resetnote" placeholder="e.g. Locked out, please help">'
+  +'<button id="g14askreset" class="small gold">🙋 Ask Franchise/Owner to reset</button>'
+  +'<div id="g14resetmsg" class="mute"></div></div></div>');
+ form.appendChild(box);
+ $('g14forgotbtn').onclick=()=>{const p=$('g14forgotpanel');
+  p.style.display=p.style.display==='none'?'block':'none';
+  $('g14resetuser').value=cleanUser($('authuser').value)};
+ $('g14sendreset').onclick=async()=>{const email=$('g14resetemail').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return alert('Type a real email first.');
+  if(!fauth)return alert('Online login not available.');
+  try{await fauth.sendPasswordResetEmail(email);
+   $('g14resetmsg').textContent='✅ If that email is the account email, Firebase sent a reset link. Check inbox/spam. If no email comes, your account uses a username — ask Franchise/Owner below.'}
+  catch(e){$('g14resetmsg').textContent='Could not send reset email ('+(e.code||e.message)+'). Use Ask Franchise/Owner below.'}};
+ $('g14askreset').onclick=async()=>{const username=cleanUser($('g14resetuser').value);
+  if(username.length<2)return alert('Type your username first.');
+  if(!fdb)return alert('Online not available. Tell your Franchise/Owner directly.');
+  try{await fdb.collection('gps_password_resets').add({username,
+    bossName:$('g14resetboss').value.trim().slice(0,80),note:$('g14resetnote').value.trim().slice(0,300),
+    status:'pending',createdAt:Date.now()});
+   $('g14resetmsg').textContent='✅ Reset request sent for username '+username+'. Your Franchise/Owner must approve it and reset your password in Firebase Console, then tell you the temporary password. This app cannot change another person’s password by itself.'}
+  catch(e){$('g14resetmsg').textContent='Could not send request — Firestore rules may need publishing (gps_password_resets). Tell your Franchise/Owner directly. ('+(e.code||e.message)+')'}};
+})();
+const resetCard=el('<div class="card" id="g14resetcard" style="display:none"><h2>🔑 Password reset requests</h2>'
+ +'<div id="g14resetlist"><p class="mute">Loading…</p></div>'
+ +'<p class="mute"><b>Honest steps:</b> this app cannot change another person’s password. '
+ +'Approve here (sets “must change password”), then Main owner resets that user in Firebase Console → Authentication → user → Reset password / set temporary password 123456, '
+ +'and tells the person. They log in with 123456 and the app makes them choose a new password. '
+ +'If Console access is not possible, invite a new username instead.</p></div>');
+wraps.more.insertBefore(resetCard,$('dashcard'));
+let g14ResetSig='';
+async function renderResetRequests(){const card=$('g14resetcard');if(!card)return;
+ card.style.display=isBoss()?'block':'none';if(!isBoss()||!fdb)return;
+ try{const s=await fdb.collection('gps_password_resets').where('status','==','pending').limit(50).get();
+  let rows=[];s.forEach(d=>rows.push({id:d.id,...d.data()}));
+  if(role()==='franchise'){const mine=new Set(peopleRows.map(u=>u.username));
+   rows=rows.filter(r=>mine.has(r.username))}
+  const sig=JSON.stringify(rows.map(r=>r.id));if(sig===g14ResetSig)return;g14ResetSig=sig;
+  $('g14resetlist').innerHTML=rows.length?rows.map(r=>'<div class="site"><b>'+esc(r.username)+'</b> '
+   +'<span class="mute">'+new Date(r.createdAt).toLocaleString()
+   +(r.bossName?' · for '+esc(r.bossName):'')+(r.note?' · '+esc(r.note):'')+'</span>'
+   +'<div class="row"><button class="small go" data-g14approve="'+esc(r.id)+'" data-g14user="'+esc(r.username)+'">✅ Approve reset</button>'
+   +'<button class="small" data-g14dismiss="'+esc(r.id)+'">Dismiss</button></div></div>').join('')
+   :'<p class="mute">No password reset requests. 🎉</p>';
+  document.querySelectorAll('[data-g14approve]').forEach(b=>b.onclick=()=>approveReset(b.dataset.g14approve,b.dataset.g14user));
+  document.querySelectorAll('[data-g14dismiss]').forEach(b=>b.onclick=async()=>{
+   await fdb.collection('gps_password_resets').doc(b.dataset.g14dismiss)
+    .update({status:'dismissed',handledBy:me.uid,handledAt:Date.now()}).catch(()=>{});
+   g14ResetSig='';renderResetRequests()});
+ }catch(e){$('g14resetlist').innerHTML='<p class="mute">Reset requests not available — Firestore rules may need publishing.</p>'}}
+async function approveReset(id,username){
+ const u=peopleRows.find(x=>x.username===username);
+ try{if(u)await fdb.collection('gps_users').doc(u.uid)
+   .update({mustChangePassword:true,updatedAt:Date.now()});
+  await fdb.collection('gps_password_resets').doc(id)
+   .update({status:'approved',handledBy:me.uid,handledAt:Date.now()});
+  g14ResetSig='';renderResetRequests();
+  alert('Approved for '+username+(u?' — “must change password” is set.':' — user not found in your people list, check username.')
+   +'\n\nNow Main owner must reset the password in Firebase Console → Authentication (temporary 123456), then tell '+username
+   +' to log in with 123456 and make a new password.\n\nThis app cannot change another person’s password by itself.')}
+ catch(e){alert('Could not approve. Firestore rules may need publishing. ('+(e.code||e.message)+')')}}
+const _g13Render=g13Render;
+g13Render=function(){_g13Render();renderResetRequests()};
 
 
 /* ---------- init ---------- */
