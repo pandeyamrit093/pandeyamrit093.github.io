@@ -1828,21 +1828,23 @@ g13Render=function(){_g13Render();renderResetRequests()};
 /* ---------- gps18: update notification for everyone ---------- */
 let g18UpdateVer=null;
 function g18ShowUpdate(ver){if(g18UpdateVer===ver&&$('g18updatebar'))return;g18UpdateVer=ver;
+ try{localStorage.setItem('gps-seen-version',ver);localStorage.setItem('gps-banner-seen',ver)}catch(e){} /* banner once per version */
  let bar=$('g18updatebar');
  if(!bar){bar=el('<div id="g18updatebar" role="alert" style="position:fixed;left:12px;right:12px;bottom:86px;z-index:9999;background:#0a7a42;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:18px">'
   +'<b>🔔 New update available</b><br><span id="g18updatetxt"></span>'
   +'<div style="display:flex;gap:10px;margin-top:10px"><button id="g18updatebtn" style="flex:1;background:#fff;color:#0a7a42;font-weight:800;border-radius:12px;padding:12px;font-size:18px">⬆️ Tap update</button>'
   +'<button id="g18updatelater" style="background:transparent;color:#fff;border:2px solid #fff;border-radius:12px;padding:12px;font-size:16px">Later</button></div></div>');
   document.body.appendChild(bar);
-  $('g18updatebtn').onclick=()=>{try{sessionStorage.setItem('gps-updated-to',ver)}catch(e){}
+  $('g18updatebtn').onclick=()=>{try{localStorage.setItem('gps-pending-update',ver);
+    localStorage.setItem('gps-seen-version',ver)}catch(e){}
    location.replace(location.pathname+'?v='+encodeURIComponent(ver)+'&t='+Date.now())};
   $('g18updatelater').onclick=()=>{bar.style.display='none';
-   try{sessionStorage.setItem('gps-update-later',ver)}catch(e){}}}
+   try{localStorage.setItem('gps-seen-version',ver)}catch(e){}}}
  bar.style.display='block';
  $('g18updatetxt').textContent='Version '+ver+' is ready (you have '+G12_VER+'). Tap update to load the latest app.';
  try{if(window.Notification&&Notification.permission==='granted'
-   &&sessionStorage.getItem('gps-update-notified')!==ver){
-  sessionStorage.setItem('gps-update-notified',ver);
+   &&localStorage.getItem('gps-update-notified')!==ver){
+  localStorage.setItem('gps-update-notified',ver);
   new Notification('🔔 Cleaning GPS update available',{body:'New version '+ver+' ready. Open the app and tap Update.'})}}catch(e){}
  try{popup('🔔 New update available — tap Update')}catch(e){}}
 async function g18CheckUpdate(){try{
@@ -1851,9 +1853,28 @@ async function g18CheckUpdate(){try{
   const m=html.match(/G12_VER='(gps\d+)'/);if(!m)return;
   const latest=m[1],num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
   if(num(latest)>num(G12_VER)){
-   let later='';try{later=sessionStorage.getItem('gps-update-later')||''}catch(e){}
-   if(later!==latest)g18ShowUpdate(latest)}
+   let seen='';try{seen=localStorage.getItem('gps-seen-version')||''}catch(e){}
+   if(seen!==latest)g18ShowUpdate(latest)}
  }catch(e){/* offline: try again later */}}
+(function g18UpdateComplete(){try{
+  const num=v=>parseInt(String(v||'').replace(/\D/g,''),10)||0;
+  const seen=localStorage.getItem('gps-seen-version')||'';
+  const pending=localStorage.getItem('gps-pending-update')||'';
+  const shown=localStorage.getItem('gps-complete-shown')||'';
+  const bannerSeen=localStorage.getItem('gps-banner-seen')||'';
+  const justUpdated=pending===G12_VER||bannerSeen===G12_VER||(seen&&num(seen)<num(G12_VER));
+  if(justUpdated&&shown!==G12_VER){
+   localStorage.setItem('gps-complete-shown',G12_VER);
+   localStorage.setItem('gps-seen-version',G12_VER);
+   localStorage.removeItem('gps-pending-update');
+   setTimeout(()=>{const bar=el('<div id="g18completebar" role="status" style="position:fixed;left:12px;right:12px;bottom:86px;z-index:9999;background:#0a7a42;color:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:19px;text-align:center">'
+    +'<b>✅ Update complete ✓ Thank you</b><br><span style="font-size:16px">You are on the latest version ('+G12_VER+').</span>'
+    +'<div style="margin-top:10px"><button id="g18completeok" style="background:#fff;color:#0a7a42;font-weight:800;border-radius:12px;padding:10px 28px;font-size:17px">OK</button></div></div>');
+    document.body.appendChild(bar);
+    $('g18completeok').onclick=()=>bar.remove();
+    setTimeout(()=>{if(bar.parentNode)bar.remove()},8000)},600);
+  }else if(!seen){localStorage.setItem('gps-seen-version',G12_VER)}
+ }catch(e){}})();
 setTimeout(g18CheckUpdate,2500);
 setInterval(g18CheckUpdate,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)g18CheckUpdate()});
