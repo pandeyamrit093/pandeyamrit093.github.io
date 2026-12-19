@@ -19,6 +19,11 @@ label{font-weight:700;display:block;margin-top:10px}
 <p>Auto start when you reach a saved site. Auto finish when you leave.</p>
 <div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Location is checked only against your saved sites below, and entries stay on this phone.</div>
 
+<div class="card"><h2>One-off job (someone's home)</h2>
+<p class="mute">Carpet cleaning or extra job, not a regular site? Tap when you arrive. It finds the address, starts timing, and auto-stops when you leave.</p>
+<button id="oneoff" class="go" style="font-size:21px">🧹 I'm here for cleaning (one-off job)</button>
+<div id="oneoffstatus" class="mute"></div></div>
+
 <div class="card"><h2>GPS</h2><div id="status" class="big">GPS off</div><p id="near" class="mute"></p>
 <button id="toggle" class="go">▶ Start GPS watching</button>
 <button id="notify" class="small">🔔 Allow notifications</button></div>
@@ -26,6 +31,9 @@ label{font-weight:700;display:block;margin-top:10px}
 <div class="card"><h2>Today</h2><div id="today"></div>
 <button id="copy" class="gold">📋 Copy today timesheet</button>
 <button id="share" class="small">Share timesheet</button></div>
+
+<div class="card"><h2>This week (Mon–Sun)</h2><div id="week"></div>
+<button id="copyweek" class="gold">📋 Copy weekly timesheet</button></div>
 
 <div class="card"><h2>Manual start / finish</h2>
 <label>Site</label><select id="msite"></select>
@@ -103,11 +111,12 @@ function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block'
  if(navigator.vibrate)navigator.vibrate([300,150,300]);
  if(window.Notification&&Notification.permission==='granted')try{new Notification('Cleaning Timesheet',{body:msg})}catch(e){}}
 function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
-function startSite(site,auto){if(openEntry(site.id))return;
- db.entries.push({id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null});save();render();
- popup('✅ Started: '+site.name+' at '+fmtT(Date.now()));}
-function finishSite(site,auto,when){const e=openEntry(site.id);if(!e)return;e.end=when||Date.now();e.awaySince=null;save();render();
- popup('🏁 Finished: '+site.name+' — '+fmtH(hrs(e))+' today total '+fmtH(dayTotal()));}
+function startSite(site,auto,extra){if(openEntry(site.id))return openEntry(site.id);
+ const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();
+ popup('✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
+function finishEntry(e,when){if(!e||e.end)return;e.end=when||Date.now();e.awaySince=null;save();render();
+ popup('🏁 Finished: '+e.name+' — '+fmtH(hrs(e))+'. Today total '+fmtH(dayTotal()));}
+function finishSite(site,auto,when){finishEntry(openEntry(site.id),when)}
 function dayTotal(d){d=d||todayStr();return db.entries.filter(e=>e.date===d&&e.end).reduce((a,e)=>a+hrs(e),0)}
 function dist(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
  return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
@@ -116,6 +125,9 @@ function onPos(p){lastPos=p.coords;const c=p.coords;
  const near=db.sites.filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,c.latitude,c.longitude)})).sort((a,b)=>a.d-b.d);
  $('status').textContent='GPS on (±'+Math.round(c.accuracy)+' m)';
  $('near').textContent=near.length?('Nearest: '+near[0].s.name+' — '+Math.round(near[0].d)+' m away'):'No saved site locations';
+ db.entries.filter(e=>e.oneoff&&!e.end&&e.lat!=null).forEach(e=>{const d=dist(e.lat,e.lon,c.latitude,c.longitude);
+  if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}else if(Date.now()-e.awaySince>=120000)finishEntry(e,e.awaySince)}
+  else if(e.awaySince){e.awaySince=null;save()}});
  near.forEach(({s,d})=>{const e=openEntry(s.id);
   if(d<=200&&!e)startSite(s,true);
   if(e){if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}
@@ -128,12 +140,12 @@ function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId)
   {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
  $('status').textContent='Finding GPS…';$('toggle').textContent='⏹ Stop GPS watching';}
 function entryHtml(e,editable){return `<div class="site"><b>${esc(e.name)}</b> ${e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
- ${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}
+ ${e.address?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
  ${editable?`<div class="row"><button class="small" data-edit="${e.id}">✏️ Edit times</button><button class="small" data-del="${e.id}">🗑 Delete</button></div>`:''}</div>`}
 function renderToday(){const list=db.entries.filter(e=>e.date===todayStr());
  $('today').innerHTML=(list.length?list.map(e=>entryHtml(e,false)).join(''):'<p class="mute">No entries today yet.</p>')
   +`<p class="big">Total finished today: ${fmtH(dayTotal())}</p>`}
-function render(){renderToday();
+function render(){renderToday();renderWeek();
  $('msite').innerHTML=db.sites.map(s=>`<option value="${s.id}">${esc(s.name)}${openEntry(s.id)?' (working)':''}</option>`).join('');
  $('sites').innerHTML=db.sites.map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
  <div class="row"><button class="small" data-here="${s.id}">📍 I am here: save location</button>
@@ -142,6 +154,7 @@ function render(){renderToday();
  document.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>saveHere(b.dataset.here));
  document.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>geocodeSite(db.sites.find(s=>s.id===b.dataset.geo)));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.del);save();render()}});
+ document.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>finishEntry(db.entries.find(e=>e.id===b.dataset.finish)));
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));}
 function saveHere(id){const go=c=>{const s=db.sites.find(x=>x.id===id);s.lat=c.latitude;s.lon=c.longitude;s.conf='exact, saved on site';save();render();popup('📍 Location saved for '+s.name)};
  if(lastPos&&confirm('Use current GPS position for this site?'))return go(lastPos);
@@ -158,10 +171,40 @@ function editEntry(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
  const en=prompt('Finish time, blank = still working',e.end?toLocal(e.end):'');
  const st=new Date(s).getTime();if(!st)return alert('Start time not understood.');
  e.start=st;e.end=en?new Date(en).getTime():null;e.date=new Date(st).toLocaleDateString('en-CA');save();render();}
+function weekDates(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);
+ return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
+function renderWeek(){const days=weekDates();let tot=0;
+ $('week').innerHTML=days.map(d=>{const ds=d.toLocaleDateString('en-CA'),t=dayTotal(ds);tot+=t;
+  const list=db.entries.filter(e=>e.date===ds);
+  return `<div class="site"><b>${d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}</b> — ${fmtH(t)}${list.length?'<br><span class="mute">'+list.map(e=>esc(e.name)+' '+fmtT(e.start)+'–'+(e.end?fmtT(e.end):'working')).join('<br>')+'</span>':''}</div>`}).join('')
+ +`<p class="big">Week total: ${fmtH(tot)}</p>`}
+function weekText(){const days=weekDates();let tot=0;const lines=days.map(d=>{const ds=d.toLocaleDateString('en-CA'),t=dayTotal(ds);tot+=t;
+  const list=db.entries.filter(e=>e.date===ds);
+  return d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})+' — '+fmtH(t)+(list.length?'\n'+list.map(e=>'  '+e.name+': '+fmtT(e.start)+' - '+(e.end?fmtT(e.end):'working')+(e.end?' ('+fmtH(hrs(e))+')':'')).join('\n'):'')});
+ return 'Cleaning weekly timesheet\n'+lines.join('\n')+'\nWeek total: '+fmtH(tot)}
+async function reverseGeocode(lat,lon){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat='+lat+'&lon='+lon);
+  const j=await r.json();const a=j.address||{};
+  const short=[a.house_number,a.road].filter(Boolean).join(' ')||j.name||'';
+  const area=a.suburb||a.neighbourhood||a.city_district||a.town||a.city||'';
+  const addr=[short,area].filter(Boolean).join(', ')||j.display_name;
+  if(addr)return addr}catch(e){}
+ return 'GPS '+lat.toFixed(5)+', '+lon.toFixed(5)}
+function startOneOff(){if(!navigator.geolocation)return alert('This phone/browser has no GPS.');
+ $('oneoffstatus').textContent='Finding your location…';
+ const go=async c=>{const addr=await reverseGeocode(c.latitude,c.longitude);
+  const name=prompt('Job name:', 'Carpet cleaning - '+addr);if(name===null){$('oneoffstatus').textContent='Cancelled, nothing started.';return}
+  const site={id:'oneoff-'+Date.now(),name:name.trim()||('Carpet cleaning - '+addr)};
+  startSite(site,true,{oneoff:true,address:addr,lat:c.latitude,lon:c.longitude});
+  $('oneoffstatus').textContent='Working: '+site.name+'. Keep page open — auto-stops after you leave (300 m, 2 min).';
+  if(watchId==null)toggleGPS();};
+ if(lastPos)go(lastPos);
+ else navigator.geolocation.getCurrentPosition(p=>go(p.coords),e=>{$('oneoffstatus').textContent='GPS error: '+e.message},{enableHighAccuracy:true,timeout:20000});}
 function sheetText(){const d=todayStr(),list=db.entries.filter(e=>e.date===d);
- return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${e.name}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
+ return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${e.name}${e.address?' ('+e.address+')':''}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
  +'\nTotal: '+fmtH(dayTotal(d));}
 $('toggle').onclick=toggleGPS;
+$('oneoff').onclick=startOneOff;
+$('copyweek').onclick=async()=>{try{await navigator.clipboard.writeText(weekText());popup('📋 Weekly timesheet copied')}catch(e){prompt('Copy your weekly timesheet:',weekText())}};
 $('notify').onclick=()=>{if(window.Notification)Notification.requestPermission().then(p=>popup('Notifications: '+p));else alert('Notifications not supported here.')};
 $('mstart').onclick=()=>startSite(db.sites.find(s=>s.id===$('msite').value),false);
 $('mfinish').onclick=()=>finishSite(db.sites.find(s=>s.id===$('msite').value),false);
