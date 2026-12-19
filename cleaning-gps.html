@@ -11,7 +11,7 @@ button{background:#eef6f3;font-weight:700;cursor:pointer;margin:5px 0}
 .go{background:#0a7a42;color:#fff;border-color:#0a7a42}.stop{background:#b42318;color:#fff;border-color:#b42318}
 .gold{background:#f4b400}.small{min-height:48px;font-size:16px}.row{display:flex;gap:8px}.row>*{flex:1}
 .mute{color:#456;font-size:16px}.big{font-size:24px;font-weight:800}.warn{background:#fff3cd}
-#popup{position:fixed;inset:auto 12px 16px 12px;background:#0a7a42;color:#fff;border-radius:16px;padding:18px;font-size:21px;font-weight:800;display:none;z-index:99;box-shadow:0 8px 30px #0008}
+#popup{position:fixed;inset:12px 12px auto 12px;background:#0a7a42;color:#fff;border-radius:16px;padding:18px;font-size:21px;font-weight:800;display:none;z-index:99;box-shadow:0 8px 30px #0008}
 .site{border-top:1px solid #ccd;padding:12px 0}.tag{display:inline-block;background:#e8f3ee;border-radius:20px;padding:2px 10px;font-size:15px}
 label{font-weight:700;display:block;margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
@@ -20,7 +20,8 @@ label{font-weight:700;display:block;margin-top:10px}
 #oneoffpanel{border:3px solid #0a7a42;border-radius:16px;padding:14px;margin-top:12px;background:#f2fbf6}
 </style></head><body><main>
 <h1>🧹 Cleaning GPS Timesheet</h1>
-<p>Auto start when you reach a saved site. Auto finish when you leave.</p>
+<p><b>GPS starts automatically.</b> Just open app at site — time starts by itself. Leave site — time finishes by itself. No Start tap needed.</p>
+<div id="gpsbanner" class="card warn" style="display:none"><b>📍 Allow location</b><br>Tap below and allow location, so time can start automatically at your sites.<button id="allowgps" class="go">📍 Allow location</button></div>
 <div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Location is checked only against your saved sites below, and entries stay on this phone, and sync online when a Cleaner is logged in.</div>
 
 
@@ -77,8 +78,8 @@ label{font-weight:700;display:block;margin-top:10px}
 <button id="oneoffcancel" class="small">Cancel</button>
 </div></div>
 
-<div class="card cleaner-only"><h2>GPS</h2><div id="status" class="big">GPS off</div><p id="near" class="mute"></p>
-<button id="toggle" class="go">▶ Start GPS watching</button>
+<div class="card cleaner-only"><h2>GPS — automatic</h2><div id="status" class="big">Starting GPS…</div><p id="near" class="mute"></p>
+<button id="toggle" class="small">⏹ Stop GPS (fallback)</button>
 <button id="notify" class="small">🔔 Allow notifications</button></div>
 
 <div class="card cleaner-only"><h2>Today</h2><div id="today"></div>
@@ -88,9 +89,9 @@ label{font-weight:700;display:block;margin-top:10px}
 <div class="card cleaner-only"><h2>This week (Mon–Sun)</h2><div id="week"></div>
 <button id="copyweek" class="gold">📋 Copy weekly timesheet</button></div>
 
-<div class="card cleaner-only"><h2>Manual start / finish</h2>
+<div class="card cleaner-only"><h2>Manual start / finish (fallback only)</h2><p class="mute">Normally you do not need this. GPS starts and finishes automatically.</p>
 <label>Site</label><select id="msite"></select>
-<div class="row"><button id="mstart" class="go">Start now</button><button id="mfinish" class="stop">Finish now</button></div></div>
+<div class="row"><button id="mstart" class="small">Start now</button><button id="mfinish" class="small">Finish now</button></div></div>
 
 <div class="card cleaner-only"><h2>My sites</h2><p class="mute">Tap “I am here” when standing at a site to fix its exact location. Approx = address found on map, please correct on site if wrong.</p><div id="sites"></div>
 <h2>Add site</h2><label>Name</label><input id="newname" placeholder="Site name">
@@ -169,9 +170,9 @@ function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block'
 function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
 function startSite(site,auto,extra){if(openEntry(site.id))return openEntry(site.id);
  const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
- popup('✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
+ popup(auto?'📍 You are in '+site.name+' now — time started '+fmtT(Date.now()):'✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
 function finishEntry(e,when){if(!e||e.end)return;e.end=when||Date.now();e.awaySince=null;save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
- popup('🏁 Finished: '+e.name+' — '+fmtH(hrs(e))+'. Today total '+fmtH(dayTotal()));}
+ popup('📍 You left '+e.name+' — time finished '+fmtT(e.end)+' ('+fmtH(hrs(e))+'). Today total '+fmtH(dayTotal()));}
 function finishSite(site,auto,when){finishEntry(openEntry(site.id),when)}
 function dayTotal(d){d=d||todayStr();return db.entries.filter(e=>e.date===d&&e.end).reduce((a,e)=>a+hrs(e),0)}
 function dist(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
@@ -190,11 +191,17 @@ function onPos(p){lastPos=p.coords;const c=p.coords;
      else if(Date.now()-e.awaySince>=120000)finishSite(s,true,e.awaySince);}
     else if(e.awaySince){e.awaySince=null;save()}}});
  renderToday();}
-function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('status').textContent='GPS off';$('toggle').textContent='▶ Start GPS watching';return}
- if(!navigator.geolocation){alert('This phone/browser has no GPS.');return}
- watchId=navigator.geolocation.watchPosition(onPos,e=>{$('status').textContent='GPS error: '+e.message},
+function startGPS(){if(watchId!=null)return;
+ if(!navigator.geolocation){$('status').textContent='This phone/browser has no GPS.';$('gpsbanner').style.display='block';return}
+ $('gpsbanner').style.display='none';
+ watchId=navigator.geolocation.watchPosition(onPos,e=>{
+   if(e.code===1){watchId=null;$('status').textContent='Location not allowed';$('gpsbanner').style.display='block';$('toggle').textContent='▶ Start GPS watching';}
+   else $('status').textContent='GPS error: '+e.message;},
   {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
- $('status').textContent='Finding GPS…';$('toggle').textContent='⏹ Stop GPS watching';}
+ $('status').textContent='Finding GPS… automatic';$('toggle').textContent='⏹ Stop GPS (fallback)';}
+window.startGPSAuto=startGPS;
+function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('status').textContent='GPS off — tap Start, or reopen app';$('toggle').textContent='▶ Start GPS watching';return}
+ startGPS();}
 function entryHtml(e,editable){return `<div class="site"><b>${esc(displayName(e))}</b> ${e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
  ${e.address&&!typesOf(e).length?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
  ${e.oneoff?`<button class="small" data-types="${e.id}">🧹 Edit job types</button>`:''}
@@ -277,7 +284,7 @@ function confirmJob(){if(!pendingJob)return;const types=chosenTypes();
  const site={id:'oneoff-'+Date.now(),name};
  startSite(site,true,{oneoff:true,address:pj.address,lat:pj.lat,lon:pj.lon,jobTypes:types});
  $('oneoffstatus').textContent='Working: '+name+'. Keep page open — auto-stops after you leave (300 m, 2 min).';
- hideJobPanel();if(watchId==null)toggleGPS();}
+ hideJobPanel();startGPS();}
 function editJobTypes(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
  const cur=typesOf(e),sel=new Set(),known=new Set(JOB_TYPES);let other='';
  cur.forEach(t=>{if(known.has(t)&&t!=='Other')sel.add(t);else{sel.add('Other');other=t}});
@@ -295,6 +302,7 @@ function sheetText(){const d=todayStr(),list=db.entries.filter(e=>e.date===d);
  return 'Cleaning timesheet '+d+'\n'+list.map(e=>`${displayName(e)}${e.address&&!typesOf(e).length?' ('+e.address+')':''}: ${fmtT(e.start)} - ${e.end?fmtT(e.end):'working'}${e.end?' ('+fmtH(hrs(e))+')':''}`).join('\n')
  +'\nTotal: '+fmtH(dayTotal(d));}
 $('toggle').onclick=toggleGPS;
+$('allowgps').onclick=()=>{startGPS();if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})};
 $('oneoff').onclick=startOneOff;
 $('oneoffstart').onclick=confirmJob;
 $('oneoffcancel').onclick=()=>{hideJobPanel();$('oneoffstatus').textContent='Cancelled, nothing started.'};
@@ -307,7 +315,7 @@ $('share').onclick=async()=>{if(navigator.share)try{await navigator.share({title
 $('addsite').onclick=async()=>{const name=$('newname').value.trim();if(!name)return alert('Type site name first.');
  const s={id:'s'+Date.now(),name,address:$('newaddr').value.trim(),days:'Casual',hours:parseFloat($('newhours').value)||null,lat:null,lon:null,conf:'not saved yet'};
  db.sites.push(s);save();render();if(s.address)geocodeSite(s);popup('Site added: '+name)};
-render();
+render();startGPS();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -389,14 +397,14 @@ async function refreshDash(){if(!me||!myProfile)return;
 async function afterAuth(user){me=user;myProfile=null;
  if(!user){$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
-  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();return}
+  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();if(window.startGPSAuto)startGPSAuto();return}
  $('authstatus').textContent='Logged in: '+showUser(user.email);
  $('authform').style.display='none';$('logoutbtn').style.display='block';
  try{const d=await fdb.collection('gps_users').doc(user.uid).get();
   if(!d.exists){authMsg('Login works, but no role found. Ask Main owner/Franchise to invite this username.');return}
   myProfile=d.data();
   $('authstatus').textContent=ROLE_LABEL[myProfile.role]+': '+(myProfile.name||myProfile.username||showUser(user.email));
-  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');
+  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display=myProfile.role==='siteowner'?'none':'');if(myProfile.role!=='siteowner'&&window.startGPSAuto)startGPSAuto();
   authMsg('☁️ Online login ready.');
   await refreshDash();
   if(myProfile.role!=='siteowner')syncAll();
