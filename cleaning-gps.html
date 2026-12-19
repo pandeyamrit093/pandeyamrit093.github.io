@@ -17,6 +17,8 @@ label{font-weight:700;display:block;margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .chip{width:auto;flex:1 1 42%;min-height:60px;font-size:19px;border-radius:999px;background:#fff;border:3px solid #789}
 .chip.on{background:#0a7a42;color:#fff;border-color:#0a7a42}
+#issuepanel{border:3px solid #b42318;border-radius:16px;padding:14px;margin-top:12px;background:#fff5f5}
+.issuephoto{width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:8px 0;background:#eee}
 #oneoffpanel{border:3px solid #0a7a42;border-radius:16px;padding:14px;margin-top:12px;background:#f2fbf6}
 </style></head><body><main>
 <h1>🧹 Cleaning GPS Timesheet</h1>
@@ -77,6 +79,7 @@ label{font-weight:700;display:block;margin-top:10px}
 <label>Write message</label><textarea id="msgtext" rows="3" placeholder="Type message here"></textarea>
 <button id="msgsend" class="go">➤ Send message</button>
 <div id="msgstatus" class="mute"></div></div>
+<h2>⚠️ Site problems</h2><div id="issuelist"><p class="mute">Loading…</p></div>
 <h2>Franchises</h2><div id="frlist"></div>
 <h2>Sites online</h2><div id="cloudsites"></div>
 <h2>Timesheets this week</h2><div id="cloudentries"></div>
@@ -96,6 +99,26 @@ label{font-weight:700;display:block;margin-top:10px}
 <button id="oneoffstart" class="go" style="font-size:22px">▶ Start timing</button>
 <button id="oneoffcancel" class="small">Cancel</button>
 </div></div>
+
+<div class="card cleaner-only"><h2>⚠️ Problem at this site?</h2>
+<p class="mute">Something broken, dirty, damaged, supply finished, or a complaint? Take a photo and send it to your Franchise owner.</p>
+<button id="reportbtn" class="stop" style="font-size:21px">📷 Report problem at this site</button>
+<div id="issuepanel" style="display:none">
+<label>Site</label><select id="issuesite"></select>
+<p><b>What is the problem? Tap one:</b></p>
+<div id="issuechips" class="chips"></div>
+<label>Photo of the problem</label>
+<input id="issuephoto" type="file" accept="image/*" capture="environment">
+<img id="issuepreview" class="issuephoto" alt="Problem photo preview" style="display:none">
+<div id="issuephotostatus" class="mute"></div>
+<label>Write note for Franchise owner</label>
+<textarea id="issuenote" rows="3" placeholder="e.g. Tap in bathroom is broken, water leaking"></textarea>
+<button id="issuesend" class="go" style="font-size:22px">➤ Send to Franchise owner</button>
+<button id="issuecancel" class="small">Cancel</button>
+</div>
+<div id="issuestatus" class="mute"></div>
+<h2>My problem reports</h2><div id="myissues"><p class="mute">No problem reports yet.</p></div>
+</div>
 
 <div class="card cleaner-only"><h2>GPS — automatic</h2><div id="status" class="big">Starting GPS…</div><p id="near" class="mute"></p>
 <button id="toggle" class="small">⏹ Stop GPS (fallback)</button>
@@ -342,7 +365,7 @@ render();startGPS();
 <script>
 'use strict';
 const FB_CONFIG={"apiKey": "AIzaSyDHafd9tVyZznvu84ekUlSW__wDnUxdKaU", "authDomain": "waikato-cleaning-app.firebaseapp.com", "projectId": "waikato-cleaning-app", "storageBucket": "waikato-cleaning-app.firebasestorage.app", "messagingSenderId": "16025373742", "appId": "1:16025373742:web:baeaf3e89784d59367e3bf"};
-let fdb=null,fauth=null,me=null,myProfile=null,franchises=[],peopleRows=[],cloudRows=[],msgRows=[],profileUid=null;
+let fdb=null,fauth=null,me=null,myProfile=null,franchises=[],peopleRows=[],cloudRows=[],msgRows=[],profileUid=null,issueRows=[],issueType='',issuePhoto='';
 const ROLE_LABEL={owner:'Main owner',franchise:'Franchise',cleaner:'Cleaner',siteowner:'Site owner'};
 function authMsg(t){$('authmsg').textContent=t||''}
 function dashMsg(t){$('dashmsg').textContent=t||''}
@@ -415,6 +438,7 @@ async function refreshDash(){if(!me||!myProfile)return;
    :'<p class="mute">No online times this week yet.</p>')+`<p class="big">Week total online: ${fmtH(tot)}</p>`;
  }catch(e){$('cloudentries').innerHTML='<p class="mute">Online times not available yet. Firestore rules may need publishing.</p>'}
  await loadMessages();
+ await loadIssues();
 }
 function franchiseName(id){const f=franchises.find(x=>x.id===id);return f?f.name:(id?'Franchise':'Main / no franchise')}
 function canEditWork(u){return myProfile&&(myProfile.role==='owner'||(myProfile.role==='franchise'&&u.role==='cleaner'&&u.franchiseId===myProfile.franchiseId))}
@@ -473,10 +497,81 @@ async function sendMessage(){const to=$('msgto').value,text=$('msgtext').value.t
   localStorage.setItem('gps-local-messages',JSON.stringify(local));msgRows.push(m);
   $('msgstatus').textContent='Saved on this phone. Online messaging needs Firestore rules published, then send again.';}
  $('msgtext').value='';renderMessages();}
+
+const ISSUE_TYPES=['🔧 Broken','🧽 Dirty / damage','🧴 Supply shortage','⚠️ Safety','😠 Complaint','❓ Other'];
+function localIssues(){try{return JSON.parse(localStorage.getItem('gps-local-issues')||'[]')}catch(e){return[]}}
+function saveLocalIssue(x){try{const a=localIssues();a.push(x);localStorage.setItem('gps-local-issues',JSON.stringify(a));return true}catch(e){return false}}
+function currentIssueSite(){const open=db.entries.find(e=>!e.end&&!e.oneoff&&db.sites.some(s=>s.id===e.siteId));
+ if(open)return open.siteId;
+ if(lastPos){const near=db.sites.filter(s=>s.lat!=null).map(s=>({s,d:dist(s.lat,s.lon,lastPos.latitude,lastPos.longitude)})).sort((a,b)=>a.d-b.d);
+  if(near.length&&near[0].d<=500)return near[0].s.id;}
+ return db.sites[0]?db.sites[0].id:''}
+function renderIssueChips(){$('issuechips').innerHTML=ISSUE_TYPES.map(t=>'<button type="button" class="chip'+(issueType===t?' on':'')+'" data-issue="'+esc(t)+'" aria-pressed="'+(issueType===t)+'">'+(issueType===t?'✓ ':'')+esc(t)+'</button>').join('');
+ document.querySelectorAll('[data-issue]').forEach(b=>b.onclick=()=>{issueType=b.dataset.issue;renderIssueChips()});}
+function openIssuePanel(){$('issuesite').innerHTML=db.sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
+ $('issuesite').value=currentIssueSite();renderIssueChips();
+ $('issuepanel').style.display='block';$('issuepanel').scrollIntoView({behavior:'smooth',block:'center'});}
+function compressPhoto(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(url);let scale=Math.min(1,1200/Math.max(img.width,img.height));
+  const make=(sc,q)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+  let out=make(scale,.78);
+  for(const q of [.65,.52,.4,.3]){if(out.length<=400000)break;out=make(scale,q)}
+  while(out.length>400000&&scale>.18){scale*=.75;out=make(scale,.45)}
+  res(out)};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('photo'))};img.src=url;});}
+async function onIssuePhoto(){const f=$('issuephoto').files[0];if(!f)return;
+ $('issuephotostatus').textContent='Making photo smaller…';
+ try{issuePhoto=await compressPhoto(f);const img=$('issuepreview');img.src=issuePhoto;img.style.display='block';
+  $('issuephotostatus').textContent='✅ Photo ready ('+Math.round(issuePhoto.length*3/4096)+' KB).';}
+ catch(e){issuePhoto='';$('issuephotostatus').textContent='Could not read that photo. Try another photo.'}}
+function issueHtml(x,canSort){const sorted=x.status==='sorted';
+ return '<div class="site"><b>'+esc(x.type||'Problem')+' — '+esc(x.siteName||'')+'</b> '+(sorted?'<span class="tag">✅ Sorted</span>':'<span class="tag">⚠️ Open</span>')+'<br>'
+ +(x.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(x.photo)?'<img class="issuephoto" src="'+x.photo+'" alt="Problem photo">':'')
+ +'<span class="mute">'+esc(x.cleanerName||'Cleaner')+' · '+new Date(x.createdAt).toLocaleString()+'</span>'
+ +(x.note?'<br><b>'+esc(x.note)+'</b>':'')
+ +(canSort&&!sorted&&x.id?'<button class="small go" data-sorted="'+esc(x.id)+'">✅ Mark sorted</button>':'')
+ +'</div>'}
+function renderIssues(){const canSort=myProfile&&(myProfile.role==='owner'||myProfile.role==='franchise');
+ const rows=issueRows.slice().sort((a,b)=>b.createdAt-a.createdAt);
+ if($('issuelist'))$('issuelist').innerHTML=rows.length?rows.map(x=>issueHtml(x,canSort)).join(''):'<p class="mute">No site problems reported. 🎉</p>';
+ const mine=rows.filter(x=>!me||x.cleanerId===me.uid||x.cleanerId==='local');
+ if($('myissues'))$('myissues').innerHTML=mine.length?mine.map(x=>issueHtml(x,false)).join(''):'<p class="mute">No problem reports yet.</p>';
+ document.querySelectorAll('[data-sorted]').forEach(b=>b.onclick=()=>markSorted(b.dataset.sorted));}
+async function loadIssues(){issueRows=localIssues();
+ if(me&&myProfile&&fdb){try{let q=fdb.collection('gps_issues');
+   if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
+   if(myProfile.role==='siteowner')q=q.where('siteId','==',myProfile.siteId||'__none__');
+   if(myProfile.role==='cleaner')q=q.where('cleanerId','==',me.uid);
+   const s=await q.limit(200).get();const cloud=[];s.forEach(d=>cloud.push({id:d.id,...d.data()}));
+   const ids=new Set(cloud.map(x=>x.id));issueRows=cloud.concat(issueRows.filter(x=>!ids.has(x.id)));
+  }catch(e){if($('issuelist'))$('issuelist').innerHTML='<p class="mute">Site problems online not ready yet — Firestore rules may need publishing. Reports on this phone are below.</p>'}}
+ renderIssues();}
+async function markSorted(id){try{await fdb.collection('gps_issues').doc(id).update({status:'sorted',sortedBy:me.uid,sortedAt:Date.now()});
+  const x=issueRows.find(y=>y.id===id);if(x)x.status='sorted';renderIssues();popup('✅ Problem marked sorted.');}
+ catch(e){alert('Could not mark sorted. Firestore rules may need publishing.')}}
+async function sendIssue(){const site=db.sites.find(s=>s.id===$('issuesite').value);
+ if(!site)return alert('Choose the site first.');
+ if(!issueType)return alert('Tap what the problem is first, e.g. Broken.');
+ const note=$('issuenote').value.trim();
+ if(!issuePhoto&&!note)return alert('Add a photo or write a note first.');
+ const x={cleanerId:me?me.uid:'local',cleanerName:myProfile?(myProfile.name||myProfile.username):'Cleaner (this phone)',
+  cleanerUsername:myProfile?(myProfile.username||''):'' ,franchiseId:myProfile?(myProfile.franchiseId||null):null,
+  siteId:site.id,siteName:site.name,type:issueType,note,photo:issuePhoto||'',createdAt:Date.now(),status:'open'};
+ $('issuesend').disabled=true;$('issuestatus').textContent='Sending…';
+ try{if(!me||!myProfile)throw new Error('not-logged-in');
+  const ref=await fdb.collection('gps_issues').add(x);x.id=ref.id;issueRows.push(x);
+  $('issuestatus').textContent='✅ Sent to Franchise owner: '+x.type+' at '+site.name;}
+ catch(e){const saved=saveLocalIssue(x);issueRows.push(x);
+  $('issuestatus').textContent=saved?'Saved on this phone. Online sending needs login + Firestore rules published — show this report to Franchise owner, or send again after login.':'Photo too big to save on phone. Log in and try sending again.';}
+ $('issuesend').disabled=false;issueType='';issuePhoto='';$('issuenote').value='';$('issuephoto').value='';
+ $('issuepreview').style.display='none';$('issuephotostatus').textContent='';$('issuepanel').style.display='none';
+ renderIssues();popup('⚠️ Problem report saved: '+site.name);}
+
 async function afterAuth(user){me=user;myProfile=null;
  if(!user){$('authstatus').textContent='Not logged in — cleaner GPS works on this phone.';
   $('authform').style.display='block';$('logoutbtn').style.display='none';$('dashcard').style.display='none';
-  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();if(window.startGPSAuto)startGPSAuto();return}
+  document.querySelectorAll('.cleaner-only').forEach(x=>x.style.display='');checkBootstrap();loadIssues();if(window.startGPSAuto)startGPSAuto();return}
  $('authstatus').textContent='Logged in: '+showUser(user.email);
  $('authform').style.display='none';$('logoutbtn').style.display='block';
  try{const d=await fdb.collection('gps_users').doc(user.uid).get();
@@ -550,5 +645,10 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
  $('msgsend').onclick=sendMessage;
  $('msgto').onchange=renderMessages;
 }
+$('reportbtn').onclick=openIssuePanel;
+$('issuecancel').onclick=()=>{$('issuepanel').style.display='none'};
+$('issuephoto').onchange=onIssuePhoto;
+$('issuesend').onclick=sendIssue;
+loadIssues();
 </script>
 </body></html>
