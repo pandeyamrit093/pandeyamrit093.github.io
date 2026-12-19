@@ -55,13 +55,30 @@ const SEED=[
 ['Habitat office','422 Te Rapa Road, Hamilton','Sat',2,-37.76317,175.25196,'approx'],
 ['Argus Fire','11 Tasman Road, Avalon','Sat',2,-37.75507,175.23204,'approx'],
 ['Turn and Gymnastic Circle','Willoughby St / Richmond St, Hamilton','Sat',2,-37.77955,175.26931,'approx - street only'],
-['The Bedroom Store','856 Victoria St, Hamilton','Fortnightly',null,-37.78032,175.27708,'approx'],
+["The Bedroom Store (Victoria St, near new McDonald's)",'856 Victoria St, Hamilton','Fortnightly',null,-37.780468,175.277247,'approx'],
 ['Cutshop Waikato','47 Northway Street, Hamilton','Fortnightly',null,-37.75754,175.23903,'approx'],
 ['Dairy Goat Co-operative','18 Gallagher Dr, Melville, Hamilton','Casual',8,-37.81050,175.26792,'approx']
 ].map((s,i)=>({id:'s'+i,name:s[0],address:s[1],days:s[2],hours:s[3],lat:s[4],lon:s[5],conf:s[6]}));
 const K='gps-timesheet-v1';
 let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!db||!db.sites){db={sites:SEED,entries:[]};save()}
+if(!db||!db.sites){db={sites:SEED,entries:[]}}
+if(!Array.isArray(db.entries))db.entries=[];
+// Migration: rename/merge old Bedroom Store so existing phones don't duplicate/auto-start twice.
+(function(){const NEW="The Bedroom Store (Victoria St, near new McDonald's)";
+ const isBed=s=>s&&(/^(the )?bedroom store( \(victoria st.*\))?$/i.test(String(s.name||'').trim())||/856\s+victoria\s+st/i.test(String(s.address||'')));
+ const matches=db.sites.filter(isBed);
+ if(!matches.length){db.sites.push(SEED.find(s=>s.name===NEW));}
+ else{const keep=matches[0],exact=/exact/i.test(keep.conf||'');
+  keep.name=NEW;keep.address='856 Victoria St, Hamilton';keep.days='Fortnightly';
+  if(!exact){keep.lat=-37.780468;keep.lon=175.277247;keep.conf='approx';}
+  const dupIds=new Set(matches.slice(1).map(s=>s.id));
+  if(dupIds.size){db.entries.forEach(e=>{if(dupIds.has(e.siteId)){e.siteId=keep.id;e.name=NEW}});
+   // If merging created two open entries, keep earliest only.
+   const open=db.entries.filter(e=>e.siteId===keep.id&&!e.end).sort((a,b)=>a.start-b.start);
+   if(open.length>1){const drop=new Set(open.slice(1).map(e=>e.id));db.entries=db.entries.filter(e=>!drop.has(e.id));}
+   db.sites=db.sites.filter(s=>!dupIds.has(s.id));}
+  db.entries.forEach(e=>{if(e.siteId===keep.id)e.name=NEW});}
+ save();})();
 function save(){localStorage.setItem(K,JSON.stringify(db))}
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
