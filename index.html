@@ -251,6 +251,30 @@ html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!imp
   #panel{padding:1.8em;border-radius:.5em}
   #pad{max-width:24em}#sheet{max-width:34em}
 }
+
+/* Compact homepage (2026-12-25): small chips, tools near the top */
+#tools{padding-top:14px}
+#smart{margin:8px 0 2px}
+#smart-hint{font-size:.85rem;margin-top:6px}
+#mini-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+#mini-row>#youtube-banner,#mini-row>#nepali-banner,#mini-row>#wiz-open,#mini-row>#hunter-help,#mini-row>#install-card{display:inline-flex;align-items:center;gap:7px;width:auto;margin:0;padding:6px 12px 6px 8px;border-width:2px;border-radius:99px;box-shadow:none;min-height:44px;font-size:.92rem}
+#mini-row .yt-icon,#mini-row .np-icon{width:28px;height:22px;border-radius:6px;font-size:.8rem}
+#mini-row .wz-icon,#mini-row .hh-icon,#mini-row .ic-icon{font-size:1.05rem}
+#mini-row strong{display:inline;font-size:.92rem;line-height:1.2;white-space:nowrap}
+#mini-row small,#mini-row .yt-go,#mini-row .np-go,#mini-row .wz-go,#mini-row .hh-go{display:none}
+#mini-row .yt-text,#mini-row .np-text,#mini-row .wz-text,#mini-row .hh-text,#mini-row .ic-text{flex:none}
+#mini-row #install-title{display:none}
+#install-go{padding:.35em .9em;min-height:36px;font-size:.9rem}
+#install-dismiss{width:32px;height:32px;font-size:.95rem}
+#install-card{flex-wrap:wrap}
+#install-steps{flex-basis:100%;font-size:.92rem}
+#trust{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:2px 0 12px;padding-bottom:2px;scrollbar-width:none}
+#trust::-webkit-scrollbar{display:none}
+#trust li{flex:none;border-width:1px;padding:.18em .65em;font-size:.78rem;font-weight:600}
+#popular{margin:0 0 14px}
+#quick{margin:0 0 14px}
+.chip{padding:.45em .9em}
+@media(max-width:520px){#mini-row{gap:6px}#mini-row>#youtube-banner,#mini-row>#nepali-banner,#mini-row>#wiz-open,#mini-row>#hunter-help,#mini-row>#install-card{padding:5px 10px 5px 7px;font-size:.88rem}#mini-row strong{font-size:.88rem}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script&family=Sacramento&family=Caveat&display=swap">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PDF HunterR", "url": "https://pdfhunterr.com/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "description": "Free online PDF tools: edit PDF, merge, split, compress, sign, convert Word, Excel and JPG to PDF, scan with your camera, and more. No sign-up. Your files never leave your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "Amrit Pandey"}, "featureList": ["Compress PDF", "Compress image", "Black and white PDF", "Resize image", "Convert image", "Rotate image", "Image to text", "JPG / Scanned PDF to Editable", "Merge PDF", "Split PDF", "Rotate pages", "Reorder pages", "Delete pages", "Crop PDF", "Page numbers", "Repair PDF", "Scan to PDF", "JPG to PDF", "Word to PDF", "Excel to PDF", "PowerPoint to PDF", "PDF to JPG", "PDF to Word", "PDF to Excel", "PDF to PowerPoint", "PDF to Markdown", "PDF to text", "Edit PDF", "Fill PDF form", "Sign PDF", "Redact PDF", "Add picture to PDF", "Watermark PDF", "Remove PDF info", "Protect PDF", "Unlock PDF", "Hunter Help anonymous chat for PDF help"]}</script>
@@ -288,27 +312,41 @@ html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!imp
     <div id="smart-results" aria-label="Best matching tools"></div>
     <div id="smart-none" hidden><b>No tool matched that.</b> Try one of these:<br><button type="button" data-q="edit my PDF">Edit my PDF</button><button type="button" data-q="edit my ID card photo">Edit a photo / ID card</button><button type="button" data-q="make PDF smaller">Make PDF smaller</button><button type="button" data-q="combine PDFs">Combine PDFs</button></div>
   </div>
+  <div id="mini-row" aria-label="More from PDF Hunter">
   <a id="youtube-banner" href="https://www.youtube.com/@PDFHunterR" target="_blank" rel="noopener" aria-label="Watch PDF Hunter on YouTube, 36 free tool videos, subscribe to PDF HunterR">
     <span class="yt-icon" aria-hidden="true">&#9654;</span>
-    <span class="yt-text"><strong>Watch PDF Hunter on YouTube &mdash; 36 free tool videos</strong><small>Short how-to videos for every tool. Subscribe @PDFHunterR</small></span>
+    <span class="yt-text"><strong>YouTube</strong><small>Short how-to videos for every tool. Subscribe @PDFHunterR</small></span>
     <span class="yt-go">Watch &rarr;</span>
   </a>
   <a id="nepali-banner" href="nepali.html?v=20261225rooms" aria-label="Nepali in NZ Help: jobs, rooms, Nepali restaurants, study and immigration advisers for Nepali people in New Zealand">
     <span class="np-icon" aria-hidden="true">NP</span>
-    <span class="np-text"><strong>Nepali in NZ Help &mdash; jobs, rooms, restaurants, study</strong><small>Looking for a room or have a vacant room? Nepali shops, institutes &amp; immigration advisers</small></span>
+    <span class="np-text"><strong>Nepali in NZ Help</strong><small>Looking for a room or have a vacant room? Nepali shops, institutes &amp; immigration advisers</small></span>
     <span class="np-go">Open &rarr;</span>
   </a>
+  <button type="button" id="wiz-open" aria-expanded="false" aria-controls="wizard">
+    <span class="wz-icon" aria-hidden="true">&#129517;</span>
+    <span class="wz-text"><strong>Find a tool</strong><small>Tell us what you have and what you want &mdash; we pick the tool for you. No sign-up.</small></span>
+    <span class="wz-go">Start &rarr;</span>
+  </button>
+  <a id="hunter-help" href="friend.html" aria-label="Sathi Friend Finder: nearby people, chat and live video call">
+    <span class="hh-icon" aria-hidden="true">&#129309;</span>
+    <span class="hh-text"><strong>Hunter Help</strong><small>Add friends, see who is online, ring them. Free app, by PDF Hunter.</small></span>
+    <span class="hh-go">Open &rarr;</span>
+  </a>
+  <div id="install-card">
+    <span class="ic-icon" aria-hidden="true">&#128241;</span>
+    <span class="ic-text"><strong id="install-title">Install app</strong><small id="install-sub">Add it to your home screen. Works offline, no app store needed.</small>
+    <ol id="install-steps" hidden></ol></span>
+    <button type="button" id="install-go">Install</button>
+    <button type="button" id="install-dismiss" aria-label="Hide install card">&#10005;</button>
+  </div>
+  </div>
   <ul id="trust" aria-label="Why PDF Hunter is safe and free">
-    <li id="trust-1">&#128274; Files never leave your phone</li>
+    <li id="trust-1">&#128274; Files stay on your phone</li>
     <li id="trust-2">&#128683; No sign-up</li>
     <li id="trust-3">&#127475;&#127487; Made in NZ</li>
     <li id="trust-4">&#127381; Free</li>
   </ul>
-  <button type="button" id="wiz-open" aria-expanded="false" aria-controls="wizard">
-    <span class="wz-icon" aria-hidden="true">&#129517;</span>
-    <span class="wz-text"><strong>Not sure which tool? Answer 2&ndash;3 taps</strong><small>Tell us what you have and what you want &mdash; we pick the tool for you. No sign-up.</small></span>
-    <span class="wz-go">Start &rarr;</span>
-  </button>
   <div id="wizard" hidden role="region" aria-label="Tool finder wizard">
     <div class="wz-head"><h2 id="wiz-title">What do you have?</h2><button type="button" id="wiz-close" aria-label="Close tool finder">&#10005;</button></div>
     <p id="wiz-step" role="status" aria-live="polite"></p>
@@ -318,18 +356,6 @@ html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!imp
       <button type="button" id="wiz-back" hidden>&larr; Back</button>
       <button type="button" id="wiz-restart" hidden>&#8635; Start again</button>
     </div>
-  </div>
-  <a id="hunter-help" href="friend.html" aria-label="Sathi Friend Finder: nearby people, chat and live video call">
-    <span class="hh-icon" aria-hidden="true">&#129309;</span>
-    <span class="hh-text"><strong>Sathi Friend Finder &mdash; nearby people, chat &amp; live video call</strong><small>Add friends, see who is online, ring them. Free app, by PDF Hunter.</small></span>
-    <span class="hh-go">Open &rarr;</span>
-  </a>
-  <div id="install-card">
-    <span class="ic-icon" aria-hidden="true">&#128241;</span>
-    <span class="ic-text"><strong id="install-title">Install PDF Hunter app</strong><small id="install-sub">Add it to your home screen. Works offline, no app store needed.</small>
-    <ol id="install-steps" hidden></ol></span>
-    <button type="button" id="install-go">Install</button>
-    <button type="button" id="install-dismiss" aria-label="Hide install card">&#10005;</button>
   </div>
   <div id="quick" hidden>
     <div class="quick-row" id="quick-favs" hidden>
@@ -568,34 +594,34 @@ const tName=t=>lang==='ne'&&NE_TOOLS[t]?NE_TOOLS[t][0]:t;
 const tDesc=t=>lang==='ne'&&NE_TOOLS[t]?NE_TOOLS[t][1]:(live[t]?live[t].help:'');
 const UI={
  en:{back:'\u2190 Back to the book',title:'What do you want to do?',label:'Search 36 free tools',ph:'What do you want to do? e.g. I want to edit my PDF',clear:'Clear',
-  hint:'Type in your own words: \u201Cedit my ID card\u201D, \u201Cmake my PDF smaller\u201D, \u201Cphoto to PDF\u201D \u2014 or type \u201Cneed help\u201D to chat with other users. You can also <b>drop a file anywhere</b> on this page, or paste one (Ctrl+V), and we will suggest the right tool. More services are in the \u22EE menu at the top.',
+  hint:'Type in your own words, or <b>drop a file anywhere</b> on this page.',
   none:'<b>No tool matched that.</b> Try one of these:<br>',noneBtns:['Edit my PDF','Edit a photo / ID card','Make PDF smaller','Combine PDFs'],
-  wizT:'Not sure which tool? Answer 2\u20133 taps',wizS:'Tell us what you have and what you want \u2014 we pick the tool for you. No sign-up.',wizGo:'Start \u2192',
-  hhT:'Hunter Help \u2014 chat anonymously, get help with your PDF',hhS:'Ask other users, share screenshots step by step. No sign-up, nickname only.',hhGo:'Chat now \u2192',
+  wizT:'Find a tool',wizS:'Tell us what you have and what you want \u2014 we pick the tool for you. No sign-up.',wizGo:'Start \u2192',
+  hhT:'Hunter Help',hhS:'Ask other users, share screenshots step by step. No sign-up, nickname only.',hhGo:'Chat now \u2192',
   fav:'\u2B50 Favourites',recent:'\u{1F553} Recent',popular:'\u{1F525} Popular tools',dark:'Dark mode',light:'Light mode',shareT:'\u{1F389} Done! Share PDF Hunter with a friend',shareMsg:t=>'I used '+t+' free on PDF Hunter \u2014 no sign-up, files never leave your phone:',copy:'Copy link',copied:'Link copied!',more:'Share\u2026',shareHide:'Hide share row',ready:'Ready to use',best:'\u2B50 Best match. ',also:'Also try: ',
   run:'Create file',runEdit:'Save edited PDF',guide:'\u{1F4D6} Read the guide: ',
   dropT:'\u{1F4E5} Drop your file',dropN:'We will suggest the right tool. Your file stays on your device \u2014 nothing is uploaded.',
   wizBack:'\u2190 Back',wizRestart:'\u21BB Start again',bestTool:'Best tool for you',tapTool:'Tap a tool to open it.',step:(a)=>'Step '+a+' of about 3',
   hhCard:'Chat anonymously and get help with your PDF. No sign-up, nickname only.',
   pass:'Password',pass2:'Type the password again',
-  trust:['\u{1F512} Files never leave your phone','\u{1F6AB} No sign-up','\u{1F1F3}\u{1F1FF} Made in NZ','\u{1F193} Free'],
-  instT:'Install PDF Hunter app',instS:'Add it to your home screen. Works offline, no app store needed.',instGo:'Install',instHide:'Hide install card',
+  trust:['\u{1F512} Files stay on your phone','\u{1F6AB} No sign-up','\u{1F1F3}\u{1F1FF} Made in NZ','\u{1F193} Free'],
+  instT:'Install app',instS:'Add it to your home screen. Works offline, no app store needed.',instGo:'Install',instHide:'Hide install card',
   instAndroid:['Open this page in Chrome.','Tap the three dots (top right).','Tap \u201CInstall app\u201D or \u201CAdd to Home screen\u201D.','Tap \u201CInstall\u201D. The icon is now on your screen.'],
   instIos:['Use Safari (the blue compass).','Tap the Share button (square with arrow up).','Scroll down and tap \u201CAdd to Home Screen\u201D.','Tap \u201CAdd\u201D. The icon is now on your screen.'],
   instOther:['Use Chrome or Edge.','Click the install icon at the right end of the address bar.','Or open the three dots menu and choose \u201CInstall PDF Hunter\u201D.']},
  ne:{back:'\u2190 किताबमा फर्कनुहोस्',title:'तपाईं के गर्न चाहनुहुन्छ?',label:'३६ वटा निःशुल्क उपकरण खोज्नुहोस्',ph:'तपाईं के गर्न चाहनुहुन्छ? जस्तै: मेरो PDF सम्पादन गर्नु छ',clear:'मेटाउनुहोस्',
-  hint:'आफ्नै शब्दमा लेख्नुहोस्: \u201Cमेरो ID कार्ड सम्पादन\u201D, \u201CPDF सानो बनाउने\u201D, \u201Cफोटोबाट PDF\u201D \u2014 वा अरूसँग च्याट गर्न \u201Cमद्दत चाहियो\u201D लेख्नुहोस्। तपाईं यो पेजमा <b>जहाँ पनि फाइल छोड्न</b> वा टाँस्न (Ctrl+V) सक्नुहुन्छ, हामी सही उपकरण सुझाउँछौं। थप सेवाहरू माथिको \u22EE मेनुमा छन्।',
+  hint:'आफ्नै शब्दमा लेख्नुहोस्, वा यो पेजमा <b>जहाँ पनि फाइल छोड्नुहोस्</b>।',
   none:'<b>कुनै उपकरण मिलेन।</b> यीमध्ये एउटा प्रयास गर्नुहोस्:<br>',noneBtns:['मेरो PDF सम्पादन','फोटो / ID कार्ड सम्पादन','PDF सानो बनाउने','PDF जोड्ने'],
-  wizT:'कुन उपकरण हो थाहा छैन? २–३ पटक छान्नुहोस्',wizS:'तपाईंसँग के छ र के चाहनुहुन्छ भन्नुहोस् \u2014 हामी उपकरण छानिदिन्छौं। साइन-अप चाहिँदैन।',wizGo:'सुरु गर्नुहोस् \u2192',
-  hhT:'Hunter Help \u2014 नाम नदिई च्याट गर्नुहोस्, PDF मा मद्दत पाउनुहोस्',hhS:'अरू प्रयोगकर्तालाई सोध्नुहोस्, स्क्रिनसट चरण-चरणमा पठाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',hhGo:'अहिले च्याट गर्नुहोस् \u2192',
+  wizT:'उपकरण खोज्नुहोस्',wizS:'तपाईंसँग के छ र के चाहनुहुन्छ भन्नुहोस् \u2014 हामी उपकरण छानिदिन्छौं। साइन-अप चाहिँदैन।',wizGo:'सुरु गर्नुहोस् \u2192',
+  hhT:'Hunter Help',hhS:'अरू प्रयोगकर्तालाई सोध्नुहोस्, स्क्रिनसट चरण-चरणमा पठाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',hhGo:'अहिले च्याट गर्नुहोस् \u2192',
   fav:'\u2B50 मनपर्ने',recent:'\u{1F553} भर्खर प्रयोग गरेका',popular:'\u{1F525} लोकप्रिय उपकरण',dark:'अँध्यारो मोड',light:'उज्यालो मोड',shareT:'\u{1F389} भयो! PDF Hunter साथीलाई पठाउनुहोस्',shareMsg:t=>'मैले PDF Hunter मा '+t+' निःशुल्क प्रयोग गरें \u2014 साइन-अप चाहिँदैन, फाइल फोनबाट बाहिर जाँदैन:',copy:'लिङ्क कपी गर्नुहोस्',copied:'लिङ्क कपी भयो!',more:'पठाउनुहोस्\u2026',shareHide:'पठाउने पङ्क्ति लुकाउनुहोस्',ready:'प्रयोग गर्न तयार छ',best:'\u2B50 सबैभन्दा मिल्ने। ',also:'यो पनि हेर्नुहोस्: ',
   run:'फाइल बनाउनुहोस्',runEdit:'सम्पादन गरेको PDF बचत गर्नुहोस्',guide:'\u{1F4D6} गाइड पढ्नुहोस्: ',
   dropT:'\u{1F4E5} फाइल यहाँ छोड्नुहोस्',dropN:'हामी सही उपकरण सुझाउँछौं। तपाईंको फाइल तपाईंको फोनमै रहन्छ \u2014 केही अपलोड हुँदैन।',
   wizBack:'\u2190 पछाडि',wizRestart:'\u21BB फेरि सुरु गर्नुहोस्',bestTool:'तपाईंका लागि सबैभन्दा राम्रो उपकरण',tapTool:'खोल्न उपकरणमा छुनुहोस्।',step:(a)=>'चरण '+a+' / करिब ३',
   hhCard:'नाम नदिई च्याट गर्नुहोस् र PDF मा मद्दत पाउनुहोस्। साइन-अप चाहिँदैन, उपनाम मात्र।',
   pass:'पासवर्ड',pass2:'पासवर्ड फेरि लेख्नुहोस्',
-  trust:['\u{1F512} फाइल तपाईंको फोनबाट बाहिर जाँदैन','\u{1F6AB} साइन-अप चाहिँदैन','\u{1F1F3}\u{1F1FF} न्युजिल्यान्डमा बनेको','\u{1F193} निःशुल्क'],
-  instT:'PDF Hunter एप इन्स्टल गर्नुहोस्',instS:'होम स्क्रिनमा राख्नुहोस्। अफलाइन पनि चल्छ, एप स्टोर चाहिँदैन।',instGo:'इन्स्टल',instHide:'इन्स्टल कार्ड लुकाउनुहोस्',
+  trust:['\u{1F512} फाइल फोनमै रहन्छ','\u{1F6AB} साइन-अप चाहिँदैन','\u{1F1F3}\u{1F1FF} NZ मा बनेको','\u{1F193} निःशुल्क'],
+  instT:'एप इन्स्टल',instS:'होम स्क्रिनमा राख्नुहोस्। अफलाइन पनि चल्छ, एप स्टोर चाहिँदैन।',instGo:'इन्स्टल',instHide:'इन्स्टल कार्ड लुकाउनुहोस्',
   instAndroid:['यो पेज Chrome मा खोल्नुहोस्।','माथि दायाँ तीन थोप्ला छुनुहोस्।','\u201CInstall app\u201D वा \u201CAdd to Home screen\u201D छुनुहोस्।','\u201CInstall\u201D छुनुहोस्। आइकन तपाईंको स्क्रिनमा आउँछ।'],
   instIos:['Safari (नीलो कम्पास) प्रयोग गर्नुहोस्।','Share बटन (माथि तीर भएको बाकस) छुनुहोस्।','तल सारेर \u201CAdd to Home Screen\u201D छुनुहोस्।','\u201CAdd\u201D छुनुहोस्। आइकन तपाईंको स्क्रिनमा आउँछ।'],
   instOther:['Chrome वा Edge प्रयोग गर्नुहोस्।','ठेगाना बारको दायाँ छेउको इन्स्टल आइकन थिच्नुहोस्।','वा तीन थोप्ला मेनुबाट \u201CInstall PDF Hunter\u201D छान्नुहोस्।']}};
