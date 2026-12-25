@@ -7,7 +7,7 @@
 // Next release: bump CURRENT here and version in friend-version.json
 // (keep json version = CURRENT + 1 to prompt existing copies once).
 (function () {
-  var CURRENT = 7;
+  var CURRENT = 8;
   var KEY = 'ff-update-version';
   var DISMISS_KEY = 'ff-update-dismissed';
   function cookie(k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=(\\d+)')); return m ? parseInt(m[1], 10) : 0; }
@@ -19,7 +19,7 @@
     if (ffv) store(KEY, Math.max(ffv, stored(KEY)));
   } catch (e) {}
   var shown = false;
-  function marker(){if(document.getElementById('ff-version-marker'))return;var m=document.createElement('div');m.id='ff-version-marker';m.textContent='Friend Finder v8';m.style.cssText='position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100015;background:rgba(0,0,0,.55);color:#fff;font:12px system-ui;padding:3px 8px;border-radius:999px;pointer-events:none';document.body.append(m);}
+  function marker(){if(document.getElementById('ff-version-marker'))return;var m=document.createElement('div');m.id='ff-version-marker';m.textContent='Friend Finder v9';m.style.cssText='position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100015;background:rgba(0,0,0,.55);color:#fff;font:12px system-ui;padding:3px 8px;border-radius:999px;pointer-events:none';document.body.append(m);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',marker);else marker();
   function banner(info) {
     if (shown || document.getElementById('ff-update-banner')) return;
