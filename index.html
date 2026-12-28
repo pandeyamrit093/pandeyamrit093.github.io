@@ -76,6 +76,11 @@ button{font:inherit;cursor:pointer}
 #form-box{max-width:850px;overflow-x:auto}.fin{position:absolute;box-sizing:border-box;margin:0!important;padding:0 3px!important;background:rgba(255,236,140,.6);border:1px solid #e4572e;border-radius:2px;color:#111;font-family:Arial,Helvetica,sans-serif;min-height:0;line-height:1;width:auto}.fin:focus{outline:2px solid #e4572e;background:#fff8d0}textarea.fin{resize:none;line-height:1.15;padding-top:2px!important}.fin.tick{padding:0!important;background:rgba(255,236,140,.6);accent-color:#e4572e}select.fin{padding:0 1px!important;background:#f4e8a8}@media(max-width:700px){#form-box .epage{min-width:620px}}#num-start{width:6em}#scan-clear{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em}#scan-undo,#scan-cam{border:1px solid #17262a;background:#fff;color:#17262a;border-radius:99px;padding:.3em 1em;margin:2px 0}#scan-cam{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700;padding:.5em 1.2em}#cam{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column}#cam[hidden]{display:none}#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}#cam .bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:12px;background:#111;flex-wrap:wrap}#cam button{border:0;border-radius:99px;padding:.7em 1.4em;font-size:17px;font-weight:700;background:#fff;color:#111}#cam #cam-snap{background:#0f766e;color:#fff}#cam #cam-note{color:#fff;text-align:center;padding:6px;font-size:15px}
 #etools #add-text{background:var(--cover);color:#fff;border-color:var(--cover)}#etools #add-text[aria-pressed="true"]{background:var(--gold);color:#17262a}
 #editor{max-width:850px}
+#line-editor{position:sticky;top:8px;z-index:20;background:#fff8d0;color:#17262a;border:3px solid #e4572e;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 16px #0006}
+#line-editor textarea{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:20px;line-height:1.45;padding:12px;border:2px solid #17262a;border-radius:10px;margin:8px 0;background:#fff;color:#111}
+#line-editor .le-btns{display:flex;flex-wrap:wrap;gap:8px}
+#line-editor button{min-height:52px;border-radius:99px;border:2px solid #17262a;background:#fff;color:#17262a;font:inherit;font-weight:700;padding:.55em 1.2em;cursor:pointer}
+#line-editor #line-editor-apply{background:#0f766e;border-color:#0f766e;color:#fff}
 #edit-help{margin:0 0 12px;padding-left:1.3em;font-size:.95em}
 #etools{position:sticky;top:var(--top,76px);z-index:15;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);color:var(--ink);padding:10px;border-radius:10px;box-shadow:0 3px 12px #0005;margin:0 0 6px}
 #etools label{display:flex;align-items:center;gap:6px;margin:0;font-size:.95em}
@@ -90,10 +95,10 @@ button{font:inherit;cursor:pointer}
 #etip{font-size:.9em;margin:4px 0 12px;opacity:.85}
 @media(max-width:700px){#etools{position:static;gap:6px;padding:8px}#etools button{height:36px;padding:0 10px;min-width:36px}#editor{overflow-x:auto}.epage{min-width:620px}}
 .epage{position:relative;line-height:1;border:1px solid #889;background:#fff;overflow:hidden;margin-bottom:14px}.epage canvas{display:block;width:100%;height:auto}
-.eline{position:absolute;white-space:pre;line-height:1.2;transform-origin:left;cursor:text;min-width:.5em}
+.eline{position:absolute;white-space:pre;line-height:1.2;transform-origin:left;cursor:text;min-width:.5em;padding:.22em 3px;margin:-.22em -3px;border-radius:4px}
 .eline span{color:transparent;line-height:1.2}
 .eline:hover{outline:1px dashed #e4572e}
-@media(hover:none){.eline{outline:1px dashed #e4572e88}}
+@media(hover:none){.eline{outline:1px dashed #e4572e88;background:rgba(255,235,59,.16)}}
 .eline:focus,.eline.changed{background:var(--paper)!important}.eline:focus span,.eline.changed span{color:var(--ink)}
 .eline:focus{outline:2px solid #e4572e;caret-color:#e4572e}
 .eline.added{background:transparent!important}
@@ -380,6 +385,7 @@ html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!imp
     <h2 id="name"></h2><p id="help"></p><p id="guide-link" style="margin:4px 0 10px"><a id="guide-a" href="guides.html" style="color:var(--gold,#ffc857);font-weight:600"></a></p>
     <input type="file" id="files">
     <input type="text" id="range" placeholder="Pages, e.g. 1-3,5" aria-label="Pages to keep">
+    <label id="word-mode-row" hidden>Word style <select id="word-mode"><option value="editable" selected>Editable paragraphs &mdash; best on phone, logo &amp; pictures kept</option><option value="exact">Exact page picture &mdash; looks the same, harder to edit</option></select></label>
     <label id="level-row">Compression <select id="level"><option value="0.8">Light (better quality)</option><option value="0.65" selected>Medium</option><option value="0.45">Strong (smallest file)</option></select></label>
     <label id="turn-row">Turn <select id="turn"><option value="90">Right (90°)</option><option value="180">Upside down (180°)</option><option value="270">Left (90°)</option></select></label>
     <div id="img-row" hidden><label id="rs-row">Size <select id="rs-mode"><option value="w">Width in pixels</option><option value="p">Percent of original</option></select> <input type="number" id="rs-val" value="1200" min="1" max="10000"></label> <label id="fmt-row">Save as <select id="img-fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label> <label id="sharp-row">Sharpness <select id="pdf-scale"><option value="1.4">Small file</option><option value="2" selected>Normal</option><option value="3">Very sharp</option></select></label></div>
@@ -395,7 +401,7 @@ html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!imp
     <div id="form-box" hidden></div>
     <div id="cam" hidden role="dialog" aria-label="Camera"><div id="cam-note">Put the page flat, in good light. Press Take photo.</div><video id="cam-video" playsinline muted autoplay></video><div class="bar"><button type="button" id="cam-cancel">Close</button><button type="button" id="cam-snap">Take photo</button><button type="button" id="cam-done">Done</button></div></div>
     <div id="edit-box" hidden>
-      <ol id="edit-help"><li>Click on a line of the PDF.</li><li>Select the words you want to change. Press <b>Backspace</b> to delete them, or just type.</li><li>Use the tools to change the font, size, bold, italic, underline, colour or highlight.</li><li>Press <b>+ Add text</b>, then click on the page where the new words should go.</li></ol>
+      <ol id="edit-help"><li>Tap a line of the PDF.</li><li>Change the words in the <b>big yellow box</b> and tap <b>Apply change</b>. Or select words on the page and type.</li><li>Use the tools to change the font, size, bold, italic, underline, colour or highlight.</li><li>Press <b>+ Add text</b>, then click on the page where the new words should go.</li></ol>
       <div id="etools" role="toolbar" aria-label="Text tools">
         <label>Font <select id="e-font"><option value="sans">Arial</option><option value="serif">Times New Roman</option><option value="mono">Courier</option></select></label>
         <label>Size <input type="number" id="new-size" value="12" min="6" max="72"></label>
@@ -408,7 +414,12 @@ html[data-theme="dark"] #feedback{background:#17323a!important;color:#eef6f3!imp
         <button type="button" id="e-undo">Undo</button>
         <button type="button" id="add-text" aria-pressed="false">+ Add text</button>
       </div>
-      <p id="etip">Tip: nothing selected? The tools change the whole line.</p>
+      <p id="etip">Tip: tap a line and edit it in the big box below. Nothing selected? The tools change the whole line.</p>
+      <div id="line-editor" hidden>
+        <label for="line-editor-text"><b>Edit this line</b> (big words, easy on phone)</label>
+        <textarea id="line-editor-text" rows="3" aria-label="Edit this line"></textarea>
+        <div class="le-btns"><button type="button" id="line-editor-apply">Apply change</button><button type="button" id="line-editor-delete">Delete line</button><button type="button" id="line-editor-close">Close</button></div>
+      </div>
       <div id="editor"></div></div>
     <div id="word-box" hidden>
       <ol id="word-help"><li>Choose your Word (.docx) file above. It opens here.</li><li>Tap the words and type to change them.</li><li>Choose download format below, then tap the big download button.</li></ol>
@@ -513,10 +524,10 @@ const live={
  'Excel to PDF':{accept:'.xlsx',help:'Turns each sheet of an .xlsx file into pages with a grid. Charts and pictures are left out, and text in the PDF cannot be selected. Check the result before using it.'},
  'PowerPoint to PDF':{accept:'.pptx',help:'Turns each slide of a .pptx file into a page, with text, pictures, simple shapes and tables. Charts, diagrams and effects are not shown, and the layout may differ. Text in the PDF cannot be selected.'},
  'Protect PDF':{accept:'.pdf',help:'Add a password needed to open the PDF. Keep the password safe, because it cannot be recovered.'},
- 'PDF to Word':{accept:'.pdf',help:'Keeps the exact page look, logo included, and the words stay editable on the page. Tap a line to change it. Scanned pages have no text to copy. Use JPG / Scanned PDF to Editable for those.'},
+ 'PDF to Word':{accept:'.pdf',help:'Makes a real editable Word file: paragraphs, headings, tables, logo and pictures are kept in order, so it opens properly on a phone. Choose Exact page picture only if the page must look identical and you will edit on a computer. Scanned pages have no text to copy. Use JPG / Scanned PDF to Editable for those.'},
  'PDF to Excel':{accept:'.pdf',help:'Best for simple tables. Each page becomes a sheet. Check the columns and numbers, as complex layouts may not line up. Scanned pages have no text to copy. Use JPG / Scanned PDF to Editable for those.'},
  'PDF to PowerPoint':{accept:'.pdf',help:'Each page becomes one slide as a picture. The text on the slides cannot be edited.'},
- 'Edit PDF':{accept:'.pdf',help:'Click a line to change it: delete, type or select words. Each line is edited on its own and text does not move to the next line. A similar font is used. Old words are covered, not erased from the file, so do not use this to hide private information.'},
+ 'Edit PDF':{accept:'.pdf',help:'Tap any line. A big box opens with that line in large words: change it there and tap Apply, or type on the page. Each line is edited on its own and text does not move to the next line. A similar font is used. Old words are covered, not erased from the file, so do not use this to hide private information.'},
  'Edit Word file':{accept:'.docx',help:'Edit a Word .docx file on your phone, no Microsoft Word app needed. Tap the words and type. When you finish, choose download as Word, PDF or plain text. Your original formatting, pictures and tables stay in the Word download as much as possible. Headers, footers and text boxes are kept but are not shown in the editor. Old .doc files must be saved as .docx first.'},
  'Sign PDF':{accept:'.pdf',help:'Choose a PDF, then draw your signature or pick a picture of it. Drag it to the right place on the page. This is not a certified digital signature.'},
  'Compress image':{accept:'.jpg,.jpeg,.png,.webp',multi:true,help:'Choose images. You get smaller JPG copies. Very large images are resized, and transparent areas turn white.'},
@@ -812,7 +823,7 @@ function pick(t){
   $('turn-row').hidden=t!=='Rotate pages';
   $('pass-row').hidden=t!=='Protect PDF'&&t!=='Unlock PDF';$('pass2').hidden=t==='Unlock PDF';$('pass').value=$('pass2').value='';
   $('num-row').hidden=t!=='Page numbers';$('scan-row').hidden=t!=='Scan to PDF';$('form-box').hidden=t!=='Fill PDF form';shots=[];showShots();openForm();
-  $('level-row').hidden=!t.startsWith('Compress');$('wm-row').hidden=t!=='Watermark PDF';$('crop-row').hidden=t!=='Crop PDF';$('rd-row').hidden=t!=='Redact PDF';$('bw-row').hidden=t!=='Black and white PDF';$('ap-row').hidden=t!=='Add picture to PDF';$('ri-row').hidden=t!=='Rotate image';
+  $('level-row').hidden=!t.startsWith('Compress');$('word-mode-row').hidden=t!=='PDF to Word'&&t!=='JPG / Scanned PDF to Editable';$('wm-row').hidden=t!=='Watermark PDF';$('crop-row').hidden=t!=='Crop PDF';$('rd-row').hidden=t!=='Redact PDF';$('bw-row').hidden=t!=='Black and white PDF';$('ap-row').hidden=t!=='Add picture to PDF';$('ri-row').hidden=t!=='Rotate image';
   {const R=t==='Resize image',C=t==='Convert image',P=t==='PDF to JPG';$('img-row').hidden=!(R||C||P);$('rs-row').hidden=!R;$('sharp-row').hidden=!P;$('fmt-row').hidden=!(R||C||P);
    const f=$('img-fmt');f.options[2].hidden=P;if(P&&f.value==='webp')f.value='jpg';if(R&&!f.dataset.touched)f.value='jpg'}
   $('place').hidden=t!=='Sign PDF';$('edit-box').hidden=t!=='Edit PDF';$('word-box').hidden=t!=='Edit Word file';if(t!=='Edit Word file')wordDoc=null;$('run').textContent=t==='Edit PDF'?ui().runEdit:t==='Edit Word file'?'Download edited file':ui().run;
@@ -839,7 +850,7 @@ const kb=n=>Math.max(1,Math.round(n/1024))+' KB';
 // Only offer a result when it is really smaller than the original.
 function offerSmaller(data,size,file,ext,type){
   const line=document.createElement('p');$('out').append(line);
-  if(size>=file.size){line.textContent=file.name+' is already small. Keep the original, or try a stronger setting.';return}
+  if(size>=file.size){line.textContent=file.name+' is already small ('+kb(file.size)+'). This copy is '+kb(size)+', so keep the original or try a stronger setting. Download is below if you still want it.';offer(data,file.name.replace(/\.[^.]+$/,'')+'-small.'+ext,type);return}
   line.textContent=file.name+': '+kb(file.size)+' → '+kb(size);
   offer(data,file.name.replace(/\.[^.]+$/,'')+'-small.'+ext,type);
 }
@@ -950,24 +961,31 @@ async function scannedToEditable(files){
   }finally{w.terminate().catch(()=>{})}
   if(!found)throw Error('No words were found. Try a clearer, straighter photo or scan.');
   prog(88,'making Word file');
-  // Word: exact page image behind, editable line frames on top (same as PDF to Word).
+  const exactScan=($('word-mode')||{}).value==='exact';
   const sections=[];
   for(const pg of pages){
-    const bl=await new Promise(r=>pg.canvas.toBlob(r,'image/png')),img=await bl.arrayBuffer();
-    const iw=pg.imgW||pg.pageW,ih=pg.imgH||pg.pageH,ox=(pg.pageW-iw)/2,oy=(pg.pageH-ih)/2;
-    const children=[new docx.Paragraph({children:[new docx.ImageRun({data:img,type:'png',
-      transformation:{width:Math.round(iw*4/3),height:Math.round(ih*4/3)},
-      floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(ox*9525)},
-        verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:Math.round(oy*9525)},
-        behindDocument:true,allowOverlap:true}})]})];
-    for(const l of pg.lines)children.push(new docx.Paragraph({
-      frame:{type:'absolute',width:Math.round((l.w+14)*20),height:Math.round(l.h*1.9*20),
-        anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:'none',
-        position:{x:Math.round(Math.max(0,l.x-2)*20),y:Math.round(Math.max(0,l.y-l.h*.25)*20)}},
-      spacing:{after:0,line:Math.round(l.h*1.7*20),lineRule:docx.LineRuleType.EXACTLY},
-      shading:{type:docx.ShadingType.CLEAR,color:'auto',fill:'FFFFFF'},
-      children:[new docx.TextRun({text:l.s+'   ',font:'Calibri',size:Math.max(12,Math.round(l.h*1.7)),bold:l.h>=16})]}));
-    sections.push({properties:{page:{size:{width:Math.round(pg.pageW*20),height:Math.round(pg.pageH*20)},margin:{top:0,right:0,bottom:0,left:0}}},children});
+    if(exactScan){
+      const bl=await new Promise(r=>pg.canvas.toBlob(r,'image/png')),img=await bl.arrayBuffer();
+      const iw=pg.imgW||pg.pageW,ih=pg.imgH||pg.pageH,ox=(pg.pageW-iw)/2,oy=(pg.pageH-ih)/2;
+      const children=[new docx.Paragraph({children:[new docx.ImageRun({data:img,type:'png',
+        transformation:{width:Math.round(iw*4/3),height:Math.round(ih*4/3)},
+        floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(ox*9525)},
+          verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:Math.round(oy*9525)},
+          behindDocument:true,allowOverlap:true}})]})];
+      for(const l of pg.lines)children.push(new docx.Paragraph({
+        frame:{type:'absolute',width:Math.round((l.w+14)*20),height:Math.round(l.h*1.9*20),
+          anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:'none',
+          position:{x:Math.round(Math.max(0,l.x-2)*20),y:Math.round(Math.max(0,l.y-l.h*.25)*20)}},
+        spacing:{after:0,line:Math.round(l.h*1.7*20),lineRule:docx.LineRuleType.EXACTLY},
+        shading:{type:docx.ShadingType.CLEAR,color:'auto',fill:'FFFFFF'},
+        children:[new docx.TextRun({text:l.s+'   ',font:'Calibri',size:Math.max(12,Math.round(l.h*1.7)),bold:l.h>=16})]}));
+      sections.push({properties:{page:{size:{width:Math.round(pg.pageW*20),height:Math.round(pg.pageH*20)},margin:{top:0,right:0,bottom:0,left:0}}},children});
+    }else{
+      // Flowing editable paragraphs from OCR lines (phone Word safe).
+      const lines=pg.lines.map(l=>({s:l.s,cells:[{s:l.s,x:l.x,w:l.w}],h:Math.max(9,l.h*.82),y:pg.pageH-l.y,x:l.x,w:l.w,bold:l.h>=17,italic:false}));
+      const children=flowingChildren(lines,[],{width:pg.pageW,height:pg.pageH},54);
+      sections.push({properties:{page:{size:{width:Math.round(pg.pageW*20),height:Math.round(pg.pageH*20)},margin:{top:1080,right:1080,bottom:1080,left:1080}}},children});
+    }
   }
   offer(await docx.Packer.toBlob(new docx.Document({sections})),'pdf-hunter-editable.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   prog(94,'making editable PDF');
@@ -994,7 +1012,7 @@ async function scannedToEditable(files){
   try{form.updateFieldAppearances(font)}catch(e){}
   offer(await out.save(),'pdf-hunter-editable.pdf','application/pdf');
   const note=document.createElement('p');
-  note.textContent='Word file: tap a line to edit it. PDF file: tap a text box to edit it (some PDF apps show boxes only in form/edit mode). Check every word — reading is not always perfect.';
+  note.textContent='Word file: editable paragraphs, tap the words to change them. PDF file: tap a text box to edit it (some PDF apps show boxes only in form/edit mode). Check every word — reading is not always perfect.';
   $('out').append(note);
 }
 
@@ -1120,38 +1138,155 @@ async function sign(file){
   offer(await doc.save(),'pdf-hunter-signed.pdf','application/pdf');
 }
 const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error('Could not load a library. Check your internet.'))};document.head.append(e)});
+// PDF to Word (recheck 2026-12-28): default is a real flowing Word document.
+// The old frame-over-page-picture file collapsed in phone Word/LibreOffice:
+// paragraphs ran together and the logo could disappear. Exact picture is
+// still available as a choice for computer editing.
+function wordLines(content){
+  const rows=[];
+  for(const t of content.items.filter(t=>t.str&&t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width,h:Math.abs(t.transform[3])||11,bold:/bold|black|heavy/i.test(t.fontName||''),italic:/italic|oblique/i.test(t.fontName||'')})).sort((a,b)=>b.y-a.y||a.x-b.x)){
+    const row=rows.find(r=>Math.abs(r.y-t.y)<Math.max(2,t.h*.5));
+    row?row.items.push(t):rows.push({y:t.y,items:[t]});
+  }
+  return rows.map(r=>{
+    const items=r.items.sort((a,b)=>a.x-b.x),h=Math.max(...items.map(t=>t.h)),x=Math.min(...items.map(t=>t.x));
+    const cells=[];let last=null;
+    for(const t of items){
+      const gap=last?t.x-(last.x+last.w):0;
+      if(!cells.length||gap>Math.max(18,h*1.6))cells.push({s:t.s,x:t.x,w:t.w});
+      else{const c=cells[cells.length-1];c.s+=(gap>h*.15?' ':'')+t.s;c.w=t.x+t.w-c.x}
+      last=t;
+    }
+    cells.forEach(c=>c.s=c.s.replace(/[\x00-\x08\x0b-\x1f]/g,'').replace(/\s+/g,' ').trim());
+    const clean=cells.filter(c=>c.s);
+    return {s:clean.map(c=>c.s).join(' '),cells:clean,h,y:r.y,x,w:Math.max(...items.map(t=>t.x+t.w))-x,bold:items.some(t=>t.bold),italic:items.some(t=>t.italic)};
+  }).filter(l=>l.s);
+}
+async function pageImages(page,vp,lib){
+  // Find picture rectangles, then crop them from the rendered page.
+  // This keeps logos/photos exactly as they look, whatever format the
+  // PDF stored them in (extracting raw image objects misses some).
+  const rects=[];
+  try{
+    const ops=await page.getOperatorList(),OPS=lib.OPS;
+    let ctm=[1,0,0,1,0,0];const stack=[];
+    const mul=(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];
+    for(let i=0;i<ops.fnArray.length;i++){
+      const fn=ops.fnArray[i],args=ops.argsArray[i];
+      if(fn===OPS.save||fn===OPS.paintFormXObjectBegin){stack.push(ctm);if(fn===OPS.paintFormXObjectBegin&&args&&args[0])ctm=mul(args[0],ctm)}
+      else if(fn===OPS.restore||fn===OPS.paintFormXObjectEnd)ctm=stack.pop()||ctm;
+      else if(fn===OPS.transform)ctm=mul(args,ctm);
+      else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
+        const w=Math.hypot(ctm[0],ctm[1]),h=Math.hypot(ctm[2],ctm[3]);
+        if(w<18||h<14)continue;
+        if(w>vp.width*.96&&h>vp.height*.96)continue; // full-page background/scan
+        rects.push({top:vp.height-(ctm[5]+h),x:ctm[4],w,h});
+      }
+    }
+  }catch(e){return []}
+  const uniq=rects.filter((im,i)=>rects.findIndex(o=>Math.abs(o.x-im.x)<2&&Math.abs(o.top-im.top)<2&&Math.abs(o.w-im.w)<2)===i);
+  if(!uniq.length)return [];
+  const sc=Math.min(2,1600/vp.width),cv=document.createElement('canvas');
+  cv.width=Math.round(vp.width*sc);cv.height=Math.round(vp.height*sc);
+  await page.render({canvasContext:cv.getContext('2d'),viewport:page.getViewport({scale:sc})}).promise;
+  const out=[];
+  for(const r of uniq){
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(r.w*sc));c.height=Math.max(1,Math.round(r.h*sc));
+    c.getContext('2d').drawImage(cv,Math.round(r.x*sc),Math.round(r.top*sc),c.width,c.height,0,0,c.width,c.height);
+    const bl=await new Promise(res=>c.toBlob(res,'image/png'));if(!bl)continue;
+    out.push({...r,data:await bl.arrayBuffer()});
+  }
+  return out;
+}
+function flowingChildren(lines,images,vp,margin){
+  const blocks=[];let para=null,table=null;
+  const flushPara=()=>{if(para){blocks.push(para);para=null}};
+  const flushTable=()=>{if(table){blocks.push(table);table=null}};
+  for(const l of lines){
+    const top=vp.height-l.y;
+    if(l.cells.length>=2){
+      flushPara();
+      if(!table)table={kind:'table',top,rows:[]};
+      table.rows.push(l);continue;
+    }
+    flushTable();
+    const heading=l.h>=14||(l.bold&&l.h>=12.5&&l.s.length<90);
+    if(para&&!heading&&Math.abs(para.h-l.h)<2.5&&(para.lastY-l.y)<l.h*1.9&&Math.abs(l.x-para.x)<34){
+      para.text=para.text.endsWith('-')?para.text.slice(0,-1)+l.s:para.text+' '+l.s;
+      para.lastY=l.y;para.gapAfter=Math.max(4,Math.round(l.h*.45));
+    }else{
+      flushPara();
+      para={kind:'para',top,text:l.s,h:l.h,x:l.x,w:l.w,bold:l.bold||heading,italic:l.italic,heading,lastY:l.y,gapAfter:heading?8:6};
+    }
+  }
+  flushPara();flushTable();
+  for(const im of images)blocks.push({kind:'image',...im});
+  blocks.sort((a,b)=>a.top-b.top||((a.x||0)-(b.x||0)));
+  const children=[],contentW=vp.width-margin*2;
+  for(const b of blocks){
+    if(b.kind==='image'){
+      const w=Math.min(b.w,contentW),h=b.h*w/b.w;
+      children.push(new docx.Paragraph({alignment:b.x>margin+30?docx.AlignmentType.CENTER:docx.AlignmentType.LEFT,spacing:{before:80,after:120},
+        children:[new docx.ImageRun({data:b.data,type:'png',transformation:{width:Math.round(w*4/3),height:Math.round(h*4/3)}})]}));
+    }else if(b.kind==='table'){
+      const cols=Math.max(...b.rows.map(r=>r.cells.length));
+      children.push(new docx.Table({width:{size:100,type:docx.WidthType.PERCENTAGE},
+        rows:b.rows.map(r=>new docx.TableRow({children:Array.from({length:cols},(_,i)=>{
+          const c=r.cells[i];
+          return new docx.TableCell({children:[new docx.Paragraph({spacing:{after:40},children:[new docx.TextRun({text:c?c.s:'',font:'Calibri',size:Math.round(r.h*2),bold:r.bold})]})]});
+        })}))}));
+      children.push(new docx.Paragraph({spacing:{after:80},children:[new docx.TextRun({text:'',size:8})]}));
+    }else{
+      const centered=b.x>margin+50&&Math.abs((b.x+b.w/2)-vp.width/2)<vp.width*.12;
+      const right=!centered&&b.x>vp.width*.55;
+      children.push(new docx.Paragraph({
+        alignment:centered?docx.AlignmentType.CENTER:right?docx.AlignmentType.RIGHT:docx.AlignmentType.LEFT,
+        indent:{left:Math.max(0,Math.round((b.x-margin)*20))>700?700:Math.max(0,Math.round((b.x-margin)*20))},
+        spacing:{before:b.heading?160:0,after:Math.round(b.gapAfter*20),line:Math.round(b.h*1.28*20),lineRule:docx.LineRuleType.AT_LEAST},
+        children:[new docx.TextRun({text:b.text,font:'Calibri',size:Math.max(16,Math.round(b.h*2)),bold:b.bold,italics:b.italic})]}));
+    }
+  }
+  return children;
+}
 async function toWord(file){
   const prog=(pct,label)=>{const e=document.getElementById('msg');if(e)e.textContent='Working… '+Math.round(pct)+'% — '+label};prog(5,'loading');
   if(!window.docx)await addScript('https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js');
+  const exact=($('word-mode')||{}).value==='exact';
+  const lib=await import(PDFJS+'pdf.min.mjs');
   const pdf=await openPDF(file),sections=[];let found=false;
   for(let i=1;i<=pdf.numPages;i++){
     prog(5+85*(i-1)/pdf.numPages,'page '+i+' of '+pdf.numPages);
     const page=await pdf.getPage(i),content=await page.getTextContent(),vp=page.getViewport({scale:1});
-    const rows=[];
-    for(const t of content.items.filter(t=>t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width,h:Math.abs(t.transform[3])||11,bold:/bold/i.test(t.fontName||'')})).sort((a,b)=>b.y-a.y||a.x-b.x)){
-      const row=rows.find(r=>Math.abs(r.y-t.y)<Math.max(2,t.h*.5));
-      row?row.items.push(t):rows.push({y:t.y,items:[t]});
-    }
-    const lines=rows.map(r=>{
-      let s='',last;const h=Math.max(...r.items.map(t=>t.h)),x=Math.min(...r.items.map(t=>t.x));
-      for(const t of r.items.sort((a,b)=>a.x-b.x)){const gap=last?t.x-(last.x+last.w):0;s+=(last&&gap>t.h*.15?' ':'')+t.s;last=t}
-      return {s:s.replace(/[\x00-\x08\x0b-\x1f]/g,'').trim(),h,y:r.y,x,w:Math.max(...r.items.map(t=>t.x+t.w))-x,bold:r.items.some(t=>t.bold)};
-    }).filter(l=>l.s);
+    const lines=wordLines(content);
     if(lines.length)found=true;
-    const sc=2,cv=document.createElement('canvas');cv.width=vp.width*sc;cv.height=vp.height*sc;
-    await page.render({canvasContext:cv.getContext('2d'),viewport:page.getViewport({scale:sc})}).promise;
-    const bl=await new Promise(r=>cv.toBlob(r,'image/png')),img=await bl.arrayBuffer();
-    const children=[new docx.Paragraph({children:[new docx.ImageRun({data:img,type:'png',transformation:{width:Math.round(vp.width*4/3),height:Math.round(vp.height*4/3)},floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true}})]})];
-    for(const l of lines)children.push(new docx.Paragraph({
-      frame:{type:'absolute',width:Math.round((l.w+12)*20),height:Math.round(l.h*1.9*20),anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:'none',position:{x:Math.round((l.x-2)*20),y:Math.round((vp.height-l.y-l.h*1.35)*20)}},
-      spacing:{after:0,line:Math.round(l.h*1.7*20),lineRule:docx.LineRuleType.EXACTLY},
-      shading:{type:docx.ShadingType.CLEAR,color:'auto',fill:'FFFFFF'},
-      children:[new docx.TextRun({text:l.s+'   ',font:'Calibri',size:Math.round(l.h*2),bold:l.bold||l.h>=13})]}));
-    sections.push({properties:{page:{size:{width:Math.round(vp.width*20),height:Math.round(vp.height*20)},margin:{top:0,right:0,bottom:0,left:0}}},children});
+    if(exact){
+      const sc=2,cv=document.createElement('canvas');cv.width=vp.width*sc;cv.height=vp.height*sc;
+      await page.render({canvasContext:cv.getContext('2d'),viewport:page.getViewport({scale:sc})}).promise;
+      const bl=await new Promise(r=>cv.toBlob(r,'image/png')),img=await bl.arrayBuffer();
+      const children=[new docx.Paragraph({children:[new docx.ImageRun({data:img,type:'png',transformation:{width:Math.round(vp.width*4/3),height:Math.round(vp.height*4/3)},floating:{horizontalPosition:{relative:docx.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:docx.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true}})]})];
+      for(const l of lines)children.push(new docx.Paragraph({
+        frame:{type:'absolute',width:Math.round((l.w+12)*20),height:Math.round(l.h*1.9*20),anchor:{horizontal:docx.FrameAnchorType.PAGE,vertical:docx.FrameAnchorType.PAGE},wrap:'none',position:{x:Math.round((l.x-2)*20),y:Math.round((vp.height-l.y-l.h*1.35)*20)}},
+        spacing:{after:0,line:Math.round(l.h*1.7*20),lineRule:docx.LineRuleType.EXACTLY},
+        shading:{type:docx.ShadingType.CLEAR,color:'auto',fill:'FFFFFF'},
+        children:[new docx.TextRun({text:l.s+'   ',font:'Calibri',size:Math.round(l.h*2),bold:l.bold||l.h>=13,italics:l.italic})]}));
+      sections.push({properties:{page:{size:{width:Math.round(vp.width*20),height:Math.round(vp.height*20)},margin:{top:0,right:0,bottom:0,left:0}}},children});
+    }else{
+      const images=await pageImages(page,vp,lib);
+      const lefts=[...lines.map(l=>l.x),...images.map(im=>im.x)].filter(x=>x>8);
+      const margin=Math.max(36,Math.min(72,lefts.length?Math.min(...lefts):54));
+      const children=flowingChildren(lines,images,vp,margin);
+      if(!children.length)children.push(new docx.Paragraph({children:[new docx.TextRun({text:'',font:'Calibri',size:22})]}));
+      sections.push({properties:{page:{size:{width:Math.round(vp.width*20),height:Math.round(vp.height*20)},
+        margin:{top:Math.round(margin*20),right:Math.round(margin*20),bottom:Math.round(margin*20),left:Math.round(margin*20)}}},children});
+    }
   }
-  if(!found)throw Error('No text found. This looks like a scanned PDF.');
+  if(!found)throw Error('No text found. This looks like a scanned PDF. Use JPG / Scanned PDF to Editable for those.');
   prog(98,'almost done');
   offer(await docx.Packer.toBlob(new docx.Document({sections})),'pdf-hunter.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  const note=document.createElement('p');
+  note.textContent=exact?'Exact page picture Word file made. It looks the same, but editing is easier on a computer.':'Editable Word file made: paragraphs, logo and pictures kept in order. Open it and tap the words to edit.';
+  $('out').append(note);
 }
 const xml=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const colName=n=>(n>=26?colName(Math.floor(n/26)-1):'')+String.fromCharCode(65+n%26);
@@ -1904,6 +2039,29 @@ function setupTools(){
     if(lastLine)lastLine.el.focus({preventScroll:true});document.execCommand('undo');clearOut();
   };
 }
+let lineEditTarget=null;
+function showLineEditor(line){
+  lineEditTarget=line;lastLine=line;
+  const box=$('line-editor'),ta=$('line-editor-text');if(!box||!ta)return;
+  if(document.activeElement!==ta)ta.value=line.el.textContent.replace(/\u200b/g,'');
+  box.hidden=false;
+}
+function applyLineEditor(){
+  const line=lineEditTarget;if(!line||!document.contains(line.el))return;
+  const text=$('line-editor-text').value.replace(/\s*\n\s*/g,' ').trim();
+  const first=line.el.querySelector('.run');
+  const style=first?{...first.dataset}:{f:line.styles[0].family,b:line.styles[0].bold?1:0,i:line.styles[0].italic?1:0,u:0,h:'',c:hexOf(line.styles[0].ink),z:line.styles[0].size};
+  line.el.textContent='';
+  if(text){const sp=document.createElement('span');sp.className='run';Object.assign(sp.dataset,style);sp.textContent=text;restyle(sp);line.el.append(sp)}
+  line.formatted=true;line.el.classList.add('changed');clearOut();
+  $('msg').textContent=text?'Line changed. Tap another line, or press Save edited PDF.':'Line deleted. Press Save edited PDF.';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const a=$('line-editor-apply'),d=$('line-editor-delete'),c=$('line-editor-close');
+  if(a)a.onclick=applyLineEditor;
+  if(d)d.onclick=()=>{$('line-editor-text').value='';applyLineEditor()};
+  if(c)c.onclick=()=>{$('line-editor').hidden=true};
+});
 function editBox(holder,line){
   const el=document.createElement('div');el.className='eline';el.contentEditable='true';el.spellcheck=false;
   el.setAttribute('role','textbox');el.setAttribute('aria-label','Line of text');
@@ -1957,6 +2115,8 @@ function editBox(holder,line){
     }
   };
   el.oninput=()=>{wrapStray();clearOut();el.classList.toggle('changed',line.added||line.formatted||el.textContent!==line.before)};
+  el.addEventListener('focus',()=>showLineEditor(line));
+  el.addEventListener('click',()=>showLineEditor(line));
   holder.append(el);
   // Squeeze or stretch slightly so the box covers the same width as the original words.
   if(line.width){const k=Number(holder.style.getPropertyValue('--k'))||1,w=el.offsetWidth;if(w){const squeeze=Math.max(.8,Math.min(1.25,line.width*k/w));el.style.transform=`scaleX(${squeeze})`;el.style.minWidth=`calc(${line.width/squeeze}px * var(--k))`}}
@@ -3404,6 +3564,7 @@ if(location.hash!=='#book'&&Object.hasOwn(live,wanted))pick(wanted);
 </script>
 
 <!-- editword 2026-12-28: Edit Word file tool (37th), download Word/PDF/TXT -->
+<!-- recheck 2026-12-28: flowing editable PDF to Word + big line editor + compress download -->
 <!-- easytools 2026-12-28: big upload/download, progress bar, do-another-tool, editor zoom -->
 <style>
 #files{width:100%;box-sizing:border-box;border:3px dashed var(--cover,#0f766e);border-radius:14px;padding:18px 14px;background:#f4faf8;font-size:1.05rem;min-height:64px}
