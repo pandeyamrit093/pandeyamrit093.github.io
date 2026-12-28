@@ -3171,5 +3171,96 @@ updateThemeBtn();applyLang();
 const wanted=new URLSearchParams(location.search).get('tool');
 if(location.hash!=='#book'&&Object.hasOwn(live,wanted))pick(wanted);
 </script>
+
+<!-- easytools 2026-12-28: big upload/download, progress bar, do-another-tool, editor zoom -->
+<style>
+#files{width:100%;box-sizing:border-box;border:3px dashed var(--cover,#0f766e);border-radius:14px;padding:18px 14px;background:#f4faf8;font-size:1.05rem;min-height:64px}
+#files::file-selector-button{background:var(--cover,#0f766e);color:#fff;border:0;border-radius:99px;padding:.7em 1.4em;font:inherit;font-weight:700;margin-right:12px;cursor:pointer;min-height:48px}
+#run{min-height:56px;font-size:1.15rem;padding:.7em 2em;cursor:pointer}
+@media(max-width:640px){#run{width:100%}}
+#out a{display:block;background:#0f766e;color:#fff!important;text-decoration:none;font-weight:700;font-size:1.1rem;text-align:center;border-radius:99px;padding:16px 20px;margin:12px 0;min-height:28px;overflow-wrap:anywhere}
+#ph-prog{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0;display:none}
+#ph-prog i{display:block;height:100%;width:0;background:#0f766e;border-radius:99px;transition:width .3s}
+#ph-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;font-weight:600}
+#ph-steps span{background:#eef6f3;border-radius:99px;padding:8px 14px}
+#ph-next{margin:16px 0;padding:14px;border:2px solid var(--gold,#ffc857);border-radius:14px}
+#ph-next h3{margin:0 0 10px;font-size:1.05rem}
+#ph-next .chips{display:flex;flex-wrap:wrap;gap:8px}
+#ph-next button{min-height:48px;border-radius:99px;border:2px solid #17262a;background:#fff;color:#17262a;font:inherit;font-weight:600;padding:.55em 1.1em;cursor:pointer}
+#editor{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#editor .epage{min-width:var(--ezoom,620px)}
+#etools button{min-height:44px}
+.ezoom{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+</style>
+<script>
+(function(){
+ var msg=document.getElementById('msg'),out=document.getElementById('out'),panel=document.getElementById('panel');
+ if(!msg||!out||!panel)return;
+ // 3 easy steps inside every tool
+ var steps=document.createElement('div');steps.id='ph-steps';
+ steps.innerHTML='<span>1. Choose your file</span><span>2. Tap the big button</span><span>3. Download</span>';
+ var help=document.getElementById('help');help.after(steps);
+ // visual progress bar synced to the % message
+ var bar=document.createElement('div');bar.id='ph-prog';bar.setAttribute('role','progressbar');bar.innerHTML='<i></i>';
+ msg.after(bar);
+ new MutationObserver(function(){
+   var m=/(\d+)%/.exec(msg.textContent||'');
+   if(m){bar.style.display='block';bar.firstChild.style.width=Math.min(100,+m[1])+'%';if(+m[1]>=100)setTimeout(function(){bar.style.display='none'},1200)}
+   else if(!/Working|Opening|Reading/.test(msg.textContent||''))bar.style.display='none';
+ }).observe(msg,{childList:true,characterData:true,subtree:true});
+ // Do another tool / continue with this file
+ var next=document.createElement('div');next.id='ph-next';next.hidden=true;
+ out.after(next);
+ function showNext(){
+   var a=out.querySelector('a[download]');if(!a){next.hidden=true;return}
+   var name=a.download||'',isPdf=/\.pdf$/i.test(name);
+   next.innerHTML='<h3>&#127881; Done! What next?</h3><div class="chips"></div>';
+   var chips=next.querySelector('.chips');
+   var tools=isPdf?['Compress PDF','Edit PDF','Sign PDF','Merge PDF','PDF to Word']:['Edit PDF','Compress PDF','Merge PDF','Sign PDF'];
+   tools.forEach(function(t){
+     if(typeof current!=='undefined'&&t===current&&!isPdf)return;
+     var b=document.createElement('button');b.type='button';
+     b.textContent=(isPdf?'Use this file: ':'')+t;
+     b.onclick=async function(){
+       try{
+         if(isPdf){
+           var blob=await (await fetch(a.href)).blob();
+           var f=new File([blob],name,{type:'application/pdf'});
+           pick(t);
+           var dt=new DataTransfer();dt.items.add(f);
+           var inp=document.getElementById('files');inp.files=dt.files;inp.dispatchEvent(new Event('change'));
+           document.getElementById('msg').textContent='Your file is ready in '+t+'. Now tap the big button.';
+         }else pick(t);
+       }catch(e){pick(t)}
+     };
+     chips.append(b);
+   });
+   var all=document.createElement('button');all.type='button';all.textContent='All tools';
+   all.onclick=function(){document.getElementById('list').scrollIntoView({behavior:'smooth'})};
+   chips.append(all);
+   next.hidden=false;
+ }
+ new MutationObserver(showNext).observe(out,{childList:true});
+ // Edit PDF zoom + font size -/+ (undo/font/colour already in toolbar)
+ var et=document.getElementById('etools');
+ if(et){
+   var levels=[420,620,850,1100,1400],zi=1;
+   var z=document.createElement('span');z.className='ezoom';
+   z.innerHTML='<button type="button" id="e-zout" aria-label="Zoom out">A&minus;</button><span id="e-zlab">100%</span><button type="button" id="e-zin" aria-label="Zoom in">A+</button>';
+   et.append(z);
+   var apply=function(){document.getElementById('editor').style.setProperty('--ezoom',levels[zi]+'px');
+     document.getElementById('e-zlab').textContent=Math.round(levels[zi]/620*100)+'%';};
+   z.querySelector('#e-zin').onclick=function(){zi=Math.min(levels.length-1,zi+1);apply()};
+   z.querySelector('#e-zout').onclick=function(){zi=Math.max(0,zi-1);apply()};
+   var sz=document.getElementById('new-size');
+   if(sz){
+     var mk=function(txt,d){var b=document.createElement('button');b.type='button';b.textContent=txt;
+       b.setAttribute('aria-label',d>0?'Bigger text':'Smaller text');
+       b.onclick=function(){sz.value=Math.max(6,Math.min(72,(Number(sz.value)||12)+d));sz.dispatchEvent(new Event('change'))};return b};
+     sz.after(mk('Size +',1));sz.before(mk('Size −',-1));
+   }
+ }
+})();
+</script>
 </body>
 </html>

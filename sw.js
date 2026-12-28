@@ -1,5 +1,5 @@
 // PDF Hunter app: newest homepage first online, saved tools available offline.
-const CACHE = 'pdf-hunter-v28-top10';
+const CACHE = 'pdf-hunter-v29-easytools';
 const FILES = ['./', 'index.html', 'help.html', 'links.html', 'nepal.html', 'apps.html', 'about.html', 'app.html', 'patro.html', 'panchanga.html', 'patro.webmanifest', 'patro-icon-192.png', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'pdf-hunter-logo.png', 'photo.jpg', 'common.js?v=20261218top10'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
