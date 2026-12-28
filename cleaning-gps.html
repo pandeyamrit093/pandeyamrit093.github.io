@@ -77,16 +77,16 @@ a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;
 <div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Extra long job? Hours count in full — no 1-hour cap. Wrong time? Tap ✏️ Edit start / finish / hours on the entry. Location is checked only against your saved sites below, and entries stay on this phone, and sync online when a Cleaner is logged in.</div>
 
 
-<div class="card" id="accountcard"><h2>👤 Login</h2>
+<div class="card" id="accountcard"><h2>👤 Log in / Create account</h2>
 <div id="authstatus" class="big">Checking login…</div>
-<p class="mute">Main owner sees everything. Franchise sees his sites + cleaners. Cleaner sees his sites + GPS timesheet. Site owner sees only his site. No login? Cleaner GPS still works on this phone only.</p>
+<p class="mute"><b>New cleaner?</b> Create your own account below — like Twitter. No invite needed. No franchisee needed.</p>
 <div id="authform">
-<label>Your name (only first time)</label><input id="authname" autocomplete="name" placeholder="e.g. Amrit Pandey" style="font-size:21px;min-height:64px">
+<label>Your name (new account)</label><input id="authname" autocomplete="name" placeholder="e.g. Amrit Pandey" style="font-size:21px;min-height:64px">
 <label>Username — short name, no email</label><input id="authuser" autocomplete="username" autocapitalize="none" placeholder="e.g. amrit" style="font-size:24px;min-height:64px">
-<label>Password</label><input id="authpass" type="password" autocomplete="current-password" placeholder="First time: 123456" style="font-size:21px;min-height:64px">
-<p class="mute"><b>First time?</b> Type your username + password <b>123456</b>, tap Log in. App will ask you to make your own new password.</p>
-<button id="loginbtn" class="go" style="font-size:21px">▶ Log in</button>
-<button id="signupbtn" class="gold">First time: username + 123456</button>
+<label>Password</label><input id="authpass" type="password" autocomplete="current-password" placeholder="Make your own password (6 or more)" style="font-size:21px;min-height:64px">
+<p class="mute"><b>New here?</b> Type your name, choose a username, make your own password, tap <b>Create my account</b>. That is all.<br><b>Already have account?</b> Type username + your password, tap Log in.</p>
+<button id="signupbtn" class="go" style="font-size:22px;min-height:68px">✨ Create my account</button>
+<button id="loginbtn" class="gold" style="font-size:21px;min-height:64px">▶ Log in</button>
 <button id="ownerbtn" class="small">First time only: Create Main owner</button>
 <p class="mute">Forgot password? Ask Main owner to reset it for you.</p>
 </div>
@@ -111,7 +111,7 @@ a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;
 <button class="small" data-tab="all">Show all</button></div>
 <div id="invitebox">
 <h2>👤 Invite a person</h2>
-<p class="mute">Invite first with a short username. Then that person opens this page, types username + <b>123456</b>, taps Log in, then makes their own password.</p>
+<p class="mute">Optional: cleaners can also create their own account by themselves (name + username + own password). Invite is only for Franchise / Site owner roles.</p>
 <label>Their name</label><input id="invname" placeholder="e.g. Dhurba" style="font-size:21px;min-height:64px">
 <label>Their username — short, no email</label><input id="invuser" autocapitalize="none" placeholder="e.g. dhurba" style="font-size:24px;min-height:64px">
 <label>Role</label><select id="invrole"></select>
@@ -668,7 +668,7 @@ function assignedFor(u){if(!u)return null;if(u.role!=='cleaner')return null;
  return Array.isArray(u.assignedSiteIds)?u.assignedSiteIds:defaultAssigned(u.username||showUser(u.email))}
 function applyAssigned(){window.assignedSiteIds=myProfile?assignedFor(myProfile):null;render()}
 /* gps17: cleaner-to-cleaner messaging (same franchise only) */
-function sameFranchise(u){if(!u||!myProfile)return false;const a=u.franchiseId||null,b=myProfile.franchiseId||null;return a===b||a===null||b===null} /* gps23: main/no-franchise team can message */
+function sameFranchise(u){if(!u||!myProfile)return false;const a=u.franchiseId||null,b=myProfile.franchiseId||null;return a===b||a===null||b===null} /* gps24: main/no-franchise team can message */
 function publicPerson(u){if(!u)return u;
  if(!myProfile||myProfile.role!=='cleaner'||(me&&u.uid===me.uid))return u;
  const keep=['uid','name','username','email','role','franchiseId','photo','phone','contactEmail','whatsapp','facebook','instagram','cleanerOfMonth'];
@@ -682,8 +682,8 @@ function fillMsgContacts(){const box=$('msgto');if(!box||!me||!myProfile)return;
  if(cur&&contacts.some(u=>u.uid===cur))box.value=cur;
  const team=$('msgteam');
  if(team){team.innerHTML=contacts.length?contacts.map(u=>'<button class="small" style="text-align:left;font-size:18px" data-teammsg="'+esc(u.uid)+'">💬 '+esc(u.name||u.username)+' <span class="mute">('+esc(ROLE_LABEL[u.role]||u.role)+' · '+esc(u.username||'')+')</span></button>').join('')
-  :'<p class="mute">No team member yet. The other person must be invited first, then log in once with username + 123456 and make their own password. After that they appear here by themselves.</p>'
-   +(myProfile.role==='owner'||myProfile.role==='franchise'?'<p class="mute">Invite: Profile tab → Invite a person (e.g. username dhurba, role Cleaner).</p>':'');
+  :'<p class="mute">No team member yet. Tell the other cleaner: open this app, tap Profile, type name + username + own password, tap Create my account. Then they appear here by themselves and you can message.</p>'
+   +'';
   team.querySelectorAll('[data-teammsg]').forEach(b=>b.onclick=()=>{box.value=b.dataset.teammsg;renderMessages();
    const t=$('msgtext');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus()}})}}
 function renderPeopleList(){if(!myProfile||myProfile.role==='siteowner')return;
@@ -964,13 +964,15 @@ async function afterAuth(user){const seq=++authSeq;me=user;
      if(inv&&inv.exists){const i=inv.data();
       healed={username:showUser(user.email),email:user.email,name:i.name||showUser(user.email),role:i.role,
        franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,phone:'',
-       joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',
+       joinedDate:i.joinedDate||'',
        assignedSiteIds:i.role==='cleaner'?(Array.isArray(i.assignedSiteIds)?i.assignedSiteIds:defaultAssigned(showUser(user.email))):null,
-       mustChangePassword:i.status!=='accepted',createdAt:Date.now(),healedAt:Date.now()};}}
-    if(!healed&&['amrit','dhurba'].includes(showUser(user.email))){
-     /* gps23: known cleaning team self-repair. Cleaner only, no contract/profit/pay fields. */
+       mustChangePassword:false,createdAt:Date.now(),healedAt:Date.now()};}}
+    if(!healed){
+     /* gps24: cleaner self-register / self-repair. Any cleaner, no invite,
+        no franchisee. Cleaner only, no contract/profit/pay fields. */
+     const typedName=($('authname')&&$('authname').value.trim())||'';
      healed={username:showUser(user.email),email:user.email,
-      name:showUser(user.email)==='amrit'?'Amrit':'Dhurba',role:'cleaner',
+      name:typedName||showUser(user.email).replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),role:'cleaner',
       franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',
       assignedSiteIds:defaultAssigned(showUser(user.email)),
       mustChangePassword:false,createdAt:Date.now(),healedAt:Date.now()};}
@@ -979,9 +981,7 @@ async function afterAuth(user){const seq=++authSeq;me=user;
    }catch(e){healed=null}
    if(seq!==authSeq)return;
    if(!healed){myProfile=null;window.profileLoading=false;
-    window.profileLoadError='⚠️ Login works ('+showUser(user.email)+'), but no role/profile was found for this username. '
-     +'Ask Main owner/Franchise to invite this exact username, then tap Try again below. '
-     +'If you are the Main owner, log out and log in again, or check Firestore rules are published.';
+    window.profileLoadError='⚠️ Login works ('+showUser(user.email)+'), but profile could not open. Check internet, then tap Try again below.';
     syncAuthUI();authMsg(window.profileLoadError);return}
    d={exists:true,data:()=>healed};}
   window.profileLoadError='';window.profileLoading=false;
@@ -991,7 +991,7 @@ async function afterAuth(user){const seq=++authSeq;me=user;
   applyAssigned();syncAuthUI();
   mustChangePass=!!myProfile.mustChangePassword;
   if(mustChangePass){showChangePass(true);authMsg('🔑 First time: make your own new password below. Then app opens.');syncAuthUI();return}
-  authMsg(myProfile.localOnly?'⚠️ Profile opened on this phone, but online repair was blocked ('+(window.profileHealError||'rules')+'). Messages may save on phone only until Firestore rules gps23 are published, then tap Try again.':'☁️ Online login ready.');
+  authMsg(myProfile.localOnly?'⚠️ Profile opened on this phone, but online repair was blocked ('+(window.profileHealError||'rules')+'). Messages may save on phone only until Firestore rules gps24 are published, then tap Try again.':'☁️ Online login ready.');
   await refreshDash();syncAuthUI();
   if(myProfile.role!=='siteowner')syncAll();
  }catch(e){window.profileLoading=false;
@@ -1018,16 +1018,26 @@ async function saveNewPassword(){const a=$('newpass').value,b=$('newpass2').valu
   syncAuthUI();
   await refreshDash();syncAuthUI();if(myProfile&&myProfile.role!=='siteowner')syncAll();
  }catch(e){$('passmsg').textContent='Could not change password. Log out, log in again, then change. ('+(e.code||e.message)+')'}}
-async function firstTimeCreate(c){const cred=await fauth.createUserWithEmailAndPassword(c.email,'123456');
- const inv=await fdb.collection('gps_invites').doc(c.username).get();
- if(!inv.exists){await cred.user.delete().catch(()=>{});await fauth.signOut().catch(()=>{});
-  throw new Error('no-invite')}
- const i=inv.data();
- await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name||i.name||'',role:i.role,
-  franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,phone:'',joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',
-  assignedSiteIds:i.role==='cleaner'?(Array.isArray(i.assignedSiteIds)?i.assignedSiteIds:defaultAssigned(c.username)):null,
-  mustChangePassword:true,createdAt:Date.now()});
- await fdb.collection('gps_invites').doc(c.username).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});
+async function selfRegister(c){
+ /* gps24: simple signup like Twitter. Name + username + own password.
+    No invite, no franchisee. New accounts are Cleaner only (an existing
+    invite for Franchise/Site owner is still honoured). No contract/profit/pay. */
+ const cred=await fauth.createUserWithEmailAndPassword(c.email,c.pass);
+ let profile={username:c.username,email:c.email,name:c.name||c.username,role:'cleaner',
+  franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',
+  assignedSiteIds:defaultAssigned(c.username),
+  mustChangePassword:c.pass==='123456',createdAt:Date.now()};
+ try{const inv=await fdb.collection('gps_invites').doc(c.username).get();
+  if(inv.exists){const i=inv.data();
+   profile={...profile,name:c.name||i.name||c.username,role:i.role||'cleaner',
+    franchiseId:i.franchiseId||null,siteId:i.siteId||null,siteName:i.siteName||null,
+    joinedDate:i.joinedDate||'',
+    assignedSiteIds:(i.role||'cleaner')==='cleaner'?(Array.isArray(i.assignedSiteIds)?i.assignedSiteIds:defaultAssigned(c.username)):null};
+   fdb.collection('gps_invites').doc(c.username).update({status:'accepted',acceptedUid:cred.user.uid,acceptedAt:Date.now()}).catch(()=>{});}}
+ catch(e){/* no invite is fine — cleaner self-register */}
+ try{await fdb.collection('gps_users').doc(cred.user.uid).set(profile)}
+ catch(e){/* account stays; afterAuth opens profile on phone + retries online */
+  window.profileHealError=(e.code||e.message||'permission-denied')}
  return cred}
 function creds(){const username=cleanUser($('authuser').value);return{name:$('authname').value.trim(),username,email:userEmail(username),pass:$('authpass').value}}
 function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name first.');return false}
@@ -1036,9 +1046,7 @@ function checkCreds(c,needName){if(needName&&!c.name){alert('Type your name firs
 if(fauth){fauth.onAuthStateChanged(afterAuth);
  $('loginbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,false))return;
   try{authMsg('Logging in…');await fauth.signInWithEmailAndPassword(c.email,c.pass)}
-  catch(e){if(c.pass==='123456'){try{authMsg('First time: creating your account…');const cred=await firstTimeCreate(c);await afterAuth(cred.user)}
-    catch(e2){authMsg(e2.message==='no-invite'?'No invite found for username '+c.username+'. Ask Main owner/Franchise to invite this exact username first.':'Could not create first login: '+(e2.code||e2.message))}}
-   else authMsg('Login failed: wrong username/password. First time? Use password 123456.')}};
+  catch(e){authMsg('Login failed: wrong username or password. New cleaner? Type your name above and tap ✨ Create my account.')}};
  $('ownerbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;if(c.pass!=='123456')return alert('First time Main owner: use password 123456. App will ask you to make your own password next.');
   try{const meta=await fdb.collection('gps_meta').doc('bootstrap').get().catch(()=>null);
    if(meta&&meta.exists)return alert('Main owner already created. Log in, or ask owner to invite you.');
@@ -1048,7 +1056,13 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
    await fdb.collection('gps_users').doc(cred.user.uid).set({username:c.username,email:c.email,name:c.name,role:'owner',franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',contractDetails:'',payDetails:'',assignedSiteIds:null,mustChangePassword:true,createdAt:Date.now()});
    authMsg('✅ Main owner created. Now make your own password.');afterAuth(cred.user);
   }catch(e){authMsg('Could not create Main owner: '+(e.code||e.message)+'. If rules are not published yet, owner must publish Firestore rules first.')}};
- $('signupbtn').onclick=async()=>{$('authpass').value='123456';$('loginbtn').click()};
+ $('signupbtn').onclick=async()=>{const c=creds();if(!checkCreds(c,true))return;
+  if(c.pass==='123456')return alert('Make your own password (6 or more), not 123456.');
+  try{authMsg('Creating your account…');const cred=await selfRegister(c);
+   authMsg('✅ Account created. Welcome, '+(c.name||c.username)+'!');await afterAuth(cred.user)}
+  catch(e){authMsg(e.code==='auth/email-already-in-use'
+   ?'Username '+c.username+' is already taken. If it is yours, tap Log in with your password. Or choose another username.'
+   :'Could not create account: '+(e.code||e.message))}};
  $('logoutbtn').onclick=()=>fauth.signOut();
  $('changepassbtn').onclick=()=>showChangePass(false);
  $('savepassbtn').onclick=saveNewPassword;
@@ -1067,7 +1081,7 @@ if(fauth){fauth.onAuthStateChanged(afterAuth);
     franchiseName:fr?fr.name:null,siteId:role==='siteowner'&&site?site.id:null,
     siteName:role==='siteowner'&&site?site.name:null,invitedBy:me.uid,invitedByUsername:myProfile.username||showUser(me.email),invitedByEmail:me.email,
     assignedSiteIds:role==='cleaner'?defaultAssigned(username):null,status:'pending',createdAt:Date.now()});
-   dashMsg('✅ Invite saved for username '+username+' as '+ROLE_LABEL[role]+'. Tell them: open app, username '+username+', password 123456, tap Log in, then make own password.');
+   dashMsg('✅ Invite saved for username '+username+' as '+ROLE_LABEL[role]+'. Tell them: open app, type name + username '+username+' + make own password, tap Create my account.');
   }catch(e){dashMsg('Could not save invite: '+(e.code||e.message))}};
  $('seedsitesbtn').onclick=async()=>{let franchiseId=myProfile.franchiseId||($('invfranchise').value||null);
   let ok=0;for(const s of db.sites){try{await fdb.collection('gps_sites').doc((franchiseId||'main')+'_'+s.id).set(
@@ -1093,7 +1107,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps23';
+const G12_VER='gps24';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
