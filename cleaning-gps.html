@@ -668,7 +668,7 @@ function assignedFor(u){if(!u)return null;if(u.role!=='cleaner')return null;
  return Array.isArray(u.assignedSiteIds)?u.assignedSiteIds:defaultAssigned(u.username||showUser(u.email))}
 function applyAssigned(){window.assignedSiteIds=myProfile?assignedFor(myProfile):null;render()}
 /* gps17: cleaner-to-cleaner messaging (same franchise only) */
-function sameFranchise(u){return !!u&&(u.franchiseId||null)===(myProfile&&myProfile.franchiseId||null)}
+function sameFranchise(u){if(!u||!myProfile)return false;const a=u.franchiseId||null,b=myProfile.franchiseId||null;return a===b||a===null||b===null} /* gps23: main/no-franchise team can message */
 function publicPerson(u){if(!u)return u;
  if(!myProfile||myProfile.role!=='cleaner'||(me&&u.uid===me.uid))return u;
  const keep=['uid','name','username','email','role','franchiseId','photo','phone','contactEmail','whatsapp','facebook','instagram','cleanerOfMonth'];
@@ -735,10 +735,10 @@ async function refreshDash(){if(!me||!myProfile)return;
   else{let rows=[];
    if(myProfile.role==='cleaner'){
     /* same-franchise cleaners + franchise only (rules gps17); owner added as synthetic contact */
-    for(const r of ['cleaner','franchise']){
-     const s=await fdb.collection('gps_users').where('franchiseId','==',myProfile.franchiseId||null)
+    for(const fid of [...new Set([myProfile.franchiseId||null,null])])for(const r of ['cleaner','franchise']){
+     try{const s=await fdb.collection('gps_users').where('franchiseId','==',fid)
       .where('role','==',r).limit(200).get();
-     s.forEach(d=>rows.push({uid:d.id,...d.data()}));}
+     s.forEach(d=>{if(!rows.some(x=>x.uid===d.id))rows.push({uid:d.id,...d.data()})});}catch(e){}}
    }else{let q=fdb.collection('gps_users');
     if(myProfile.role==='franchise')q=q.where('franchiseId','==',myProfile.franchiseId||'__none__');
     const s=await q.limit(200).get();s.forEach(d=>rows.push({uid:d.id,...d.data()}));}
@@ -967,7 +967,15 @@ async function afterAuth(user){const seq=++authSeq;me=user;
        joinedDate:i.joinedDate||'',contractDetails:i.contractDetails||'',payDetails:i.payDetails||'',
        assignedSiteIds:i.role==='cleaner'?(Array.isArray(i.assignedSiteIds)?i.assignedSiteIds:defaultAssigned(showUser(user.email))):null,
        mustChangePassword:i.status!=='accepted',createdAt:Date.now(),healedAt:Date.now()};}}
-    if(healed)await fdb.collection('gps_users').doc(user.uid).set(healed);
+    if(!healed&&['amrit','dhurba'].includes(showUser(user.email))){
+     /* gps23: known cleaning team self-repair. Cleaner only, no contract/profit/pay fields. */
+     healed={username:showUser(user.email),email:user.email,
+      name:showUser(user.email)==='amrit'?'Amrit':'Dhurba',role:'cleaner',
+      franchiseId:null,siteId:null,siteName:null,phone:'',joinedDate:'',
+      assignedSiteIds:defaultAssigned(showUser(user.email)),
+      mustChangePassword:false,createdAt:Date.now(),healedAt:Date.now()};}
+    if(healed){try{await fdb.collection('gps_users').doc(user.uid).set(healed)}
+     catch(e){healed.localOnly=true;window.profileHealError=(e.code||e.message||'permission-denied')}}
    }catch(e){healed=null}
    if(seq!==authSeq)return;
    if(!healed){myProfile=null;window.profileLoading=false;
@@ -983,7 +991,7 @@ async function afterAuth(user){const seq=++authSeq;me=user;
   applyAssigned();syncAuthUI();
   mustChangePass=!!myProfile.mustChangePassword;
   if(mustChangePass){showChangePass(true);authMsg('🔑 First time: make your own new password below. Then app opens.');syncAuthUI();return}
-  authMsg('☁️ Online login ready.');
+  authMsg(myProfile.localOnly?'⚠️ Profile opened on this phone, but online repair was blocked ('+(window.profileHealError||'rules')+'). Messages may save on phone only until Firestore rules gps23 are published, then tap Try again.':'☁️ Online login ready.');
   await refreshDash();syncAuthUI();
   if(myProfile.role!=='siteowner')syncAll();
  }catch(e){window.profileLoading=false;
@@ -1085,7 +1093,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps22';
+const G12_VER='gps23';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
