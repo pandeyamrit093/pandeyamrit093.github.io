@@ -74,7 +74,7 @@ a.g12map{display:flex;align-items:center;justify-content:center;min-height:52px;
 <h1>🧹 Cleaning GPS Timesheet</h1>
 <p><b>GPS starts automatically.</b> Just open app at site — time starts by itself. Leave site — time finishes by itself. No Start tap needed.</p>
 <div id="gpsbanner" class="card warn" style="display:none"><b>📍 Allow location</b><br>Tap below and allow location, so time can start automatically at your sites.<button id="allowgps" class="go">📍 Allow location</button></div>
-<div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Location is checked only against your saved sites below, and entries stay on this phone, and sync online when a Cleaner is logged in.</div>
+<div class="card warn"><b>Important:</b> Keep this page/app open. If fully closed, phone will not track. Extra long job? Hours count in full — no 1-hour cap. Wrong time? Tap ✏️ Edit start / finish / hours on the entry. Location is checked only against your saved sites below, and entries stay on this phone, and sync online when a Cleaner is logged in.</div>
 
 
 <div class="card" id="accountcard"><h2>👤 Login</h2>
@@ -329,7 +329,7 @@ function popup(msg){const p=$('popup');p.textContent=msg;p.style.display='block'
 function openEntry(siteId){return db.entries.find(e=>e.siteId===siteId&&!e.end)}
 function startSite(site,auto,extra){if(openEntry(site.id))return openEntry(site.id);
  if(auto&&db.entries.some(e=>e.siteId===site.id&&e.date===todayStr()&&e.end))return null; // gps21: GPS already tracked/done today, don't restart
- const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,...(extra||{})};db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
+ const e={id:Date.now()+''+Math.random(),siteId:site.id,name:site.name,date:todayStr(),start:Date.now(),end:null,auto:!!auto,awaySince:null,lastNearAt:Date.now(),...(extra||{})};db.entries.push(e);save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);
  popup(auto?'📍 You are in '+site.name+' now — time started '+fmtT(Date.now()):'✅ Started: '+site.name+' at '+fmtT(Date.now()));return e;}
 /* gps20: split hours — alone = full hours, with somebody = divided equally */
 function currentUsername(){try{return String((typeof myProfile!=='undefined'&&myProfile&&myProfile.username)||(typeof me!=='undefined'&&me&&me.email)||'').replace('@waikato-cleaning.local','').toLowerCase()}catch(e){return ''}}
@@ -379,13 +379,17 @@ function splitFinishedEntry(id){const e=db.entries.find(x=>x.id===id);if(!e||!e.
 window.splitFinishedEntry=splitFinishedEntry;
 function finishEntry(e,when,askSplitFirst){if(!e||e.end)return;
  const end=when||Date.now();
+ /* gps22: extra/long jobs count in full — no cap at default hours.
+    Only flag for a quick check if far longer than the site default. */
+ const _site=db.sites.find(x=>x.id===e.siteId),_def=_site?parseFloat(_site.hours):NaN,_dur=(end-e.start)/36e5;
+ if(_def>0&&_dur>Math.max(_def*2,_def+3))e.needsCheck=true;
  if(askSplitFirst){const site=db.sites.find(x=>x.id===e.siteId);
   const total=(site&&site.glassHours)?siteTotalHours(site,true):(end-e.start)/36e5;
   const split=askSplit(total,e.name,site);if(!split)return;
   e.end=end;applySplit(e,split);}
  else e.end=end;
  e.awaySince=null;save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);notifySplit(e);
- popup('📍 You left '+e.name+' — time finished '+fmtT(e.end)+' ('+fmtH(hrs(e))+(e.split&&e.split.people>1?' your share':'')+'). Today total '+fmtH(dayTotal()));}
+ popup('📍 You left '+e.name+' — time finished '+fmtT(e.end)+' ('+fmtH(hrs(e))+(e.split&&e.split.people>1?' your share':'')+'). Today total '+fmtH(dayTotal())+(e.needsCheck?' ⚠️ Long shift — tap ✏️ Edit times if start/finish is wrong.':''));}
 function finishSite(site,auto,when){finishEntry(openEntry(site.id),when,!auto)}
 /* gps21: manual fallback — I'm here start (finishes other open sites first) */
 function manualStartHere(siteId){const site=db.sites.find(x=>x.id===siteId);if(!site)return;
@@ -438,21 +442,30 @@ function onPos(p){lastPos=p.coords;const c=p.coords,acc=Math.min(c.accuracy||0,1
  /* gps21: start radius 350m for nearest site only (saved pins can be approx/street-only,
     e.g. Turn and Gymnastic pin was 278m from inside the building). */
  const here=(near.length&&near[0].d-acc<=350)?near[0]:null;
- const capEnd=e=>{const site=db.sites.find(x=>x.id===e.siteId);const dh=creditedShare(site)||(site?parseFloat(site.hours):NaN);
-   const cap=(dh>0)?e.start+dh*36e5:null;return (cap&&cap<Date.now())?cap:Date.now()};
- /* Finish open entries clearly left: at another site, or >1km away = finish now
-    (end capped at start+default hours so a stale entry doesn't over-count);
-    >300m away = finish after ~2 min (awaySince). */
+ /* gps22 fix (Amrit 29 Dec: 10am-6:30pm extra job counted only 1h):
+    OLD code capped auto-finish at start+default/credited hours, so a 1h-default
+    site could never count more than 1h, and >300m for 2min finished the entry
+    (indoor GPS drift / big site / phone in car could trigger it).
+    NEW: no hours cap ever. Finish only on a good GPS fix (accuracy <=100m):
+    at another site or >1km = finish at awaySince, else last time seen at the
+    site if recent, else now (flagged needsCheck if very long, edit button fixes).
+    >500m sustained 5 min = finish at awaySince. lastNearAt is saved so a
+    background-killed app still finishes near the real leaving time. */
+ const goodFix=(c.accuracy||999)<=100;
  db.entries.filter(e=>!e.end).forEach(e=>{
    let d=null;
    if(e.oneoff&&e.lat!=null)d=dist(e.lat,e.lon,c.latitude,c.longitude);
    else{const m=near.find(x=>x.s.id===e.siteId);if(m)d=m.d}
    if(d==null)return;
+   if(d-acc<=350){if(!e.lastNearAt||Date.now()-e.lastNearAt>60000){e.lastNearAt=Date.now();save()}
+     if(e.awaySince){e.awaySince=null;save()}return}
+   if(!goodFix)return; /* poor fix indoors: never finish on drift */
    const atOther=here&&here.s.id!==e.siteId&&d>600;
-   if(atOther||d>1000){finishEntry(e,e.awaySince||capEnd(e));return}
-   if(d>300){if(!e.awaySince){e.awaySince=Date.now();save()}
-     else if(Date.now()-e.awaySince>=120000)finishEntry(e,e.awaySince)}
-   else if(e.awaySince){e.awaySince=null;save()}});
+   if(atOther||d>1000){
+     const recentNear=e.lastNearAt&&(Date.now()-e.lastNearAt<45*60000);
+     finishEntry(e,e.awaySince||(recentNear?e.lastNearAt:Date.now()));return}
+   if(d>500){if(!e.awaySince){e.awaySince=Date.now();save()}
+     else if(Date.now()-e.awaySince>=300000)finishEntry(e,e.awaySince)}});
  if(here&&!openEntry(here.s.id))startSite(here.s,true);
  renderToday();if(window.g12&&window.g12.render)window.g12.render();}
 function startGPS(){if(watchId!=null)return;
@@ -473,14 +486,20 @@ window.startGPSAuto=startGPS;
 function toggleGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('status').textContent='GPS off — tap Start, or reopen app';$('toggle').textContent='▶ Start GPS watching';return}
  startGPS();}
 function entryHtml(e,editable){return `<div class="site"><b>${esc(displayName(e))}</b> ${e.alreadyDone?'<span class="tag">✓ already done</span>':e.auto?'<span class="tag">GPS</span>':'<span class="tag">manual</span>'}<br>
- ${e.address&&!typesOf(e).length?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working…'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
+ ${e.address&&!typesOf(e).length?esc(e.address)+'<br>':''}${esc(e.date)} · ${fmtT(e.start)} → ${e.end?fmtT(e.end):'working… <b data-elapsed="'+e.start+'"></b>'} ${e.end?'· <b>'+fmtH(hrs(e))+'</b>':''}${e.needsCheck?' <span class="tag" style="background:#fff3cd">⚠️ check times</span>':''}${e.edited?' <span class="tag">✏️ edited</span>':''}${!e.end?`<button class="small stop" data-finish="${e.id}">🏁 Finish now</button>`:''}
  ${splitNote(e)?'<br><b>'+esc(splitNote(e))+'</b>':''}
  ${e.end&&!e.split?`<button class="small gold" data-splitentry="${e.id}">👥 Split hours with somebody</button>`:''}
  ${e.oneoff?`<button class="small" data-types="${e.id}">🧹 Edit job types</button>`:''}
- ${editable?`<div class="row"><button class="small" data-edit="${e.id}">✏️ Edit times</button><button class="small" data-del="${e.id}">🗑 Delete</button></div>`:''}</div>`}
+ <div class="row"><button class="small gold" data-edit="${e.id}">✏️ Edit start / finish / hours</button>${editable?`<button class="small" data-del="${e.id}">🗑 Delete</button>`:''}</div></div>`}
+function bindEntryButtons(root){(root||document).querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));
+ (root||document).querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>finishEntry(db.entries.find(e=>e.id===b.dataset.finish),null,true));
+ tickElapsed()}
+function tickElapsed(){document.querySelectorAll('[data-elapsed]').forEach(el=>{const m=Math.max(0,Math.floor((Date.now()-+el.dataset.elapsed)/60000));
+ el.textContent='('+Math.floor(m/60)+'h '+(m%60)+'m so far)'})}
+setInterval(tickElapsed,30000);
 function renderToday(){const list=db.entries.filter(e=>e.date===todayStr());
  $('today').innerHTML=(list.length?list.map(e=>entryHtml(e,false)).join(''):'<p class="mute">No entries today yet.</p>')
-  +`<p class="big">Total finished today: ${fmtH(dayTotal())}</p>`}
+  +`<p class="big">Total finished today: ${fmtH(dayTotal())}</p>`;bindEntryButtons($('today'))}
 function render(){renderToday();renderWeek();
  $('msite').innerHTML=visibleSites().map(s=>`<option value="${s.id}">${esc(s.name)}${openEntry(s.id)?' (working)':''}</option>`).join('');
  $('sites').innerHTML=visibleSites().map(s=>`<div class="site"><b>${esc(s.name)}</b><br><span class="mute">${esc(s.address)} · ${esc(s.days)}${s.hours?' · default '+s.hours+' h':''} · location ${esc(s.conf||'saved')}</span>
@@ -514,12 +533,40 @@ async function geocodeSite(s){if(!s.address)return alert('No address saved.');
   const j=await r.json();if(!j.length)return alert('Address not found. Use “I am here” at the site.');
   s.lat=+j[0].lat;s.lon=+j[0].lon;s.conf='approx, from address';save();render();popup('📍 Approx location saved for '+s.name);
  }catch(e){alert('Could not search address. Check internet, or use “I am here”.')}}
+/* gps22: manual edit — start time, finish time and total hours, big phone inputs */
 function editEntry(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
  const toLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
- const s=prompt('Start time (YYYY-MM-DDTHH:MM)',toLocal(e.start));if(!s)return;
- const en=prompt('Finish time, blank = still working',e.end?toLocal(e.end):'');
- const st=new Date(s).getTime();if(!st)return alert('Start time not understood.');
- e.start=st;e.end=en?new Date(en).getTime():null;e.date=new Date(st).toLocaleDateString('en-CA');save();render();if(window.cloudSyncEntry)cloudSyncEntry(e);}
+ let panel=document.getElementById('editpanel');
+ if(!panel){panel=document.createElement('div');panel.id='editpanel';
+  panel.style.cssText='position:fixed;inset:auto 10px 86px 10px;z-index:120;background:#fff;color:#123;border:3px solid #f4b400;border-radius:18px;padding:16px;box-shadow:0 10px 34px #0009;max-height:82vh;overflow:auto';
+  document.body.appendChild(panel)}
+ panel.innerHTML='<h2 style="margin:0 0 4px">✏️ Edit times</h2><p class="mute" style="margin:0">'+esc(displayName(e))+' · '+esc(e.date)+'</p>'
+  +'<label>Start time — what time you came</label><input id="edstart" type="datetime-local" value="'+toLocal(e.start)+'">'
+  +'<label>Finish time — what time you finished (blank = still working)</label><input id="edend" type="datetime-local" value="'+(e.end?toLocal(e.end):'')+'">'
+  +'<label>Total hours (type hours here, finish time updates itself)</label><input id="edhours" type="number" step="0.25" min="0" max="24" inputmode="decimal" value="'+(e.end?hrs(e).toFixed(2):'')+'">'
+  +'<p class="big" id="edtotal"></p>'
+  +'<div class="row"><button class="go" id="edsave">💾 Save times</button><button id="edcancel">Cancel</button></div>';
+ panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'center'});
+ const calc=()=>{const st=new Date($('edstart').value).getTime(),en=$('edend').value?new Date($('edend').value).getTime():null;
+   $('edtotal').textContent=(st&&en&&en>st)?('Total: '+fmtH((en-st)/36e5)):(en?'⚠️ Finish must be after start':'Still working — total counts when finished');
+   if(st&&en&&en>st&&document.activeElement!==$('edhours'))$('edhours').value=((en-st)/36e5).toFixed(2)};
+ $('edstart').oninput=calc;$('edend').oninput=calc;
+ $('edhours').oninput=()=>{const st=new Date($('edstart').value).getTime(),h=parseFloat($('edhours').value);
+   if(st&&h>0&&h<=24){$('edend').value=toLocal(st+h*36e5);calc()}};
+ calc();
+ $('edcancel').onclick=()=>{panel.style.display='none'};
+ $('edsave').onclick=()=>{const st=new Date($('edstart').value).getTime();
+   const en=$('edend').value?new Date($('edend').value).getTime():null;
+   if(!st)return alert('Start time not understood.');
+   if(en&&en<=st)return alert('Finish time must be after start time.');
+   if(en&&(en-st)>24*36e5)return alert('That is more than 24 hours. Check the date.');
+   e.start=st;e.end=en;e.date=new Date(st).toLocaleDateString('en-CA');
+   e.edited=true;e.needsCheck=false;e.awaySince=null;
+   if(e.split){e.split=null;popup('✏️ Times saved. Split removed — tap 👥 Split again if you worked with somebody.')}
+   else popup('✏️ Times saved: '+fmtT(e.start)+' → '+(e.end?fmtT(e.end)+' ('+fmtH(hrs(e))+')':'still working'));
+   panel.style.display='none';save();render();if(window.g12&&window.g12.render)window.g12.render();
+   if(window.cloudSyncEntry)cloudSyncEntry(e)};}
+window.editEntry=editEntry;
 function weekDates(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);
  return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
 function renderWeek(){const days=weekDates();let tot=0;
@@ -653,7 +700,7 @@ function showTab(t){const map={sites:'tab-sites',cleaners:'tab-cleaners',message
 function entryDoc(e){return{cleanerId:me.uid,cleanerName:myProfile.name||showUser(me.email),cleanerUsername:myProfile.username||showUser(me.email),cleanerEmail:me.email,
  franchiseId:myProfile.franchiseId||null,siteId:e.siteId||null,siteName:e.name||'',name:e.name||'',
  jobTypes:typesOf(e),address:e.address||'',oneoff:!!e.oneoff,alreadyDone:!!e.alreadyDone,split:e.split||null,splitNote:splitNote(e),date:e.date,start:e.start,end:e.end||null,
- hours:e.end?hrs(e):0,auto:!!e.auto,updatedAt:Date.now()}}
+ hours:e.end?hrs(e):0,auto:!!e.auto,edited:!!e.edited,needsCheck:!!e.needsCheck,updatedAt:Date.now()}}
 window.cloudSyncEntry=function(e){if(!fdb||!me||!myProfile||myProfile.role==='siteowner')return;
  fdb.collection('gps_entries').doc(String(e.id)).set(entryDoc(e),{merge:true})
  .then(()=>authMsg('☁️ Timesheet synced online.'))
@@ -1038,7 +1085,7 @@ loadIssues();
    Existing cards/IDs/handlers are preserved; nodes are only moved into tab wrappers. */
 'use strict';
 (function(){
-const G12_VER='gps21';
+const G12_VER='gps22';
 let g12Tab='home',g12RateEdited=false,g12CheckSite=null,g12Editing=null,g12LiveUid=null,g12Unsubs=[],g12OwnerUid=null,g12OwnerName='';
 const g12SiteSig={},g12NotifyAt={},g12First={};
 const cardOf=id=>{const e=$(id);return e?e.closest('.card'):null};
